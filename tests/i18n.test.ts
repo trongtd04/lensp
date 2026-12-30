@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import {
+  SUPPORTED_LOCALES,
+  TRANSLATIONS,
+  detectDefaultLocale,
+  getLocaleMeta,
+  translate,
+  type LensPLocale,
+} from '../src/utils/i18n';
+
+describe('i18n multi-language system (6 languages)', () => {
+  it('supports all 6 core languages with valid BCP-47 speech codes', () => {
+    const codes = SUPPORTED_LOCALES.map((l) => l.code);
+    expect(codes).toEqual(['vi', 'en', 'ja', 'ko', 'zh', 'es']);
+    for (const meta of SUPPORTED_LOCALES) {
+      expect(meta.nativeName.length).toBeGreaterThan(1);
+      expect(meta.speechLang).toMatch(/^[a-z]{2}-[A-Z]{2}$/);
+    }
+  });
+
+  it('has 100% translation key parity and non-empty values across all 6 locales', () => {
+    const enKeys = Object.keys(TRANSLATIONS.en).sort();
+    for (const locale of SUPPORTED_LOCALES.map((l) => l.code)) {
+      const dict = TRANSLATIONS[locale];
+      expect(Object.keys(dict).sort()).toEqual(enKeys);
+      for (const key of enKeys) {
+        const val = dict[key as keyof typeof dict];
+        // Allow intentional empty prefix in Japanese/Korean/Spanish where word order puts action first
+        if (key === 'onboardingTitleActivePrefix') {
+          expect(typeof val).toBe('string');
+        } else {
+          expect(val.trim().length, `Missing ${locale}.${key}`).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('defaults to English out of the box for global users', () => {
+    expect(detectDefaultLocale('vi-VN')).toBe('en');
+    expect(detectDefaultLocale('en-US')).toBe('en');
+    expect(detectDefaultLocale('ja-JP')).toBe('en');
+    expect(detectDefaultLocale('ko-KR')).toBe('en');
+    expect(detectDefaultLocale('zh-CN')).toBe('en');
+    expect(detectDefaultLocale('es-MX')).toBe('en');
+    expect(detectDefaultLocale('')).toBe('en');
+  });
+
+  it('interpolates variables accurately across locales', () => {
+    expect(translate('vi', 'saveCode', { n: 3 })).toBe('Lưu code (3)');
+    expect(translate('en', 'saveCode', { n: 3 })).toBe('Sync Code (3)');
+    expect(translate('ja', 'saveCode', { n: 3 })).toBe('コード同期 (3)');
+    expect(translate('ko', 'saveCode', { n: 3 })).toBe('코드 동기화 (3)');
+    expect(translate('zh', 'saveCode', { n: 3 })).toBe('同步代码 (3)');
+    expect(translate('es', 'saveCode', { n: 3 })).toBe('Sincronizar (3)');
+  });
+
+  it('returns accurate locale metadata for Voice Mic switching', () => {
+    const cases: [LensPLocale, string][] = [
+      ['vi', 'vi-VN'],
+      ['en', 'en-US'],
+      ['ja', 'ja-JP'],
+      ['ko', 'ko-KR'],
+      ['zh', 'zh-CN'],
+      ['es', 'es-ES'],
+    ];
+    for (const [code, expectedSpeech] of cases) {
+      expect(getLocaleMeta(code).speechLang).toBe(expectedSpeech);
+    }
+  });
+});

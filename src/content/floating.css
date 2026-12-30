@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+:host {
+  all: initial;
+  --lp-bg: #111113;
+  --lp-surface: #18181b;
+  --lp-surface-hover: #222226;
+  --lp-ink: #f4f4f5;
+  --lp-muted: #a1a1aa;
+  --lp-subtle: #71717a;
+  --lp-line: rgba(255, 255, 255, 0.12);
+  --lp-line-soft: rgba(255, 255, 255, 0.08);
+  --lp-blue: #3b82f6;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483647;
+  color: var(--lp-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.lp-glass-card {
+  border: 1px solid var(--lp-line);
+  background: #121214;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.36),
+    0 1px 2px rgba(0, 0, 0, 0.24);
+  border-radius: 16px;
+}
+
+.lp-glass-pill {
+  border: 1px solid var(--lp-line);
+  background: #121214;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  border-radius: 999px;
+}
+
+.lp-glass-tile {
+  border: 1px solid var(--lp-line-soft);
+  background: #18181b;
+  border-radius: 10px;
+}
+
+.lp-orb {
+  background: #27272a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Figma-style scrollbar: hidden at rest, slim 5px rounded pill on hover, zero arrows */
+*::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+*:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+}
+*:hover::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.38);
+}
+
+.lp-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}

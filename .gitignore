@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build & Release artifacts
+dist/
+release/
+*.zip
+.wrangler/
+
+# Environment & secrets
+.env
+.env.*
+.dev.vars
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

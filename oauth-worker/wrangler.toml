@@ -1,0 +1,7 @@
+name = "lensp-github-oauth"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# Set these secrets before deploying:
+#   wrangler secret put GITHUB_CLIENT_ID
+#   wrangler secret put GITHUB_CLIENT_SECRET
