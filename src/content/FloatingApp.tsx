@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
+  ChevronDown,
   Code2,
   CopyPlus,
   CornerDownRight,
@@ -430,6 +431,24 @@ export function FloatingApp({
   const [attachedChips, setAttachedChips] = useState<AttachedPromptChip[]>([]);
   const [showLayers, setShowLayers] = useState(false);
   const [showBrandKit, setShowBrandKit] = useState(false);
+  const [guideCollapsed, setGuideCollapsed] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('lensp_guide_collapsed_v1') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleGuideCollapsed = () => {
+    setGuideCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('lensp_guide_collapsed_v1', next ? '1' : '0');
+      } catch {
+        // Ignore storage restrictions on sandboxed pages
+      }
+      return next;
+    });
+  };
   const [brandKit, setBrandKit] = useState<BrandKit | null>(null);
   const [brandKitDirty, setBrandKitDirty] = useState(false);
   const [scanningBrandKit, setScanningBrandKit] = useState(false);
@@ -3525,7 +3544,7 @@ export function FloatingApp({
               />
             </>
           ) : (
-            <div className="px-4 py-6 text-center">
+            <div className={`px-4 text-center ${guideCollapsed ? 'py-3.5' : 'py-5'}`}>
               {isSiteDisabled ? (
                 <>
                   <p className="text-xs font-medium text-[#fca5a5]">
@@ -3554,109 +3573,116 @@ export function FloatingApp({
                       </>
                     )}
                   </p>
-                  <ul className="mt-3 flex flex-col gap-1.5 rounded-[9px] border border-white/[0.06] bg-[#18181b]/90 p-2.5 text-[11px] leading-relaxed text-[#a1a1aa]">
-                    <li>
-                      <span className="font-medium text-[#e4e4e7]">{t('onboardingStep1Title')}</span>{' '}
-                      {t('onboardingStep1Body')}
-                    </li>
-                    <li>
-                      <span className="font-medium text-[#e4e4e7]">{t('onboardingStep2Title')}</span>{' '}
-                      {t('onboardingStep2BodyBefore')}{' '}
-                      <kbd className="rounded bg-white/10 px-1 font-mono text-[10px] text-[#e4e4e7]">
-                        Alt
-                      </kbd>{' '}
-                      {t('onboardingStep2BodyAfter')}
-                    </li>
-                    <li>
-                      <span className="font-medium text-[#e4e4e7]">{t('onboardingStep3Title')}</span>{' '}
-                      <kbd className="rounded bg-white/10 px-1 font-mono text-[10px] text-[#e4e4e7]">
-                        Ctrl+Z
-                      </kbd>{' '}
-                      {t('onboardingStep3BodyMid')}{' '}
-                      <kbd className="rounded bg-white/10 px-1 font-mono text-[10px] text-[#e4e4e7]">
-                        Ctrl+Y
-                      </kbd>{' '}
-                      {t('onboardingStep3BodyEnd')}
-                    </li>
-                    <li>
-                      <span className="font-medium text-[#e4e4e7]">{t('onboardingStep4Title')}</span>{' '}
-                      {t('onboardingStep4Body')}
-                    </li>
-                    <li>
-                      <span className="font-medium text-[#e4e4e7]">{t('onboardingStep5Title')}</span>{' '}
-                      {t('onboardingStep5Body')}
-                    </li>
-                    <li>
-                      <span className="font-medium text-[#e4e4e7]">{t('onboardingStep6Title')}</span>{' '}
-                      {t('onboardingStep6Body')}
-                    </li>
-                  </ul>
-                  {window.location.hostname !== 'lensp-playground.trantrong.workers.dev' && (
-                    <a
-                      href="https://lensp-playground.trantrong.workers.dev"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-lensp-action="open-playground"
-                      className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-[8px] border border-[#3b82f6]/35 bg-[#3b82f6]/12 px-2.5 py-1.5 text-center text-[11px] font-medium text-[#93c5fd] transition hover:border-[#60a5fa]/60 hover:bg-[#3b82f6]/20 hover:text-white"
+
+                  <div className="mt-3 overflow-hidden rounded-[9px] border border-white/[0.06] bg-[#18181b]/90">
+                    <button
+                      type="button"
+                      onClick={toggleGuideCollapsed}
+                      aria-expanded={!guideCollapsed}
+                      data-lensp-action="toggle-onboarding-guide"
+                      className="flex w-full items-center justify-between gap-2 px-2.5 py-2 text-left text-[11px] transition hover:bg-white/[0.04]"
                     >
-                      {t('onboardingTryPlayground')}
-                    </a>
-                  )}
+                      <span className="font-medium text-[#d4d4d8]">
+                        {t('onboardingGuideHeader')}
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[10.5px] font-medium text-[#a1a1aa]">
+                        <span>
+                          {guideCollapsed
+                            ? t('onboardingExpandBtn')
+                            : t('onboardingCollapseBtn')}
+                        </span>
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                            guideCollapsed ? '' : 'rotate-180'
+                          }`}
+                        />
+                      </span>
+                    </button>
+
+                    {!guideCollapsed && (
+                      <ul className="flex flex-col gap-1.5 border-t border-white/[0.06] p-2.5 text-[11px] leading-relaxed text-[#a1a1aa]">
+                        <li>
+                          <span className="font-medium text-[#e4e4e7]">
+                            {t('onboardingStep1Title')}
+                          </span>{' '}
+                          {t('onboardingStep1Body')}
+                        </li>
+                        <li>
+                          <span className="font-medium text-[#e4e4e7]">
+                            {t('onboardingStep2Title')}
+                          </span>{' '}
+                          {t('onboardingStep2BodyBefore')}{' '}
+                          <kbd className="rounded bg-white/10 px-1 font-mono text-[10px] text-[#e4e4e7]">
+                            Alt
+                          </kbd>{' '}
+                          {t('onboardingStep2BodyAfter')}
+                        </li>
+                        <li>
+                          <span className="font-medium text-[#e4e4e7]">
+                            {t('onboardingStep3Title')}
+                          </span>{' '}
+                          <kbd className="rounded bg-white/10 px-1 font-mono text-[10px] text-[#e4e4e7]">
+                            Ctrl+Z
+                          </kbd>{' '}
+                          {t('onboardingStep3BodyMid')}{' '}
+                          <kbd className="rounded bg-white/10 px-1 font-mono text-[10px] text-[#e4e4e7]">
+                            Ctrl+Y
+                          </kbd>{' '}
+                          {t('onboardingStep3BodyEnd')}
+                        </li>
+                        <li>
+                          <span className="font-medium text-[#e4e4e7]">
+                            {t('onboardingStep4Title')}
+                          </span>{' '}
+                          {t('onboardingStep4Body')}
+                        </li>
+                        <li>
+                          <span className="font-medium text-[#e4e4e7]">
+                            {t('onboardingStep5Title')}
+                          </span>{' '}
+                          {t('onboardingStep5Body')}
+                        </li>
+                        <li>
+                          <span className="font-medium text-[#e4e4e7]">
+                            {t('onboardingStep6Title')}
+                          </span>{' '}
+                          {t('onboardingStep6Body')}
+                        </li>
+                      </ul>
+                    )}
+                  </div>
+
+                  {!guideCollapsed &&
+                    window.location.hostname !== 'lensp-playground.trantrong.workers.dev' && (
+                      <a
+                        href="https://lensp-playground.trantrong.workers.dev"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-lensp-action="open-playground"
+                        className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-[8px] border border-[#3b82f6]/35 bg-[#3b82f6]/12 px-2.5 py-1.5 text-center text-[11px] font-medium text-[#93c5fd] transition hover:border-[#60a5fa]/60 hover:bg-[#3b82f6]/20 hover:text-white"
+                      >
+                        {t('onboardingTryPlayground')}
+                      </a>
+                    )}
                 </div>
               )}
             </div>
           )}
 
-          {/* Role-Adaptive Change Queue */}
-          {queue.length > 0 && (
+          {/* Role-Adaptive Change Queue — shown ONLY in overview state (not cluttering Component Inspector or Brand Kit) */}
+          {!showBrandKit && !selected && queue.length > 0 && (
             <section
               className={`border-t border-white/[0.08] p-3 ${
                 isSiteDisabled ? 'pointer-events-none opacity-45' : ''
               }`}
             >
               <div className="mb-2 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                  <span
-                    title={t('queuePendingTooltip')}
-                    className="text-[11px] font-medium text-[#a1a1aa]"
-                  >
-                    {t('queuePending', { n: queue.length })}
-                  </span>
-                  {activeSyncMode !== 'none' && (
-                    <button
-                      type="button"
-                      disabled={syncingCode}
-                      onClick={() => setPendingConfirm({ kind: 'queue' })}
-                      data-lensp-action="sync-all-queue"
-                      title={
-                        activeSyncMode === 'live_cloud'
-                          ? t('publishLiveCloudTooltip')
-                          : activeSyncMode === 'github'
-                            ? t('publishGithubTooltip')
-                            : t('queueSaveAllTooltip')
-                      }
-                      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-white transition disabled:opacity-50 ${
-                        activeSyncMode === 'live_cloud'
-                          ? 'bg-[#0891b2] hover:bg-[#0e7490]'
-                          : activeSyncMode === 'github'
-                            ? 'bg-[#7c3aed] hover:bg-[#6d28d9]'
-                            : 'bg-[#2563eb] hover:bg-[#1d4ed8]'
-                      }`}
-                    >
-                      <span>
-                        {syncingCode
-                          ? t('saving')
-                          : activeSyncMode === 'github' || activeSyncMode === 'live_cloud'
-                            ? t('publishAllBtn', {
-                                n: queue.reduce((acc, item) => acc + item.changes.length, 0),
-                              })
-                            : t('queueSaveAll', {
-                                n: queue.reduce((acc, item) => acc + item.changes.length, 0),
-                              })}
-                      </span>
-                    </button>
-                  )}
-                </div>
+                <span
+                  title={t('queuePendingTooltip')}
+                  className="whitespace-nowrap text-[11.5px] font-medium text-[#d4d4d8]"
+                >
+                  {t('queuePending', { n: queue.length })}
+                </span>
                 <RoleToggle role={role} onChange={setRole} />
               </div>
 
@@ -3718,7 +3744,20 @@ export function FloatingApp({
               </div>
             ) : (
               <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-1.5 text-[11px] text-[#a1a1aa]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (selected || showBrandKit) {
+                      setShowBrandKit(false);
+                      setShowLayers(false);
+                      picker.clearSelection();
+                    }
+                  }}
+                  title={selected || showBrandKit ? t('backToListTooltip') : undefined}
+                  className={`flex min-w-0 items-center gap-1.5 text-[11px] text-[#a1a1aa] ${
+                    selected || showBrandKit ? 'cursor-pointer hover:text-white' : 'cursor-default'
+                  }`}
+                >
                   <span
                     className="h-2 w-2 shrink-0 rounded-full"
                     style={{
@@ -3735,7 +3774,7 @@ export function FloatingApp({
                       n: queue.reduce((acc, item) => acc + item.changes.length, 0),
                     })}
                   </span>
-                </div>
+                </button>
                 <button
                   type="button"
                   data-lensp-action="sticky-sync-code"

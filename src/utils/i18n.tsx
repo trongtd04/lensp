@@ -63,6 +63,9 @@ export interface TranslationDict {
   onboardingStep6Title: string;
   onboardingStep6Body: string;
   onboardingTryPlayground: string;
+  onboardingGuideHeader: string;
+  onboardingCollapseBtn: string;
+  onboardingExpandBtn: string;
 
   // Element Friendly Kinds
   elButton: string;
@@ -499,6 +502,9 @@ const VI: TranslationDict = {
   onboardingStep6Title: '6. Phong cách toàn trang.',
   onboardingStep6Body: 'Nhấn biểu tượng bảng màu ở trên để đồng bộ màu sắc toàn dự án.',
   onboardingTryPlayground: 'Mở trang mẫu để thử ngay ↗',
+  onboardingGuideHeader: 'Hướng dẫn nhanh',
+  onboardingCollapseBtn: 'Thu gọn',
+  onboardingExpandBtn: 'Xem hướng dẫn',
 
   elButton: 'Nút',
   elLink: 'Liên kết',
@@ -920,6 +926,9 @@ const EN: TranslationDict = {
   onboardingStep6Title: '6. Brand Style.',
   onboardingStep6Body: 'Click the palette icon above to sync colors across your entire project.',
   onboardingTryPlayground: 'Try Interactive Playground ↗',
+  onboardingGuideHeader: 'Quick guide',
+  onboardingCollapseBtn: 'Hide',
+  onboardingExpandBtn: 'Show',
 
   elButton: 'Button',
   elLink: 'Link',
@@ -1341,6 +1350,9 @@ const JA: TranslationDict = {
   onboardingStep6Title: '6. ブランドスタイル。',
   onboardingStep6Body: '上のパレットからサイト全体の配色を一括同期します。',
   onboardingTryPlayground: 'サンプルページで試す ↗',
+  onboardingGuideHeader: 'クイックガイド',
+  onboardingCollapseBtn: '折りたたむ',
+  onboardingExpandBtn: '開く',
 
   elButton: 'ボタン',
   elLink: 'リンク',
@@ -1762,6 +1774,9 @@ const KO: TranslationDict = {
   onboardingStep6Title: '6. 브랜드 스타일.',
   onboardingStep6Body: '상단 팔레트 아이콘으로 프로젝트 전체 색상을 맞춥니다.',
   onboardingTryPlayground: '샘플 페이지에서 체험하기 ↗',
+  onboardingGuideHeader: '빠른 안내',
+  onboardingCollapseBtn: '접기',
+  onboardingExpandBtn: '펼치기',
 
   elButton: '버튼',
   elLink: '링크',
@@ -2183,6 +2198,9 @@ const ZH: TranslationDict = {
   onboardingStep6Title: '6. 品牌风格。',
   onboardingStep6Body: '点击上方调色板图标，同步整个项目的配色。',
   onboardingTryPlayground: '打开示例页面体验 ↗',
+  onboardingGuideHeader: '快速指南',
+  onboardingCollapseBtn: '收起',
+  onboardingExpandBtn: '展开',
 
   elButton: '按钮',
   elLink: '链接',
@@ -2604,6 +2622,9 @@ const ES: TranslationDict = {
   onboardingStep6Title: '6. Estilo de Marca.',
   onboardingStep6Body: 'Pulsa la paleta arriba para sincronizar colores en todo el proyecto.',
   onboardingTryPlayground: 'Probar en página de muestra ↗',
+  onboardingGuideHeader: 'Guía rápida',
+  onboardingCollapseBtn: 'Ocultar',
+  onboardingExpandBtn: 'Mostrar',
 
   elButton: 'Botón',
   elLink: 'Enlace',
