@@ -726,6 +726,29 @@ function patchTextContentInSource(
   return { updated, appliedCount };
 }
 
+/** Injects raw AI-generated CSS rules into <style id="lensp-overrides"> inside an HTML file. */
+export function injectRawCssIntoHtmlOverrides(source: string, cssText: string): string {
+  const trimmed = cssText.trim();
+  if (!trimmed || /<\/style/i.test(trimmed)) return source;
+
+  const styleBlockRe = /(<style\b[^>]*\bid=["']lensp-overrides["'][^>]*>)([\s\S]*?)(<\/style>)/i;
+  const blockMatch = source.match(styleBlockRe);
+  if (blockMatch) {
+    if (blockMatch[2].includes(trimmed)) return source;
+    const nextBody = `${blockMatch[2].trimEnd()}\n${trimmed}\n`;
+    return source.replace(styleBlockRe, `$1${nextBody}$3`);
+  }
+
+  const newBlock = `<style id="lensp-overrides">\n${trimmed}\n</style>`;
+  if (/<\/head>/i.test(source)) {
+    return source.replace(/<\/head>/i, `${newBlock}\n</head>`);
+  }
+  if (/<\/body>/i.test(source)) {
+    return source.replace(/<\/body>/i, `${newBlock}\n</body>`);
+  }
+  return `${source}\n${newBlock}\n`;
+}
+
 /** Auto-dispatches between text replacement, HTML inline-style (.html), CSS rule (.css), and Tailwind class (.tsx/.jsx) patching. */
 export function patchSourceAuto(
   filePath: string,

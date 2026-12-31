@@ -42,6 +42,7 @@ interface ChatDrawerProps {
   onPreviewImageOnPage: (imgSrc: string) => void;
   onSaveImageToLocalCode?: (imgSrc: string) => Promise<void>;
   onApplyCodeBlockToLocal?: (code: string, lang: string) => Promise<void>;
+  onPreviewCodeBlock?: (code: string, lang: string) => void;
   onUndoLocalCode?: () => Promise<void>;
 }
 
@@ -52,12 +53,14 @@ function CollapsibleCodeCard({
   appliedFile,
   isLocalCodeMode,
   onApplyCodeBlock,
+  onPreviewCodeBlock,
 }: {
   code: string;
   lang: string;
   appliedFile?: string;
   isLocalCodeMode: boolean;
   onApplyCodeBlock?: (code: string, lang: string) => Promise<void>;
+  onPreviewCodeBlock?: (code: string, lang: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -93,6 +96,18 @@ function CollapsibleCodeCard({
         </button>
 
         <div className="flex shrink-0 items-center gap-1.5">
+          {!isLocalCodeMode &&
+            onPreviewCodeBlock &&
+            /^(html|css)$/i.test(lang || '') && (
+              <button
+                type="button"
+                onClick={() => onPreviewCodeBlock(code, lang)}
+                className="inline-flex items-center gap-1 rounded-md bg-[#3b82f6]/18 px-2 py-0.5 text-[10px] font-medium text-[#93c5fd] transition hover:bg-[#3b82f6] hover:text-white"
+              >
+                <FileCode2 className="h-3 w-3" />
+                <span>{t('chatPreviewOnPage')}</span>
+              </button>
+            )}
           {isLocalCodeMode && onApplyCodeBlock && !appliedFile && (
             <button
               type="button"
@@ -159,10 +174,12 @@ function SimpleMarkdown({
   text,
   isLocalCodeMode,
   onApplyCodeBlock,
+  onPreviewCodeBlock,
 }: {
   text: string;
   isLocalCodeMode: boolean;
   onApplyCodeBlock?: (code: string, lang: string) => Promise<void>;
+  onPreviewCodeBlock?: (code: string, lang: string) => void;
 }) {
   const segments = text.split(/(```[\s\S]*?```)/g);
 
@@ -181,6 +198,7 @@ function SimpleMarkdown({
               lang={lang}
               isLocalCodeMode={isLocalCodeMode}
               onApplyCodeBlock={onApplyCodeBlock}
+              onPreviewCodeBlock={onPreviewCodeBlock}
             />
           );
         }
@@ -276,6 +294,7 @@ export function ChatDrawer({
   onPreviewImageOnPage,
   onSaveImageToLocalCode,
   onApplyCodeBlockToLocal,
+  onPreviewCodeBlock,
   onUndoLocalCode,
 }: ChatDrawerProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -441,6 +460,7 @@ export function ChatDrawer({
                   text={msg.content}
                   isLocalCodeMode={isLocalCodeMode}
                   onApplyCodeBlock={onApplyCodeBlockToLocal}
+                  onPreviewCodeBlock={onPreviewCodeBlock}
                 />
               )}
 
@@ -455,6 +475,7 @@ export function ChatDrawer({
                       appliedFile={cb.appliedFile}
                       isLocalCodeMode={isLocalCodeMode}
                       onApplyCodeBlock={onApplyCodeBlockToLocal}
+                      onPreviewCodeBlock={onPreviewCodeBlock}
                     />
                   ))}
                 </div>

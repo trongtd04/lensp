@@ -100,7 +100,16 @@ import {
   saveGitHubConfig,
   saveProjectRegistry,
 } from '../utils/storage';
-import { patchSourceAuto } from '../utils/tailwind-mapper';
+import {
+  injectRawCssIntoHtmlOverrides,
+  patchSourceAuto,
+} from '../utils/tailwind-mapper';
+import {
+  applyAiLivePreview,
+  extractCodeBlocksFromMarkdown,
+  type AiCodeBlock,
+  type AiLivePreviewHandle,
+} from './ai-live-preview';
 import type { DomPreviewEngine } from './dom-preview';
 import type {
   CanvasResizeCommitPayload,
@@ -172,6 +181,12 @@ type HistoryAction =
       prevKit: BrandKit | null;
       syncedFiles?: string[];
       label: string;
+    }
+  | {
+      kind: 'ai_preview';
+      handle: AiLivePreviewHandle;
+      prevQueue: UIChangeSpec[];
+      label: string;
     };
 
 type RedoAction =
@@ -202,6 +217,13 @@ type RedoAction =
       kind: 'brand_kit';
       prevKit: BrandKit | null;
       nextKit: BrandKit | null;
+      label: string;
+    }
+  | {
+      kind: 'ai_preview';
+      handle: AiLivePreviewHandle;
+      prevQueue: UIChangeSpec[];
+      nextQueue: UIChangeSpec[];
       label: string;
     };
 
@@ -267,6 +289,7 @@ export function FloatingApp({
   const undoInFlightRef = useRef(false);
   const undoStackRef = useRef<HistoryAction[]>([]);
   const redoStackRef = useRef<RedoAction[]>([]);
+  const activeAiPreviewsRef = useRef<AiLivePreviewHandle[]>([]);
   const lastBrandUndoPushRef = useRef<number>(0);
   const toastTimerRef = useRef<number | null>(null);
   const promptBoxRef = useRef<HTMLDivElement | null>(null);
@@ -1178,6 +1201,25 @@ export function FloatingApp({
             }
           }
 
+          // Also persist any active AI Live Preview CSS & HTML changes into HTML/CSS files
+          if (activeAiPreviewsRef.current.length > 0 && /\.html?$/i.test(filePath)) {
+            for (const aiPrev of activeAiPreviewsRef.current) {
+              if (aiPrev.cssText) {
+                const withCss = injectRawCssIntoHtmlOverrides(workingSource, aiPrev.cssText);
+                if (withCss !== workingSource) {
+                  workingSource = withCss;
+                  fileApplied += 1;
+                }
+              }
+              if (aiPrev.beforeInnerHTML && aiPrev.afterInnerHTML && aiPrev.beforeInnerHTML !== aiPrev.afterInnerHTML) {
+                if (workingSource.includes(aiPrev.beforeInnerHTML)) {
+                  workingSource = workingSource.replace(aiPrev.beforeInnerHTML, aiPrev.afterInnerHTML);
+                  fileApplied += 1;
+                }
+              }
+            }
+          }
+
           if (fileApplied > 0 && workingSource !== readRes.content) {
             const br = await ensureTargetBranch();
             if (!br) return;
@@ -1609,6 +1651,24 @@ export function FloatingApp({
         void saveBrandKit(siteKey, entry.prevKit);
       }
       showToast(`Undid ${entry.label} (Ctrl+Z)`);
+      return;
+    }
+
+    if (entry.kind === 'ai_preview') {
+      redoStackRef.current.push({
+        kind: 'ai_preview',
+        handle: entry.handle,
+        prevQueue: entry.prevQueue,
+        nextQueue: structuredClone(queue),
+        label: entry.label,
+      });
+      entry.handle.revert();
+      activeAiPreviewsRef.current = activeAiPreviewsRef.current.filter(
+        (h) => h.id !== entry.handle.id,
+      );
+      persistQueue(() => entry.prevQueue);
+      picker.refreshSelectedOverlay();
+      showToast(`Undid ${entry.label} (Ctrl+Z)`);
     }
   }, [attachedChips, brandKit, mergeBrandKitIntoTokens, persistQueue, picker, previewEngine, queue, showToast, siteKey]);
 
@@ -1692,6 +1752,23 @@ export function FloatingApp({
       picker.refreshSelectedOverlay();
       persistQueue(() => entry.nextQueue);
       setAttachedChips(entry.nextChips);
+      showToast(`Redid ${entry.label} (Ctrl+Y)`);
+      return;
+    }
+
+    if (entry.kind === 'ai_preview') {
+      undoStackRef.current.push({
+        kind: 'ai_preview',
+        handle: entry.handle,
+        prevQueue: entry.prevQueue,
+        label: entry.label,
+      });
+      entry.handle.reapply();
+      if (!activeAiPreviewsRef.current.some((h) => h.id === entry.handle.id)) {
+        activeAiPreviewsRef.current.push(entry.handle);
+      }
+      persistQueue(() => entry.nextQueue);
+      picker.refreshSelectedOverlay();
       showToast(`Redid ${entry.label} (Ctrl+Y)`);
       return;
     }
@@ -1936,6 +2013,87 @@ export function FloatingApp({
       showToast(`Saved image at ${saveRes.publicUrl}`);
     },
     [showToast],
+  );
+
+  const applyAiBlocksLivePreview = useCallback(
+    (blocks: AiCodeBlock[], explicitSelector?: string): boolean => {
+      const cssBlocks = blocks
+        .filter((b) => /^css$/i.test(b.lang))
+        .map((b) => b.code);
+      const htmlBlocks = blocks
+        .filter((b) => /^html?$/i.test(b.lang))
+        .map((b) => b.code);
+      if (cssBlocks.length === 0 && htmlBlocks.length === 0) return false;
+
+      const chipSelectorMatch = attachedChips
+        .map((c) => c.snippet.match(/selector:\s*`?([^\n`,]+)`?/i)?.[1]?.trim())
+        .find(Boolean);
+      const targetSelector =
+        explicitSelector || pickerSnapshot.selected?.identity.selector || chipSelectorMatch || '';
+
+      const previewId = `aip_${Date.now().toString(36)}`;
+      const handle = applyAiLivePreview({
+        id: previewId,
+        cssBlocks,
+        htmlBlocks,
+        targetSelector,
+        doc: document,
+      });
+      if (!handle) return false;
+
+      const prevQueue = structuredClone(queue);
+      activeAiPreviewsRef.current.push(handle);
+      pushHistory({
+        kind: 'ai_preview',
+        handle,
+        prevQueue,
+        label: 'AI Live Preview',
+      });
+
+      // Add to Pending Changes queue so user can click Publish Live to commit to GitHub
+      const targetEl = targetSelector ? document.querySelector(targetSelector) : null;
+      const identity: ElementIdentity = pickerSnapshot.selected?.identity ?? {
+        friendlyLabel: targetEl ? buildFriendlyLabel(targetEl) : 'AI Style Update',
+        tagName: targetEl ? targetEl.tagName.toLowerCase() : 'style',
+        selector: targetSelector || 'body',
+        textSnippet: targetEl ? extractTextSnippet(targetEl, 60) : 'AI Live Preview',
+      };
+      const summaryParts: string[] = [];
+      if (htmlBlocks.length > 0) summaryParts.push('HTML');
+      if (cssBlocks.length > 0) summaryParts.push('CSS');
+
+      persistQueue((prev) => [
+        ...prev,
+        {
+          id: `spec_${previewId}`,
+          pageUrl: window.location.href,
+          createdAt: new Date().toISOString(),
+          status: 'ready',
+          uxRationale: 'AI Chat Live Preview',
+          element: identity,
+          changes: [
+            {
+              property: 'aiPreview',
+              tokenBefore: 'Original',
+              tokenAfter: `AI ${summaryParts.join(' + ')}`,
+              cssBefore: handle.beforeInnerHTML.slice(0, 80),
+              cssAfter: `AI ${summaryParts.join(' + ')} applied`,
+            },
+          ],
+        },
+      ]);
+      picker.refreshSelectedOverlay();
+      showToast('Applied AI Live Preview on page! (Ctrl+Z to undo · Click Publish Live to save)');
+      return true;
+    },
+    [pickerSnapshot.selected, attachedChips, persistQueue, picker, pushHistory, queue, showToast],
+  );
+
+  const handlePreviewCodeBlock = useCallback(
+    (code: string, lang: string) => {
+      applyAiBlocksLivePreview([{ lang, code }]);
+    },
+    [applyAiBlocksLivePreview],
   );
 
   const handleApplyCodeBlockToLocal = useCallback(
@@ -2346,6 +2504,9 @@ export function FloatingApp({
               } else {
                 showToast('AI returned a partial snippet — kept original file to avoid breaking the page.');
               }
+            } else if (!isLocalActive && extractedBlocks.length > 0) {
+              // Auto Live Preview HTML/CSS blocks directly onto the live page DOM (Ctrl+Z reversible!)
+              applyAiBlocksLivePreview(extractedBlocks);
             }
 
             const finalTabUrl = pollRes.tabUrl || sendRes.tabUrl;
@@ -2495,6 +2656,11 @@ export function FloatingApp({
         };
         setAiVault(nextVault);
         await saveAiVault(nextVault);
+
+        const apiBlocks = extractCodeBlocksFromMarkdown(res.text || '');
+        if (envMode !== 'local' && apiBlocks.length > 0) {
+          applyAiBlocksLivePreview(apiBlocks);
+        }
 
         const updatedProject: LensPProject = {
           ...currentProj,
@@ -3105,6 +3271,7 @@ export function FloatingApp({
         onPreviewImageOnPage={handlePreviewImageOnPage}
         onSaveImageToLocalCode={handleSaveImageToLocalCode}
         onApplyCodeBlockToLocal={handleApplyCodeBlockToLocal}
+        onPreviewCodeBlock={handlePreviewCodeBlock}
         onUndoLocalCode={handleUndoLocalCode}
         onSyncLatestWebReply={handleSyncLatestWebReply}
         onOpenWebTab={() => {

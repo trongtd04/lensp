@@ -1059,16 +1059,17 @@ async function handleGitHubRequest(req: GitHubRequest): Promise<GitHubResponse> 
       branch: string,
       filePath: string,
     ): Promise<string | undefined> => {
-      // Query exact latest commit SHA via /git/refs/heads/{branch} with no-store to bypass GitHub CDN cache
+      const bust = Date.now();
+      // Query exact latest commit SHA via /git/refs/heads/{branch} with cache-busting to bypass GitHub CDN cache
       const refRes = await fetch(
-        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/refs/heads/${encodeURIComponent(branch)}`,
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/refs/heads/${encodeURIComponent(branch)}?_t=${bust}`,
         { headers, cache: 'no-store' },
       );
       const refTarget = refRes.ok
         ? ((await refRes.json()) as { object?: { sha?: string } }).object?.sha || branch
         : branch;
       const treeRes = await fetch(
-        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(refTarget)}?recursive=1`,
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(refTarget)}?recursive=1&_t=${bust}`,
         { headers, cache: 'no-store' },
       );
       if (!treeRes.ok) return undefined;
@@ -1083,7 +1084,7 @@ async function handleGitHubRequest(req: GitHubRequest): Promise<GitHubResponse> 
     if (req.type === 'GITHUB_READ_FILE') {
       const encodedPath = req.filePath.split('/').map(encodeURIComponent).join('/');
       const res = await fetch(
-        `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(req.branch)}`,
+        `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(req.branch)}&_t=${Date.now()}`,
         { headers, cache: 'no-store' },
       );
 
@@ -1126,19 +1127,20 @@ async function handleGitHubRequest(req: GitHubRequest): Promise<GitHubResponse> 
 
     if (req.type === 'GITHUB_WRITE_FILE') {
       const encodedPath = req.filePath.split('/').map(encodeURIComponent).join('/');
-      let sha = req.sha;
-      if (!sha) {
+      const fetchLatestSha = async (): Promise<string | undefined> => {
         const readRes = await fetch(
-          `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(req.branch)}`,
+          `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(req.branch)}&_t=${Date.now()}`,
           { headers, cache: 'no-store' },
         );
         if (readRes.ok) {
           const readData = (await readRes.json()) as { sha?: string };
-          sha = readData.sha;
-        } else if (readRes.status === 403) {
-          sha = await resolveFreshBlobSha(req.owner, req.repo, req.branch, req.filePath);
+          if (readData.sha) return readData.sha;
         }
-      }
+        return resolveFreshBlobSha(req.owner, req.repo, req.branch, req.filePath);
+      };
+
+      // Always resolve fresh SHA before PUT so back-to-back Publish Live clicks never hit stale 409
+      let sha = (await fetchLatestSha()) || req.sha;
       const base64Content = utf8ToBase64(req.content);
       const putUrl = `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}/contents/${encodedPath}`;
       const doPut = (targetSha?: string) =>
@@ -1154,10 +1156,12 @@ async function handleGitHubRequest(req: GitHubRequest): Promise<GitHubResponse> 
         });
 
       let res = await doPut(sha);
-      // Auto-recover from HTTP 409 (stale SHA from CDN or rapid back-to-back saves)
-      if (res.status === 409) {
-        const freshSha = await resolveFreshBlobSha(req.owner, req.repo, req.branch, req.filePath);
-        if (freshSha && freshSha !== sha) {
+      // Auto-retry up to 2 times if GitHub still returns HTTP 409 during rapid concurrent saves
+      for (let attempt = 0; attempt < 2 && res.status === 409; attempt += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        const freshSha = await fetchLatestSha();
+        if (freshSha) {
+          sha = freshSha;
           res = await doPut(freshSha);
         }
       }
