@@ -11,7 +11,6 @@ import {
   ArrowRight,
   BetweenVerticalStart,
   ChevronDown,
-  Code2,
   GripVertical,
   Italic,
   LayoutGrid,
@@ -57,11 +56,6 @@ export interface AttachedPromptChip {
 interface FigmaInspectorProps {
   selected: SelectedElementPayload;
   tokens: DesignTokenSet;
-  pendingChangeCount?: number;
-  canDirectSync?: boolean;
-  syncMode?: 'none' | 'local' | 'github' | 'live_cloud';
-  syncingCode?: boolean;
-  onSyncToCode?: () => void;
   onReplayAnimation?: () => void;
   onPreviewQuickEffect?: (preview: {
     previewKind: QuickEffectSuggestion['previewKind'];
@@ -237,11 +231,6 @@ function detectActiveEffectCategory(values: Record<SupportedCssProperty, string>
 export function FigmaInspector({
   selected,
   tokens,
-  pendingChangeCount = 0,
-  canDirectSync = false,
-  syncMode = 'none',
-  syncingCode = false,
-  onSyncToCode,
   onReplayAnimation,
   onPreviewQuickEffect,
   onClearPreviewQuickEffect,
@@ -694,46 +683,14 @@ export function FigmaInspector({
       <div className="border-b border-white/[0.08] px-3.5 py-3">
         <div className="mb-2.5 flex items-center justify-between gap-1.5">
           <span className="text-[12px] font-semibold text-[#f4f4f5]">Layout</span>
-          <div className="flex items-center gap-1">
-            {(canDirectSync || syncMode !== 'none') && pendingChangeCount > 0 && onSyncToCode && (
-              <button
-                type="button"
-                disabled={syncingCode}
-                onClick={onSyncToCode}
-                title={
-                  syncMode === 'live_cloud'
-                    ? t('publishLiveCloudTooltip')
-                    : syncMode === 'github'
-                      ? t('publishGithubTooltip')
-                      : t('saveCodeTooltip')
-                }
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-white transition disabled:opacity-50 ${
-                  syncMode === 'live_cloud'
-                    ? 'bg-[#0891b2] hover:bg-[#0e7490]'
-                    : syncMode === 'github'
-                      ? 'bg-[#7c3aed] hover:bg-[#6d28d9]'
-                      : 'bg-[#2563eb] hover:bg-[#1d4ed8]'
-                }`}
-              >
-                <Code2 className="h-2.5 w-2.5" />
-                <span>
-                  {syncingCode
-                    ? t('saving')
-                    : syncMode === 'github' || syncMode === 'live_cloud'
-                      ? t('publishLiveBtn', { n: pendingChangeCount })
-                      : t('saveCode', { n: pendingChangeCount })}
-                </span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onRescanTokens}
-              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] text-[#71717a] hover:bg-white/[0.06] hover:text-[#e4e4e7]"
-              title={t('rescanTokens')}
-            >
-              <RefreshCw className="h-2.5 w-2.5" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onRescanTokens}
+            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] text-[#71717a] hover:bg-white/[0.06] hover:text-[#e4e4e7]"
+            title={t('rescanTokens')}
+          >
+            <RefreshCw className="h-2.5 w-2.5" />
+          </button>
         </div>
 
         <div className="grid grid-cols-2 gap-2">

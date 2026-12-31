@@ -3508,9 +3508,6 @@ export function FloatingApp({
               <FigmaInspector
                 selected={selected}
                 tokens={tokens}
-                pendingChangeCount={queue.reduce((acc, item) => acc + item.changes.length, 0)}
-                canDirectSync={activeSyncMode !== 'none'}
-                syncMode={activeSyncMode}
                 onReplayAnimation={() => {
                   previewEngine.replayAnimation(selected.identity.selector);
                 }}
@@ -3520,8 +3517,6 @@ export function FloatingApp({
                 onClearPreviewQuickEffect={() => {
                   previewEngine.clearTemporaryPreview();
                 }}
-                syncingCode={syncingCode}
-                onSyncToCode={() => setPendingConfirm({ kind: 'queue' })}
                 onApplyValue={handleApplyValue}
                 onAttachChip={handleAttachChip}
                 onStartPointerDrag={handleStartPointerDrag}

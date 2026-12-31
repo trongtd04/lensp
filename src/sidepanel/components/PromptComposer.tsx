@@ -22,6 +22,7 @@ import {
   Plus,
   RotateCcw,
   RotateCw,
+  Settings,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -2214,7 +2215,7 @@ export function PromptComposer({
                     </div>
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex shrink-0 items-center gap-1.5">
                   {(activeLiveCloudBinding || activeGitHubBinding) && (
                     <span
                       role="button"
@@ -2223,9 +2224,17 @@ export function PromptComposer({
                         e.stopPropagation();
                         openPublishSetup(activeLiveCloudBinding ? 'live_cloud' : 'github');
                       }}
-                      className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] text-[#d4d4d8] hover:bg-white/20"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          openPublishSetup(activeLiveCloudBinding ? 'live_cloud' : 'github');
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 rounded-md border border-white/25 bg-white/16 px-2 py-0.5 text-[10.5px] font-medium text-white shadow-xs transition hover:border-white/40 hover:bg-white/26"
                     >
-                      {t('envEditLabel')}
+                      <Settings className="h-3 w-3 shrink-0" />
+                      <span>{t('envEditLabel')}</span>
                     </span>
                   )}
                   {((envMode === 'live_cloud' && activeLiveCloudBinding) ||
@@ -2233,7 +2242,7 @@ export function PromptComposer({
                   !isSiteDisabled ? (
                     <Check className="h-3.5 w-3.5 shrink-0 text-white" />
                   ) : !activeLiveCloudBinding && !activeGitHubBinding ? (
-                    <span className="rounded bg-[#7c3aed]/25 px-1.5 py-0.5 text-[9px] font-medium text-[#d8b4fe]">
+                    <span className="rounded-md border border-[#8b5cf6]/40 bg-[#7c3aed]/30 px-2 py-0.5 text-[10.5px] font-medium text-white">
                       {t('envConnectLabel')}
                     </span>
                   ) : null}
