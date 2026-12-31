@@ -69,6 +69,7 @@ import {
   DEFAULT_SPACING_TOKENS,
   DEFAULT_TYPOGRAPHY_TOKENS,
   matchTokenLabel,
+  rgbToHex,
 } from '../utils/default-tokens';
 import {
   buildAiMarkdownPrompt,
@@ -233,6 +234,68 @@ type RedoAction =
       label: string;
     };
 
+function normalizeCssValueForCompare(property: SupportedCssProperty, raw: string): string {
+  const v = (raw || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (property === 'textAlign') {
+    if (v === 'start' || v === '-webkit-auto' || v === '') return 'left';
+    if (v === 'end') return 'right';
+    return v;
+  }
+  if (property === 'fontWeight') {
+    if (v === 'normal') return '400';
+    if (v === 'bold') return '700';
+    return v;
+  }
+  if (property === 'color' || property === 'backgroundColor') {
+    if (v === '' || v === 'transparent' || v === 'rgba(0, 0, 0, 0)' || v === 'rgba(0,0,0,0)') {
+      return 'transparent';
+    }
+    const hex = rgbToHex(v);
+    return (hex || v).toLowerCase();
+  }
+  if (
+    property === 'boxShadow' ||
+    property === 'backdropFilter' ||
+    property === 'border' ||
+    property === 'transition' ||
+    property === 'animation' ||
+    property === 'hoverEffect' ||
+    property === 'maxWidth'
+  ) {
+    if (!v || v === 'none' || v.startsWith('0px none') || v === '0s') return 'none';
+    return v;
+  }
+  if (property === 'opacity') {
+    const n = Number.parseFloat(v);
+    return Number.isNaN(n) ? v : String(Math.round(n * 100) / 100);
+  }
+  if (
+    property === 'padding' ||
+    property === 'gap' ||
+    property === 'borderRadius' ||
+    property === 'width' ||
+    property === 'height' ||
+    property === 'fontSize'
+  ) {
+    if (/^(0(?:px|rem|em)?\s*)+$/.test(v)) return '0px';
+    const m = v.match(/^(\d+(?:\.\d+)?)px$/);
+    if (m) return `${Math.round(Number(m[1]) * 10) / 10}px`;
+    return v;
+  }
+  return v;
+}
+
+export function isEquivalentCssValue(
+  property: SupportedCssProperty,
+  before: string,
+  after: string,
+): boolean {
+  return (
+    normalizeCssValueForCompare(property, before) ===
+    normalizeCssValueForCompare(property, after)
+  );
+}
+
 const FALLBACK_TOKENS: DesignTokenSet = {
   pageOrigin: 'default',
   colors: DEFAULT_COLOR_TOKENS,
@@ -287,6 +350,7 @@ export function FloatingApp({
   const [syncingCode, setSyncingCode] = useState(false);
   const [syncElapsedSec, setSyncElapsedSec] = useState(0);
   const [syncStageText, setSyncStageText] = useState('');
+  const [deployWarning, setDeployWarning] = useState<string | null>(null);
   const [pendingConfirm, setPendingConfirm] = useState<
     { kind: 'queue' } | { kind: 'brand_kit'; kit: BrandKit } | null
   >(null);
@@ -945,6 +1009,24 @@ export function FloatingApp({
 
       const preview = previewEngine.apply(targetIdentity.selector, property, value, document);
       if (!preview) return;
+
+      // If user changed the property back to its original value (e.g. Left -> Center -> Left),
+      // cleanly revert the DOM preview and remove it from Pending Changes so Publish Live disappears!
+      if (isEquivalentCssValue(property, preview.cssBefore, preview.cssAfter)) {
+        previewEngine.revert(targetIdentity.selector, property, document);
+        picker.refreshSelectedOverlay();
+        persistQueue((prev) =>
+          prev
+            .map((item) =>
+              item.element.selector === targetIdentity.selector
+                ? { ...item, changes: item.changes.filter((c) => c.property !== property) }
+                : item,
+            )
+            .filter((item) => item.changes.length > 0),
+        );
+        return;
+      }
+
       picker.refreshSelectedOverlay();
 
       const categoryTokens =
@@ -1451,6 +1533,7 @@ export function FloatingApp({
 
         // Keep live visual preview intact while Cloudflare/Vercel builds & deploys!
         activeAiPreviewsRef.current = [];
+        setDeployWarning(null);
         persistQueue(() => []);
         picker.refreshSelectedOverlay();
         showToast(
@@ -1472,12 +1555,13 @@ export function FloatingApp({
               })
               .then((dep) => {
                 if (dep?.deployActive) {
+                  setDeployWarning(null);
                   showToast(
                     `✓ Live deploy started (${dep.deployProvider || 'Auto-Deploy'})! Ready for all visitors in ~30s.`,
                   );
                 } else {
-                  showToast(
-                    `Saved to GitHub, but no Auto-Deploy ran on ${siteKey}. Add a Deploy Hook URL in Publish Live settings to deploy automatically.`,
+                  setDeployWarning(
+                    `Saved to GitHub (${owner}/${repo}), but no Auto-Deploy ran on ${siteKey}. Only this browser shows the change until you enable GitHub Auto-Deploy on your host or add a Deploy Hook URL in Publish Live → Advanced.`,
                   );
                 }
               })
@@ -3398,6 +3482,26 @@ export function FloatingApp({
             </section>
           )}
         </div>
+
+        {/* Persistent Warning Banner if GitHub commit succeeded but Host Auto-Deploy did NOT run */}
+        {deployWarning && (
+          <div className="shrink-0 border-t border-[#f59e0b]/30 bg-[#f59e0b]/10 px-3 py-2 text-[10.5px] leading-relaxed text-[#fde68a]">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="font-semibold text-[#fbbf24]">Saved to GitHub only</div>
+                <p className="mt-0.5 text-[#fef3c7]/90">{deployWarning}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeployWarning(null)}
+                aria-label="Dismiss deploy warning"
+                className="shrink-0 rounded p-0.5 text-[#fbbf24]/80 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Sticky Always-Visible Sync / Publish Action Footer (zero scroll needed!) */}
         {((queue.length > 0 && activeSyncMode !== 'none') || syncingCode) && (

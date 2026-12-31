@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isEquivalentCssValue } from '../src/content/FloatingApp';
 import { normalizeNumericInput } from '../src/sidepanel/components/FigmaInspector';
 import {
   DEFAULT_AI_VAULT,
@@ -42,5 +43,14 @@ describe('SDET QA Regression Suite', () => {
     expect(qUsed.fiveHourUsed).toBe(2);
     expect(qUsed.fiveHourPct).toBe(96);
     expect(qUsed.fiveHourResetLabel).not.toBe('Sẵn sàng');
+  });
+
+  it('treats reverted/equivalent CSS values (e.g. textAlign start vs left) as no-op so Pending clears', () => {
+    expect(isEquivalentCssValue('textAlign', 'start', 'left')).toBe(true);
+    expect(isEquivalentCssValue('textAlign', 'start', 'center')).toBe(false);
+    expect(isEquivalentCssValue('fontWeight', 'normal', '400')).toBe(true);
+    expect(isEquivalentCssValue('color', 'rgb(29, 29, 31)', '#1D1D1F')).toBe(true);
+    expect(isEquivalentCssValue('backgroundColor', 'rgba(0, 0, 0, 0)', 'transparent')).toBe(true);
+    expect(isEquivalentCssValue('padding', '0px 0px 0px 0px', '0px')).toBe(true);
   });
 });
