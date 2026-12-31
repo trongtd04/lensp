@@ -762,6 +762,70 @@ function patchTextContentInSource(
   return { updated, appliedCount };
 }
 
+/** Compiles LensP pending UI edits + AI previews into a standalone CSS/Text/HTML payload for LensP Live Cloud. */
+export function compileEditsToLiveCloudPayload(
+  items: {
+    selector: string;
+    changes: { property: SupportedCssProperty | string; cssAfter: string }[];
+  }[],
+  aiPreviews: { cssText: string; htmlSnippet: string; targetSelector: string }[] = [],
+): {
+  css: string;
+  texts: { selector: string; text: string }[];
+  htmls: { selector: string; html: string }[];
+  totalCount: number;
+} {
+  const cssLines: string[] = [];
+  const neededKeyframes: string[] = [];
+  const texts: { selector: string; text: string }[] = [];
+  const htmls: { selector: string; html: string }[] = [];
+  let totalCount = 0;
+
+  for (const item of items) {
+    const sel = item.selector.trim();
+    if (!sel || /<\/style/i.test(sel)) continue;
+    const styleOps: { kebab: string; value: string }[] = [];
+
+    for (const chg of item.changes) {
+      if (chg.property === 'textContent') {
+        texts.push({ selector: sel, text: chg.cssAfter });
+        totalCount += 1;
+        continue;
+      }
+      if (chg.property === 'aiPreview') continue;
+      const prop = chg.property as SupportedCssProperty;
+      const kebab = CSS_PROP_KEBAB[prop];
+      const val = chg.cssAfter.trim();
+      if (kebab && val) {
+        styleOps.push({ kebab, value: val });
+        totalCount += 1;
+      }
+    }
+
+    if (styleOps.length > 0) {
+      const decls = styleOps.map((op) => `${op.kebab}: ${op.value} !important;`).join(' ');
+      cssLines.push(`${sel} { ${decls} }`);
+      for (const kf of collectNeededKeyframes(styleOps)) {
+        if (!neededKeyframes.includes(kf)) neededKeyframes.push(kf);
+      }
+    }
+  }
+
+  for (const ai of aiPreviews) {
+    if (ai.cssText.trim()) {
+      cssLines.push(ai.cssText.trim());
+      totalCount += 1;
+    }
+    if (ai.htmlSnippet.trim() && ai.targetSelector.trim()) {
+      htmls.push({ selector: ai.targetSelector.trim(), html: ai.htmlSnippet.trim() });
+      totalCount += 1;
+    }
+  }
+
+  const css = [...cssLines, ...neededKeyframes].join('\n');
+  return { css, texts, htmls, totalCount };
+}
+
 /** Injects raw AI-generated CSS rules into <style id="lensp-overrides"> inside an HTML file. */
 export function injectRawCssIntoHtmlOverrides(source: string, cssText: string): string {
   const trimmed = cssText.trim();

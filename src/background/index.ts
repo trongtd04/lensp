@@ -14,6 +14,11 @@ import {
   type ReadLatestWebAiReplyRequest,
 } from '../types/ai';
 import type { GitHubRequest, GitHubResponse } from '../types/github';
+import {
+  DEFAULT_LIVE_CLOUD_URL,
+  type LiveCloudRequest,
+  type LiveCloudResponse,
+} from '../types/live-cloud';
 
 const LOCAL_BRIDGE_URL = 'http://127.0.0.1:4173';
 
@@ -1411,6 +1416,76 @@ async function handleGitHubRequest(req: GitHubRequest): Promise<GitHubResponse> 
   }
 }
 
+async function handleLiveCloudRequest(req: LiveCloudRequest): Promise<LiveCloudResponse> {
+  const base = (req.workerUrl || DEFAULT_LIVE_CLOUD_URL).replace(/\/+$/, '');
+  try {
+    if (req.type === 'LIVE_CLOUD_REGISTER') {
+      const res = await fetch(`${base}/api/sites/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ domain: req.domain }),
+      });
+      const data = (await res.json()) as LiveCloudResponse;
+      if (!res.ok || !data.ok) {
+        return { ok: false, error: data.error || `Register failed (HTTP ${res.status})` };
+      }
+      return data;
+    }
+
+    if (req.type === 'LIVE_CLOUD_PUBLISH') {
+      const res = await fetch(`${base}/api/sites/${encodeURIComponent(req.siteId)}/publish`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${req.writeKey}`,
+        },
+        body: JSON.stringify({
+          css: req.css,
+          texts: req.texts,
+          htmls: req.htmls,
+          merge: req.merge ?? true,
+        }),
+      });
+      const data = (await res.json()) as LiveCloudResponse;
+      if (!res.ok || !data.ok) {
+        return { ok: false, error: data.error || `Publish failed (HTTP ${res.status})` };
+      }
+      return data;
+    }
+
+    if (req.type === 'LIVE_CLOUD_REVERT') {
+      const res = await fetch(`${base}/api/sites/${encodeURIComponent(req.siteId)}/revert`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${req.writeKey}` },
+      });
+      const data = (await res.json()) as LiveCloudResponse;
+      if (!res.ok || !data.ok) {
+        return { ok: false, error: data.error || `Revert failed (HTTP ${res.status})` };
+      }
+      return data;
+    }
+
+    if (req.type === 'LIVE_CLOUD_CLEAR') {
+      const res = await fetch(`${base}/api/sites/${encodeURIComponent(req.siteId)}/clear`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${req.writeKey}` },
+      });
+      const data = (await res.json()) as LiveCloudResponse;
+      if (!res.ok || !data.ok) {
+        return { ok: false, error: data.error || `Clear failed (HTTP ${res.status})` };
+      }
+      return data;
+    }
+
+    return { ok: false, error: 'Unsupported Live Cloud request' };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Live Cloud network error',
+    };
+  }
+}
+
 chrome.runtime.onMessage.addListener(
   (
     message:
@@ -1420,7 +1495,8 @@ chrome.runtime.onMessage.addListener(
       | ReadLatestWebAiReplyRequest
       | FetchProviderModelsRequest
       | LocalBridgeRequest
-      | GitHubRequest,
+      | GitHubRequest
+      | LiveCloudRequest,
     sender,
     sendResponse,
   ) => {
@@ -1450,6 +1526,10 @@ chrome.runtime.onMessage.addListener(
     }
     if (message?.type?.startsWith('GITHUB_') || message?.type === 'TRIGGER_DEPLOY_HOOK') {
       void handleGitHubRequest(message as GitHubRequest).then(sendResponse);
+      return true;
+    }
+    if (message?.type?.startsWith('LIVE_CLOUD_')) {
+      void handleLiveCloudRequest(message as LiveCloudRequest).then(sendResponse);
       return true;
     }
     return false;

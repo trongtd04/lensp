@@ -52,6 +52,12 @@ import {
   type GitHubRequest,
   type GitHubResponse,
 } from '../types/github';
+import {
+  EMPTY_LIVE_CLOUD_CONFIG,
+  type LiveCloudConfig,
+  type LiveCloudRequest,
+  type LiveCloudResponse,
+} from '../types/live-cloud';
 import type { PickerStateSnapshot, SupportedCssProperty } from '../types/messages';
 import { SUPPORTED_LOCALES, translate, useI18n } from '../utils/i18n';
 import {
@@ -80,11 +86,13 @@ import {
 import {
   buildFriendlyLabel,
   extractTextSnippet,
+  generateStableSelector,
 } from '../utils/selector';
 import {
   applyBrandKitLiveToDocument,
   bindBrandKitToPageBaseline,
   buildBrandKitPromptContext,
+  exportBrandKitToCss,
   patchBrandKitColorsInTsxSource,
   patchBrandKitIntoCssSource,
   resetBrandKitLiveFromDocument,
@@ -96,15 +104,18 @@ import {
   loadBrandKit,
   loadChangeQueue,
   loadGitHubConfig,
+  loadLiveCloudConfig,
   loadProjectRegistry,
   saveAiVault,
   saveBrandKit,
   saveChangeQueue,
   saveGitHubConfig,
+  saveLiveCloudConfig,
   saveProjectRegistry,
   savePublishedOverrides,
 } from '../utils/storage';
 import {
+  compileEditsToLiveCloudPayload,
   injectRawCssIntoHtmlOverrides,
   patchSourceAuto,
 } from '../utils/tailwind-mapper';
@@ -178,6 +189,15 @@ type HistoryAction =
       repo: string;
       branch: string;
       files: { filePath: string; prevContent: string }[];
+      label: string;
+    }
+  | {
+      kind: 'live_cloud_sync';
+      prevQueue: UIChangeSpec[];
+      prevChips: AttachedPromptChip[];
+      siteId: string;
+      writeKey: string;
+      workerUrl?: string;
       label: string;
     }
   | {
@@ -422,8 +442,9 @@ export function FloatingApp({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [aiVault, setAiVault] = useState<AiVaultState>(DEFAULT_AI_VAULT);
   const [registry, setRegistry] = useState<ProjectRegistry>(EMPTY_PROJECT_REGISTRY);
-  const [envMode, setEnvMode] = useState<'preview' | 'local' | 'github'>('preview');
+  const [envMode, setEnvMode] = useState<'preview' | 'local' | 'github' | 'live_cloud'>('preview');
   const [githubConfig, setGithubConfig] = useState<GitHubConfig>(EMPTY_GITHUB_CONFIG);
+  const [liveCloudConfig, setLiveCloudConfig] = useState<LiveCloudConfig>(EMPTY_LIVE_CLOUD_CONFIG);
   const [bridgeHealth, setBridgeHealth] = useState<LocalBridgeHealth>({ online: false });
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
@@ -455,6 +476,18 @@ export function FloatingApp({
   const allProjects = Object.values(registry.projects).sort((a, b) =>
     b.updatedAt.localeCompare(a.updatedAt),
   );
+  const rawGitHubBinding = githubConfig.siteRepos[siteKey] ?? null;
+  const activeGitHubBinding = rawGitHubBinding?.verifiedAt ? rawGitHubBinding : null;
+  const rawLiveCloudBinding = liveCloudConfig.sites[siteKey] ?? null;
+  const activeLiveCloudBinding = rawLiveCloudBinding?.verifiedAt ? rawLiveCloudBinding : null;
+  const activeSyncMode: 'none' | 'local' | 'github' | 'live_cloud' =
+    envMode === 'local' && bridgeHealth.online
+      ? 'local'
+      : envMode === 'live_cloud' && activeLiveCloudBinding
+        ? 'live_cloud'
+        : envMode === 'github' && activeGitHubBinding && githubConfig.token
+          ? 'github'
+          : 'none';
 
   const pushHistory = useCallback((action: HistoryAction) => {
     undoStackRef.current.push(action);
@@ -621,6 +654,78 @@ export function FloatingApp({
         applyBrandKitLiveToDocument(kit, document);
         mergeBrandKitIntoTokens(kit);
         await saveBrandKit(siteKey, kit);
+
+        // Live Cloud 1-Second Brand Kit Sync (works on ANY website with 1-line script!)
+        if (envMode === 'live_cloud' && activeLiveCloudBinding) {
+          const boundKit = kit.colors.some((c) => !c.originalValue)
+            ? bindBrandKitToPageBaseline(kit, document)
+            : kit;
+          const cssChunks: string[] = [exportBrandKitToCss(boundKit)];
+          const brandNodes = Array.from(
+            document.querySelectorAll<HTMLElement>(
+              '[data-lensp-brand-bg], [data-lensp-brand-text], [data-lensp-brand-border], [data-lensp-brand-font], [data-lensp-brand-radius]',
+            ),
+          ).slice(0, 120);
+          for (const node of brandNodes) {
+            const sel = generateStableSelector(node);
+            if (!sel || /<\/style/i.test(sel)) continue;
+            const decls: string[] = [];
+            if (node.dataset.lenspBrandBg) {
+              const c = boundKit.colors.find((x) => x.id === node.dataset.lenspBrandBg);
+              if (c) decls.push(`background-color: var(${c.cssVar}) !important;`);
+            }
+            if (node.dataset.lenspBrandText) {
+              const c = boundKit.colors.find((x) => x.id === node.dataset.lenspBrandText);
+              if (c) decls.push(`color: var(${c.cssVar}) !important;`);
+            }
+            if (node.dataset.lenspBrandBorder) {
+              const c = boundKit.colors.find((x) => x.id === node.dataset.lenspBrandBorder);
+              if (c) decls.push(`border-color: var(${c.cssVar}) !important;`);
+            }
+            if (node.dataset.lenspBrandFont) {
+              const f = boundKit.fontSizes.find((x) => x.id === node.dataset.lenspBrandFont);
+              if (f) decls.push(`font-size: var(${f.cssVar}) !important;`);
+            }
+            if (node.dataset.lenspBrandRadius) {
+              const r = boundKit.radii.find((x) => x.id === node.dataset.lenspBrandRadius);
+              if (r) decls.push(`border-radius: var(${r.cssVar}) !important;`);
+            }
+            if (decls.length > 0) cssChunks.push(`${sel} { ${decls.join(' ')} }`);
+          }
+
+          const res = await chrome.runtime.sendMessage<LiveCloudRequest, LiveCloudResponse>({
+            type: 'LIVE_CLOUD_PUBLISH',
+            workerUrl: liveCloudConfig.workerUrl,
+            siteId: activeLiveCloudBinding.siteId,
+            writeKey: activeLiveCloudBinding.writeKey,
+            css: cssChunks.join('\n'),
+            texts: [],
+            htmls: [],
+            merge: true,
+          });
+          if (!res?.ok) {
+            showToast(res?.error || 'Could not publish Brand Kit to Live Cloud');
+            return;
+          }
+          pushHistory({
+            kind: 'live_cloud_sync',
+            prevQueue: queue,
+            prevChips: attachedChips,
+            siteId: activeLiveCloudBinding.siteId,
+            writeKey: activeLiveCloudBinding.writeKey,
+            workerUrl: liveCloudConfig.workerUrl,
+            label: 'Live Cloud Brand Kit',
+          });
+          const postSyncKit: BrandKit = {
+            ...boundKit,
+            colors: boundKit.colors.map((c) => ({ ...c, originalValue: c.value })),
+          };
+          setBrandKit(postSyncKit);
+          setBrandKitDirty(false);
+          await saveBrandKit(siteKey, postSyncKit);
+          showToast(`Published Brand Kit live (v${res.version ?? 1}) in <1s! (Ctrl+Z to revert)`);
+          return;
+        }
 
         // GitHub Live Brand Kit Sync (commits CSS variables + color updates straight to repo!)
         if (envMode === 'github' && activeGitHubBinding && githubConfig.token) {
@@ -857,7 +962,22 @@ export function FloatingApp({
         setSyncingBrandKit(false);
       }
     },
-    [bridgeHealth.files, bridgeHealth.online, mergeBrandKitIntoTokens, showToast, siteKey],
+    [
+      activeGitHubBinding,
+      activeLiveCloudBinding,
+      attachedChips,
+      brandKit,
+      bridgeHealth.files,
+      bridgeHealth.online,
+      envMode,
+      githubConfig.token,
+      liveCloudConfig.workerUrl,
+      mergeBrandKitIntoTokens,
+      pushHistory,
+      queue,
+      showToast,
+      siteKey,
+    ],
   );
 
   useEffect(() => {
@@ -1239,20 +1359,24 @@ export function FloatingApp({
     };
   }, [applyStyleChange, picker, showToast]);
 
-  const rawGitHubBinding = githubConfig.siteRepos[siteKey] ?? null;
-  const activeGitHubBinding = rawGitHubBinding?.verifiedAt ? rawGitHubBinding : null;
-  const activeSyncMode: 'none' | 'local' | 'github' =
-    envMode === 'local' && bridgeHealth.online
-      ? 'local'
-      : envMode === 'github' && activeGitHubBinding && githubConfig.token
-        ? 'github'
-        : 'none';
-
   useEffect(() => {
-    void loadGitHubConfig().then((cfg) => {
-      setGithubConfig(cfg);
+    void Promise.all([loadLiveCloudConfig(), loadGitHubConfig()]).then(([liveCfg, ghCfg]) => {
+      setLiveCloudConfig(liveCfg);
+      setGithubConfig(ghCfg);
       const isLocalhost = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(siteKey);
-      if (!isLocalhost && cfg.token && cfg.siteRepos[siteKey]?.verifiedAt) {
+      if (isLocalhost) return;
+
+      const liveSite = liveCfg.sites[siteKey];
+      if (liveSite?.verifiedAt) {
+        const scriptPresent =
+          document.documentElement.getAttribute('data-lensp-live-site') === liveSite.siteId ||
+          Boolean(document.querySelector(`script[src*="/s/${liveSite.siteId}.js"]`));
+        if (scriptPresent) {
+          setEnvMode('live_cloud');
+          return;
+        }
+      }
+      if (ghCfg.token && ghCfg.siteRepos[siteKey]?.verifiedAt) {
         setEnvMode('github');
       }
     });
@@ -1276,14 +1400,76 @@ export function FloatingApp({
     void savePublishedOverrides(siteKey, null);
   }, [siteKey]);
 
-  const handleSaveGitHubConfig = useCallback(async (next: GitHubConfig, toast?: string) => {
-    setGithubConfig(next);
-    await saveGitHubConfig(next);
-    if (toast) showToast(toast);
-  }, []);
+  const handleSaveGitHubConfig = useCallback(
+    async (next: GitHubConfig, toast?: string) => {
+      setGithubConfig(next);
+      await saveGitHubConfig(next);
+      if (toast) showToast(toast);
+    },
+    [showToast],
+  );
+
+  const handleSaveLiveCloudConfig = useCallback(
+    async (next: LiveCloudConfig, toast?: string) => {
+      setLiveCloudConfig(next);
+      await saveLiveCloudConfig(next);
+      if (toast) showToast(toast);
+    },
+    [showToast],
+  );
 
   const handleSyncQueueToLocalCode = useCallback(async () => {
     if (queue.length === 0 || syncingCode) return;
+
+    // Mode 0: LensP Live Cloud (Instant 1-Second Global Deploy for ANY website!)
+    if (envMode === 'live_cloud' && activeLiveCloudBinding) {
+      setSyncingCode(true);
+      setSyncStageText(`Publishing live to ${siteKey}...`);
+      try {
+        const payload = compileEditsToLiveCloudPayload(
+          queue.map((q) => ({ selector: q.element.selector, changes: q.changes })),
+          activeAiPreviewsRef.current,
+        );
+        if (payload.totalCount === 0) {
+          showToast('No publishable style, text, or AI edits found.');
+          return;
+        }
+        const res = await chrome.runtime.sendMessage<LiveCloudRequest, LiveCloudResponse>({
+          type: 'LIVE_CLOUD_PUBLISH',
+          workerUrl: liveCloudConfig.workerUrl,
+          siteId: activeLiveCloudBinding.siteId,
+          writeKey: activeLiveCloudBinding.writeKey,
+          css: payload.css,
+          texts: payload.texts,
+          htmls: payload.htmls,
+          merge: true,
+        });
+        if (!res?.ok) {
+          showToast(res?.error || 'Live Cloud publish failed.');
+          return;
+        }
+        pushHistory({
+          kind: 'live_cloud_sync',
+          prevQueue: queue,
+          prevChips: attachedChips,
+          siteId: activeLiveCloudBinding.siteId,
+          writeKey: activeLiveCloudBinding.writeKey,
+          workerUrl: liveCloudConfig.workerUrl,
+          label: 'Live Cloud Publish',
+        });
+        activeAiPreviewsRef.current = [];
+        setDeployWarning(null);
+        persistQueue(() => []);
+        picker.refreshSelectedOverlay();
+        showToast(
+          `Published ${payload.totalCount} edits live (v${res.version ?? 1}) in <1s! Visible on all devices now. (Ctrl+Z to revert)`,
+        );
+      } finally {
+        setSyncingCode(false);
+        setSyncStageText('');
+      }
+      return;
+    }
 
     // Mode A: GitHub Live Publish (Direct to branch OR Safe PR + AI Smart Patch Fallback!)
     if (envMode === 'github' && activeGitHubBinding && githubConfig.token) {
@@ -1680,18 +1866,21 @@ export function FloatingApp({
     }
   }, [
     activeGitHubBinding,
+    activeLiveCloudBinding,
     attachedChips,
     bridgeHealth.files,
     bridgeHealth.online,
     bridgeHealth.projectName,
     envMode,
     githubConfig.token,
+    liveCloudConfig.workerUrl,
     persistQueue,
     picker,
     previewEngine,
     pushHistory,
     queue,
     showToast,
+    siteKey,
     syncingCode,
   ]);
 
@@ -1703,6 +1892,28 @@ export function FloatingApp({
     }
     const entry = undoStackRef.current.pop();
     if (!entry) return;
+
+    if (entry.kind === 'live_cloud_sync') {
+      undoInFlightRef.current = true;
+      try {
+        persistQueue(() => entry.prevQueue);
+        setAttachedChips(entry.prevChips);
+        const res = await chrome.runtime.sendMessage<LiveCloudRequest, LiveCloudResponse>({
+          type: 'LIVE_CLOUD_REVERT',
+          workerUrl: entry.workerUrl,
+          siteId: entry.siteId,
+          writeKey: entry.writeKey,
+        });
+        showToast(
+          res?.ok
+            ? 'Reverted live site worldwide in <1s (Ctrl+Z)'
+            : 'Restored pre-publish UI state (Ctrl+Z)',
+        );
+      } finally {
+        undoInFlightRef.current = false;
+      }
+      return;
+    }
 
     if (entry.kind === 'github_sync') {
       undoInFlightRef.current = true;
@@ -3437,20 +3648,24 @@ export function FloatingApp({
                       onClick={() => setPendingConfirm({ kind: 'queue' })}
                       data-lensp-action="sync-all-queue"
                       title={
-                        activeSyncMode === 'github'
-                          ? 'Commit all edits to GitHub to auto-deploy live site'
-                          : t('queueSaveAllTooltip')
+                        activeSyncMode === 'live_cloud'
+                          ? 'Publish all edits live to all devices in ~1 second'
+                          : activeSyncMode === 'github'
+                            ? 'Commit all edits to GitHub to auto-deploy live site'
+                            : t('queueSaveAllTooltip')
                       }
                       className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-white transition disabled:opacity-50 ${
-                        activeSyncMode === 'github'
-                          ? 'bg-[#7c3aed] hover:bg-[#6d28d9]'
-                          : 'bg-[#2563eb] hover:bg-[#1d4ed8]'
+                        activeSyncMode === 'live_cloud'
+                          ? 'bg-[#0891b2] hover:bg-[#0e7490]'
+                          : activeSyncMode === 'github'
+                            ? 'bg-[#7c3aed] hover:bg-[#6d28d9]'
+                            : 'bg-[#2563eb] hover:bg-[#1d4ed8]'
                       }`}
                     >
                       <span>
                         {syncingCode
                           ? t('saving')
-                          : activeSyncMode === 'github'
+                          : activeSyncMode === 'github' || activeSyncMode === 'live_cloud'
                             ? `Publish All (${queue.reduce((acc, item) => acc + item.changes.length, 0)})`
                             : t('queueSaveAll', {
                                 n: queue.reduce((acc, item) => acc + item.changes.length, 0),
@@ -3524,7 +3739,12 @@ export function FloatingApp({
                   <span
                     className="h-2 w-2 shrink-0 rounded-full"
                     style={{
-                      backgroundColor: activeSyncMode === 'github' ? '#a855f7' : '#3b82f6',
+                      backgroundColor:
+                        activeSyncMode === 'live_cloud'
+                          ? '#06b6d4'
+                          : activeSyncMode === 'github'
+                            ? '#a855f7'
+                            : '#3b82f6',
                     }}
                   />
                   <span className="truncate font-medium text-[#e4e4e7]">
@@ -3538,14 +3758,16 @@ export function FloatingApp({
                   data-lensp-action="sticky-sync-code"
                   onClick={() => setPendingConfirm({ kind: 'queue' })}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm transition ${
-                    activeSyncMode === 'github'
-                      ? 'bg-[#7c3aed] hover:bg-[#6d28d9]'
-                      : 'bg-[#2563eb] hover:bg-[#1d4ed8]'
+                    activeSyncMode === 'live_cloud'
+                      ? 'bg-[#0891b2] hover:bg-[#0e7490]'
+                      : activeSyncMode === 'github'
+                        ? 'bg-[#7c3aed] hover:bg-[#6d28d9]'
+                        : 'bg-[#2563eb] hover:bg-[#1d4ed8]'
                   }`}
                 >
                   <Code2 className="h-3.5 w-3.5" />
                   <span>
-                    {activeSyncMode === 'github'
+                    {activeSyncMode === 'github' || activeSyncMode === 'live_cloud'
                       ? `Publish Live (${queue.reduce((acc, item) => acc + item.changes.length, 0)})`
                       : t('saveCode', {
                           n: queue.reduce((acc, item) => acc + item.changes.length, 0),
@@ -3638,6 +3860,8 @@ export function FloatingApp({
             onRefreshBridge={checkBridgeHealth}
             githubConfig={githubConfig}
             onSaveGitHubConfig={handleSaveGitHubConfig}
+            liveCloudConfig={liveCloudConfig}
+            onSaveLiveCloudConfig={handleSaveLiveCloudConfig}
             activeProject={activeProject}
             allProjects={allProjects}
             onSelectProject={handleSelectProject}
@@ -3673,26 +3897,36 @@ export function FloatingApp({
             className="w-full max-w-[360px] overflow-hidden rounded-2xl border border-white/14 bg-[#161619] p-4 text-[#f4f4f5] shadow-2xl"
           >
             {(() => {
+              const isLiveCloud =
+                activeSyncMode === 'live_cloud' && Boolean(activeLiveCloudBinding);
               const isGithub = activeSyncMode === 'github' && Boolean(activeGitHubBinding);
               const isPr = isGithub && activeGitHubBinding?.publishMode === 'pr';
-              const title = isPr
-                ? t('confirmSyncTitlePr')
+              const title = isLiveCloud
+                ? t('confirmSyncTitleLive')
+                : isPr
+                  ? t('confirmSyncTitlePr')
+                  : isGithub
+                    ? t('confirmSyncTitleLive')
+                    : t('confirmSyncTitleLocal');
+              const note = isLiveCloud
+                ? `Publishes directly to ${siteKey} worldwide in ~1 second via LensP Live Cloud. All devices see updates right away. Press Ctrl+Z anytime to roll back.`
+                : isPr
+                  ? t('confirmSyncNotePr')
+                  : isGithub
+                    ? t('confirmSyncNoteLive')
+                    : t('confirmSyncNoteLocal');
+              const actionLabel = isLiveCloud
+                ? t('confirmActionLive')
+                : isPr
+                  ? t('confirmActionPr')
+                  : isGithub
+                    ? t('confirmActionLive')
+                    : t('confirmActionLocal');
+              const targetBadge = isLiveCloud
+                ? `Live · Instant 1s (${siteKey})`
                 : isGithub
-                  ? t('confirmSyncTitleLive')
-                  : t('confirmSyncTitleLocal');
-              const note = isPr
-                ? t('confirmSyncNotePr')
-                : isGithub
-                  ? t('confirmSyncNoteLive')
-                  : t('confirmSyncNoteLocal');
-              const actionLabel = isPr
-                ? t('confirmActionPr')
-                : isGithub
-                  ? t('confirmActionLive')
-                  : t('confirmActionLocal');
-              const targetBadge = isGithub
-                ? `${activeGitHubBinding?.owner}/${activeGitHubBinding?.repo} · ${isPr ? 'PR' : activeGitHubBinding?.branch}`
-                : `Local · ${bridgeHealth.projectName || 'workspace'}`;
+                  ? `${activeGitHubBinding?.owner}/${activeGitHubBinding?.repo} · ${isPr ? 'PR' : activeGitHubBinding?.branch}`
+                  : `Local · ${bridgeHealth.projectName || 'workspace'}`;
 
               return (
                 <>
@@ -3701,14 +3935,22 @@ export function FloatingApp({
                       <h3 className="text-[13px] font-semibold text-white">{title}</h3>
                       <span
                         className={`mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[10px] font-medium ${
-                          isGithub
-                            ? 'bg-[#7c3aed]/20 text-[#d8b4fe]'
-                            : 'bg-[#22c55e]/15 text-[#4ade80]'
+                          isLiveCloud
+                            ? 'bg-[#0891b2]/20 text-[#67e8f9]'
+                            : isGithub
+                              ? 'bg-[#7c3aed]/20 text-[#d8b4fe]'
+                              : 'bg-[#22c55e]/15 text-[#4ade80]'
                         }`}
                       >
                         <span
                           className="h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: isGithub ? '#a855f7' : '#22c55e' }}
+                          style={{
+                            backgroundColor: isLiveCloud
+                              ? '#06b6d4'
+                              : isGithub
+                                ? '#a855f7'
+                                : '#22c55e',
+                          }}
                         />
                         {targetBadge}
                       </span>
@@ -3786,9 +4028,11 @@ export function FloatingApp({
                         }
                       }}
                       className={`rounded-lg px-3.5 py-1.5 text-[11px] font-semibold text-white transition ${
-                        isGithub
-                          ? 'bg-[#7c3aed] hover:bg-[#6d28d9]'
-                          : 'bg-[#2563eb] hover:bg-[#1d4ed8]'
+                        isLiveCloud
+                          ? 'bg-[#0891b2] hover:bg-[#0e7490]'
+                          : isGithub
+                            ? 'bg-[#7c3aed] hover:bg-[#6d28d9]'
+                            : 'bg-[#2563eb] hover:bg-[#1d4ed8]'
                       }`}
                     >
                       {actionLabel}

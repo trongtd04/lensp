@@ -59,7 +59,7 @@ interface FigmaInspectorProps {
   tokens: DesignTokenSet;
   pendingChangeCount?: number;
   canDirectSync?: boolean;
-  syncMode?: 'none' | 'local' | 'github';
+  syncMode?: 'none' | 'local' | 'github' | 'live_cloud';
   syncingCode?: boolean;
   onSyncToCode?: () => void;
   onReplayAnimation?: () => void;
@@ -701,21 +701,25 @@ export function FigmaInspector({
                 disabled={syncingCode}
                 onClick={onSyncToCode}
                 title={
-                  syncMode === 'github'
-                    ? 'Commit directly to GitHub to auto-deploy live site (0 tokens)'
-                    : t('saveCodeTooltip')
+                  syncMode === 'live_cloud'
+                    ? 'Publish live to all devices in ~1 second (0 tokens)'
+                    : syncMode === 'github'
+                      ? 'Commit directly to GitHub to auto-deploy live site (0 tokens)'
+                      : t('saveCodeTooltip')
                 }
                 className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-white transition disabled:opacity-50 ${
-                  syncMode === 'github'
-                    ? 'bg-[#7c3aed] hover:bg-[#6d28d9]'
-                    : 'bg-[#2563eb] hover:bg-[#1d4ed8]'
+                  syncMode === 'live_cloud'
+                    ? 'bg-[#0891b2] hover:bg-[#0e7490]'
+                    : syncMode === 'github'
+                      ? 'bg-[#7c3aed] hover:bg-[#6d28d9]'
+                      : 'bg-[#2563eb] hover:bg-[#1d4ed8]'
                 }`}
               >
                 <Code2 className="h-2.5 w-2.5" />
                 <span>
                   {syncingCode
                     ? t('saving')
-                    : syncMode === 'github'
+                    : syncMode === 'github' || syncMode === 'live_cloud'
                       ? `Publish Live (${pendingChangeCount})`
                       : t('saveCode', { n: pendingChangeCount })}
                 </span>

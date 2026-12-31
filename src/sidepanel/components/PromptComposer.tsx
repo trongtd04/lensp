@@ -46,6 +46,11 @@ import type {
   GitHubRequest,
   GitHubResponse,
 } from '../../types/github';
+import type {
+  LiveCloudConfig,
+  LiveCloudRequest,
+  LiveCloudResponse,
+} from '../../types/live-cloud';
 import type { LensPProject } from '../../types/project';
 import { useI18n } from '../../utils/i18n';
 import { AiBrandIcon } from './AiBrandIcon';
@@ -63,12 +68,14 @@ interface PromptComposerProps {
   autoRestricted: boolean;
   isSiteDisabled: boolean;
   onToggleSiteDisabled: () => Promise<void>;
-  envMode: 'preview' | 'local' | 'github';
-  onEnvModeChange: (mode: 'preview' | 'local' | 'github') => void;
+  envMode: 'preview' | 'local' | 'github' | 'live_cloud';
+  onEnvModeChange: (mode: 'preview' | 'local' | 'github' | 'live_cloud') => void;
   bridgeHealth: LocalBridgeHealth;
   onRefreshBridge: () => Promise<void>;
   githubConfig: GitHubConfig;
   onSaveGitHubConfig: (next: GitHubConfig, toast?: string) => Promise<void>;
+  liveCloudConfig: LiveCloudConfig;
+  onSaveLiveCloudConfig: (next: LiveCloudConfig, toast?: string) => Promise<void>;
   activeProject: LensPProject | null;
   allProjects: LensPProject[];
   onSelectProject: (projectId: string | null) => Promise<void>;
@@ -296,6 +303,8 @@ export function PromptComposer({
   onRefreshBridge,
   githubConfig,
   onSaveGitHubConfig,
+  liveCloudConfig,
+  onSaveLiveCloudConfig,
   activeProject,
   allProjects,
   onSelectProject,
@@ -344,8 +353,13 @@ export function PromptComposer({
   const [showManualGhToken, setShowManualGhToken] = useState(false);
   const [showGhAdvanced, setShowGhAdvanced] = useState(false);
   const [ghVerifyingRepo, setGhVerifyingRepo] = useState<string | null>(null);
+  const [publishSetupTab, setPublishSetupTab] = useState<'live_cloud' | 'github'>('live_cloud');
+  const [liveRegistering, setLiveRegistering] = useState(false);
+  const [liveScriptCopied, setLiveScriptCopied] = useState(false);
   const rawGitHubBinding = githubConfig.siteRepos[siteKey] ?? null;
   const activeGitHubBinding = rawGitHubBinding?.verifiedAt ? rawGitHubBinding : null;
+  const rawLiveCloudBinding = liveCloudConfig.sites[siteKey] ?? null;
+  const activeLiveCloudBinding = rawLiveCloudBinding?.verifiedAt ? rawLiveCloudBinding : null;
   const isLocalhostSite = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(siteKey);
   const oauthBaseUrl =
     (githubConfig.oauthWorkerUrl || 'https://lensp-github-oauth.trantrong.workers.dev').replace(
@@ -416,6 +430,88 @@ export function PromptComposer({
   };
 
   const handleLoadGitHubRepos = () => handleLoadGitHubReposWithToken(ghTokenDraft);
+
+  const handleRegisterLiveCloud = async () => {
+    if (liveRegistering) return;
+    setLiveRegistering(true);
+    setGhError(null);
+    try {
+      const res = await chrome.runtime.sendMessage<LiveCloudRequest, LiveCloudResponse>({
+        type: 'LIVE_CLOUD_REGISTER',
+        workerUrl: liveCloudConfig.workerUrl,
+        domain: siteKey,
+      });
+      if (!res?.ok || !res.siteId || !res.writeKey || !res.scriptTag || !res.scriptUrl) {
+        setGhError(res?.error || 'Could not generate Live Script.');
+        return;
+      }
+      await onSaveLiveCloudConfig({
+        ...liveCloudConfig,
+        sites: {
+          ...liveCloudConfig.sites,
+          [siteKey]: {
+            siteId: res.siteId,
+            writeKey: res.writeKey,
+            scriptUrl: res.scriptUrl,
+            scriptTag: res.scriptTag,
+          },
+        },
+      });
+    } catch {
+      setGhError('Could not connect to LensP Live Cloud.');
+    } finally {
+      setLiveRegistering(false);
+    }
+  };
+
+  const handleVerifyLiveCloudScript = async () => {
+    const binding = rawLiveCloudBinding;
+    if (!binding) return;
+    setGhError(null);
+    let found =
+      document.documentElement.getAttribute('data-lensp-live-site') === binding.siteId ||
+      Boolean(document.querySelector(`script[src*="/s/${binding.siteId}.js"]`));
+
+    // Also probe fresh same-origin HTML in case the owner just deployed the <script> without pressing F5 yet
+    if (!found) {
+      try {
+        const res = await fetch(window.location.href, { cache: 'no-store' });
+        if (res.ok) {
+          const html = await res.text();
+          if (html.includes(`/s/${binding.siteId}.js`)) {
+            found = true;
+            const liveScript = document.createElement('script');
+            liveScript.src = binding.scriptUrl;
+            liveScript.defer = true;
+            (document.head || document.documentElement).appendChild(liveScript);
+          }
+        }
+      } catch {
+        // Ignore network error
+      }
+    }
+
+    if (!found) {
+      onEnvModeChange('preview');
+      setGhError(
+        `Script not detected on ${siteKey} yet. Paste the 1-line <script> into your site's <head>, save/reload the page, then click Verify.`,
+      );
+      return;
+    }
+    const verifiedAt = new Date().toISOString();
+    await onSaveLiveCloudConfig(
+      {
+        ...liveCloudConfig,
+        sites: {
+          ...liveCloudConfig.sites,
+          [siteKey]: { ...binding, verifiedAt },
+        },
+      },
+      `Verified Live Script on ${siteKey}! Instant 1s Publish Live enabled.`,
+    );
+    onEnvModeChange('live_cloud');
+    setPopoverMode('closed');
+  };
 
   const collectPageFingerprints = (): { pageTitle: string; pageSnippets: string[] } => {
     const pageTitle = (document.title || '').trim();
@@ -1843,11 +1939,15 @@ export function PromptComposer({
                 type="button"
                 data-lensp-action="env-github-live"
                 onClick={() => {
-                  if (activeGitHubBinding && githubConfig.token) {
+                  if (activeLiveCloudBinding) {
+                    onEnvModeChange('live_cloud');
+                    setPopoverMode('closed');
+                  } else if (activeGitHubBinding && githubConfig.token) {
                     onEnvModeChange('github');
                     setPopoverMode('closed');
                   } else {
                     setGhError(null);
+                    setPublishSetupTab('live_cloud');
                     setPopoverMode('github');
                     if (githubConfig.token && ghRepos.length === 0) {
                       void handleLoadGitHubReposWithToken(githubConfig.token);
@@ -1855,7 +1955,9 @@ export function PromptComposer({
                   }
                 }}
                 className={`mt-0.5 flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition ${
-                  envMode === 'github' && activeGitHubBinding && !isSiteDisabled
+                  ((envMode === 'live_cloud' && activeLiveCloudBinding) ||
+                    (envMode === 'github' && activeGitHubBinding)) &&
+                  !isSiteDisabled
                     ? 'bg-white/10'
                     : 'hover:bg-white/[0.06]'
                 }`}
@@ -1863,32 +1965,47 @@ export function PromptComposer({
                 <div className="flex min-w-0 items-center gap-2">
                   <span
                     className="h-2 w-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: activeGitHubBinding ? '#a855f7' : '#6366f1' }}
+                    style={{
+                      backgroundColor: activeLiveCloudBinding
+                        ? '#06b6d4'
+                        : activeGitHubBinding
+                          ? '#a855f7'
+                          : '#6366f1',
+                    }}
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 font-medium text-white">
                       <span>Publish Live</span>
-                      {activeGitHubBinding && (
-                        <span className="truncate rounded bg-[#a855f7]/20 px-1.5 py-0.2 font-mono text-[9px] text-[#d8b4fe]">
-                          {activeGitHubBinding.repo}
+                      {activeLiveCloudBinding ? (
+                        <span className="truncate rounded bg-[#06b6d4]/20 px-1.5 py-0.2 font-mono text-[9px] text-[#67e8f9]">
+                          Instant 1s
                         </span>
+                      ) : (
+                        activeGitHubBinding && (
+                          <span className="truncate rounded bg-[#a855f7]/20 px-1.5 py-0.2 font-mono text-[9px] text-[#d8b4fe]">
+                            {activeGitHubBinding.repo}
+                          </span>
+                        )
                       )}
                     </div>
                     <div className="text-[10px] text-[#a1a1aa]">
-                      {activeGitHubBinding
-                        ? 'Auto-deploys to your live site on save'
-                        : 'Connect GitHub once to edit this live site'}
+                      {activeLiveCloudBinding
+                        ? '1-second live updates on all devices'
+                        : activeGitHubBinding
+                          ? 'Commits to GitHub on save'
+                          : 'Verify ownership (1-line Script or GitHub)'}
                     </div>
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
-                  {activeGitHubBinding && (
+                  {(activeLiveCloudBinding || activeGitHubBinding) && (
                     <span
                       role="button"
                       tabIndex={0}
                       onClick={(e) => {
                         e.stopPropagation();
                         setGhError(null);
+                        setPublishSetupTab(activeLiveCloudBinding ? 'live_cloud' : 'github');
                         setPopoverMode('github');
                       }}
                       className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] text-[#d4d4d8] hover:bg-white/20"
@@ -1963,6 +2080,131 @@ export function PromptComposer({
           </div>
 
           <div className="flex flex-col gap-2.5 text-[11px]">
+            {/* 2-Method Selector: Universal 1-Line Script (Any Website · 1s) vs GitHub Repo */}
+            <div className="grid grid-cols-2 gap-1 rounded-lg border border-white/10 bg-[#0c0c0e] p-1 text-[10px] font-semibold">
+              <button
+                type="button"
+                onClick={() => {
+                  setGhError(null);
+                  setPublishSetupTab('live_cloud');
+                }}
+                className={`rounded-md px-2 py-1.5 transition ${
+                  publishSetupTab === 'live_cloud'
+                    ? 'bg-[#0891b2] text-white'
+                    : 'text-[#a1a1aa] hover:text-white'
+                }`}
+              >
+                ⚡ 1-Line Script (Any Site)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setGhError(null);
+                  setPublishSetupTab('github');
+                  if (githubConfig.token && ghRepos.length === 0) {
+                    void handleLoadGitHubReposWithToken(githubConfig.token);
+                  }
+                }}
+                className={`rounded-md px-2 py-1.5 transition ${
+                  publishSetupTab === 'github'
+                    ? 'bg-[#7c3aed] text-white'
+                    : 'text-[#a1a1aa] hover:text-white'
+                }`}
+              >
+                GitHub Repo
+              </button>
+            </div>
+
+            {publishSetupTab === 'live_cloud' ? (
+              <div className="flex flex-col gap-2">
+                <div className="rounded-lg border border-[#06b6d4]/30 bg-[#06b6d4]/10 px-2.5 py-2 text-[10px] leading-relaxed text-[#cffafe]">
+                  <div className="font-semibold text-white">
+                    Works on ANY website (1s live deploy)
+                  </div>
+                  <div className="mt-0.5 text-[#a5f3fc]">
+                    No GitHub needed. Paste 1 script tag into your site&apos;s &lt;head&gt; once to prove ownership and publish live to all devices in 1 second.
+                  </div>
+                </div>
+
+                {!rawLiveCloudBinding ? (
+                  <button
+                    type="button"
+                    disabled={liveRegistering}
+                    onClick={() => void handleRegisterLiveCloud()}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0891b2] py-2 text-xs font-semibold text-white transition hover:bg-[#0e7490] disabled:opacity-50"
+                  >
+                    <span>
+                      {liveRegistering
+                        ? 'Generating script...'
+                        : `Generate 1-Line Script for ${siteKey}`}
+                    </span>
+                  </button>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between text-[10px] text-[#a1a1aa]">
+                      <span>1. Paste into &lt;head&gt; of {siteKey}:</span>
+                      {activeLiveCloudBinding && (
+                        <span className="font-medium text-[#4ade80]">✓ Verified</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 rounded-md border border-white/12 bg-[#0c0c0e] p-1.5">
+                      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[10px] text-[#67e8f9]">
+                        {rawLiveCloudBinding.scriptTag}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard.writeText(rawLiveCloudBinding.scriptTag);
+                          setLiveScriptCopied(true);
+                          window.setTimeout(() => setLiveScriptCopied(false), 1800);
+                        }}
+                        className="shrink-0 rounded bg-white/10 px-2 py-1 text-[10px] font-medium text-white hover:bg-white/20"
+                      >
+                        {liveScriptCopied ? 'Copied!' : 'Copy'}
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => void handleVerifyLiveCloudScript()}
+                      className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0891b2] py-2 text-xs font-semibold text-white transition hover:bg-[#0e7490]"
+                    >
+                      <span>2. Verify Script &amp; Enable Publish Live</span>
+                    </button>
+
+                    <div className="flex items-center justify-between text-[10px]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onEnvModeChange('preview');
+                          setPopoverMode('closed');
+                        }}
+                        className="text-[#a1a1aa] hover:text-white hover:underline"
+                      >
+                        Stay in Preview
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextSites = { ...liveCloudConfig.sites };
+                          delete nextSites[siteKey];
+                          void onSaveLiveCloudConfig(
+                            { ...liveCloudConfig, sites: nextSites },
+                            `Disconnected Live Script for ${siteKey}`,
+                          );
+                          onEnvModeChange('preview');
+                          setPopoverMode('closed');
+                        }}
+                        className="text-[#f87171] hover:underline"
+                      >
+                        Reset / Disconnect
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
             {/* 1-Time Site Ownership & Deploy Permission Notice (iOS-style clarity) */}
             <div className="rounded-lg border border-[#7c3aed]/30 bg-[#7c3aed]/10 px-2.5 py-2 text-[10px] leading-relaxed text-[#ddd6fe]">
               <div className="font-semibold text-white">
@@ -2199,6 +2441,8 @@ export function PromptComposer({
                 </label>
               </div>
             )}
+              </>
+            )}
 
             {ghError && <div className="text-[10px] text-[#f87171]">{ghError}</div>}
           </div>
@@ -2235,9 +2479,11 @@ export function PromptComposer({
                     ? '#ef4444'
                     : envMode === 'local' && bridgeHealth.online
                       ? '#22c55e'
-                      : envMode === 'github' && activeGitHubBinding
-                        ? '#a855f7'
-                        : '#f59e0b',
+                      : envMode === 'live_cloud' && activeLiveCloudBinding
+                        ? '#06b6d4'
+                        : envMode === 'github' && activeGitHubBinding
+                          ? '#a855f7'
+                          : '#f59e0b',
                 }}
               />
               <span className="max-w-[165px] truncate">
@@ -2247,9 +2493,11 @@ export function PromptComposer({
                     ? bridgeHealth.projectName
                       ? `Local · ${bridgeHealth.projectName}`
                       : 'Local Code'
-                    : envMode === 'github' && activeGitHubBinding
-                      ? `Live · ${activeGitHubBinding.repo}`
-                      : 'Preview'}
+                    : envMode === 'live_cloud' && activeLiveCloudBinding
+                      ? 'Live · Instant 1s'
+                      : envMode === 'github' && activeGitHubBinding
+                        ? `Live · ${activeGitHubBinding.repo}`
+                        : 'Preview'}
               </span>
               <ChevronDown className="h-3 w-3 text-[#71717a]" />
             </button>

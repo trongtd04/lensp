@@ -2,6 +2,7 @@ import { DEFAULT_AI_VAULT, type AiConnectionConfig, type AiVaultState } from '..
 import type { BrandKit } from '../types/brand-kit';
 import type { ChangeQueueState, UIChangeSpec } from '../types/change-spec';
 import { EMPTY_GITHUB_CONFIG, type GitHubConfig } from '../types/github';
+import { EMPTY_LIVE_CLOUD_CONFIG, type LiveCloudConfig } from '../types/live-cloud';
 import type { SupportedCssProperty } from '../types/messages';
 import { EMPTY_PROJECT_REGISTRY, type ProjectRegistry } from '../types/project';
 
@@ -33,6 +34,41 @@ const LEGACY_AI_CONFIG_KEY = 'lensp_ai_config';
 const BRAND_KIT_PREFIX = 'lensp_brand_kit:';
 const LOCALE_KEY = 'lensp_locale';
 const GITHUB_CONFIG_KEY = 'lensp_github_config';
+const LIVE_CLOUD_CONFIG_KEY = 'lensp_live_cloud_config';
+
+export async function loadLiveCloudConfig(): Promise<LiveCloudConfig> {
+  try {
+    if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+      const result = await chrome.storage.local.get(LIVE_CLOUD_CONFIG_KEY);
+      const saved = result[LIVE_CLOUD_CONFIG_KEY] as Partial<LiveCloudConfig> | undefined;
+      return {
+        workerUrl: saved?.workerUrl || EMPTY_LIVE_CLOUD_CONFIG.workerUrl,
+        sites: saved?.sites && typeof saved.sites === 'object' ? saved.sites : {},
+      };
+    }
+    const raw = localStorage.getItem(LIVE_CLOUD_CONFIG_KEY);
+    if (!raw) return EMPTY_LIVE_CLOUD_CONFIG;
+    const parsed = JSON.parse(raw) as Partial<LiveCloudConfig>;
+    return {
+      workerUrl: parsed.workerUrl || EMPTY_LIVE_CLOUD_CONFIG.workerUrl,
+      sites: parsed.sites && typeof parsed.sites === 'object' ? parsed.sites : {},
+    };
+  } catch {
+    return EMPTY_LIVE_CLOUD_CONFIG;
+  }
+}
+
+export async function saveLiveCloudConfig(cfg: LiveCloudConfig): Promise<void> {
+  try {
+    if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+      await chrome.storage.local.set({ [LIVE_CLOUD_CONFIG_KEY]: cfg });
+      return;
+    }
+    localStorage.setItem(LIVE_CLOUD_CONFIG_KEY, JSON.stringify(cfg));
+  } catch {
+    // Ignore storage errors gracefully.
+  }
+}
 
 export async function loadGitHubConfig(): Promise<GitHubConfig> {
   try {

@@ -1,0 +1,7 @@
+name = "lensp-live"
+main = "src/index.ts"
+compatibility_date = "2026-12-30"
+
+[[kv_namespaces]]
+binding = "LENSP_LIVE_KV"
+id = "83301232ba7e482e8bcf192cf8ed7e46"

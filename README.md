@@ -1,7 +1,7 @@
 # LensP (v0.1.1)
 
-> **Canva-simple Visual UI & Design System Editor directly on live websites & `localhost` — built for humans and Computer-Use AI Agents.**
-> Pick any element on a real webpage, visually style, animate, or re-theme the whole site with **0 AI tokens**, sync straight to **React/Tailwind, HTML, or CSS** on `localhost`, or **Publish Live via 1-Click GitHub (Direct Commit or Safe PR)** with a confirmation modal and **2-level `Ctrl+Z` / `Ctrl+Y`**.
+> **Canva-simple Visual UI & Design System Editor directly on live websites & `localhost`, built for humans and Computer-Use AI Agents.**
+> Pick any element on a real webpage, visually style, edit text inline, animate, or re-theme the whole site with **0 AI tokens**. Publish live worldwide in **1 second on ANY website** via a 1-line `<script>` tag (WordPress, Shopify, Webflow, Wix, Cloudflare, static HTML, React), sync straight to `localhost` code, or **Publish Live via 1-Click GitHub (Direct Commit or Safe PR)** with a confirmation modal and **2-level `Ctrl+Z` / `Ctrl+Y`**.
 
 > **Live Interactive Playground (No login required):** https://lensp-playground.trantrong.workers.dev  
 > **Launch Demo Video:** [lensp-launch-demo.mp4](./lensp-launch-demo.mp4) (`852 KB`)
@@ -19,6 +19,9 @@ When building web apps with AI (Antigravity, Claude Code, Cursor, Lovable…), w
 - **Brand Kit (Whole-Site Design System Library):**
   - **1-click Whole-Site Scan (0 tokens):** Reads modern `oklch()`, `color(srgb ...)`, SVG logo fills, and up to 6 same-origin subpages automatically.
   - **Import, Sync & Export:** Load `.css` (`:root` / Tailwind `@theme`), `.json` (Figma Variables / W3C Tokens), or `.md` (`DESIGN.md`), live-preview changes across the whole site, sync straight to local code or GitHub, or export `.css`.
+- **Universal 1-Line `<script>` `Publish Live` (ANY Website · 1s Global Deploy):**
+  - Works on **WordPress, Shopify, Webflow, Wix, Framer, Squarespace, Cloudflare Pages Direct Upload, static HTML, React**, or any custom `.com` / `.vn` domain without needing GitHub or Auto-Deploy.
+  - Paste 1 unique `<script>` tag into your site's `<head>` once to prove site ownership. Click **`Publish Live`** to update CSS, Motion `@keyframes`, inline text, Brand Kit, and AI HTML/CSS previews across all devices worldwide in **~1 second** via Cloudflare Edge (`live-worker/`), with instant **`Ctrl+Z`** global rollback.
 - **1-Click `Publish Live` via GitHub (Direct Commit or Safe PR):**
   - Connect GitHub in 1 click (`Continue with GitHub`) via the included hardened Cloudflare OAuth Worker (`oauth-worker/`), pick your website repo, and edit your deployed Cloudflare Pages / Vercel / Netlify site directly.
   - Supports **React/Tailwind (`.tsx`/`.jsx`)**, **static HTML (`index.html`)**, and **external CSS (`.css`)** at **0 AI tokens**, plus **AI Smart Patch Fallback** for complex dynamic components, **Safe PR mode** (opens a Pull Request for preview deploys), **Save Confirmation Modal**, and **`Ctrl+Z` commit rollback**.
