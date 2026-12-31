@@ -323,6 +323,13 @@ export interface TranslationDict {
   liveHostCmsSub: string;
   liveHostHtml: string;
   liveHostHtmlSub: string;
+  liveHostSuggestedBadge: string;
+  liveHostDetectedHint: string; // "Detected: {platform}"
+  liveHostUnsureBtn: string;
+  liveGuideHandoff: string;
+  liveHandoffCopyBtn: string;
+  liveHandoffCopiedBtn: string;
+  liveHandoffTemplate: string;
   liveGuideAi: string;
   liveAiPromptCopyBtn: string;
   liveAiPromptCopiedBtn: string;
@@ -668,6 +675,13 @@ const VI: TranslationDict = {
   liveHostCmsSub: 'WordPress, Shopify',
   liveHostHtml: 'Mã nguồn riêng',
   liveHostHtmlSub: 'HTML, React, tệp tĩnh',
+  liveHostSuggestedBadge: 'Gợi ý',
+  liveHostDetectedHint: 'Nhận diện: {platform}',
+  liveHostUnsureBtn: 'Không rõ? Gửi cho người làm web',
+  liveGuideHandoff: 'Không cần biết web được tạo ở đâu. Sao chép tin nhắn dưới đây rồi gửi qua Zalo, Slack hoặc Email cho người quản lý trang web của bạn.',
+  liveHandoffCopyBtn: 'Sao chép tin nhắn gửi người làm web',
+  liveHandoffCopiedBtn: 'Đã sao chép. Gửi cho người quản lý web của bạn.',
+  liveHandoffTemplate: 'Nhờ bạn thêm giúp 1 dòng mã này vào thẻ <head> của trang {site} rồi cập nhật lại để mình có thể tự chỉnh sửa giao diện trực tiếp nhé:\n{tag}',
   liveGuideAi: 'Mở ứng dụng bạn dùng để tạo trang web này (như Antigravity, Lovable hoặc Cursor, không phải ô chat bên dưới của LensP). Dán câu lệnh này rồi chờ trang web cập nhật xong.',
   liveAiPromptCopyBtn: 'Sao chép câu lệnh gửi ứng dụng tạo web',
   liveAiPromptCopiedBtn: 'Đã sao chép. Dán vào ứng dụng tạo web của bạn.',
@@ -1013,6 +1027,13 @@ const EN: TranslationDict = {
   liveHostCmsSub: 'WordPress, Shopify',
   liveHostHtml: 'Custom Code',
   liveHostHtmlSub: 'HTML, React, static files',
+  liveHostSuggestedBadge: 'Suggested',
+  liveHostDetectedHint: 'Detected: {platform}',
+  liveHostUnsureBtn: 'Not sure? Send to your developer',
+  liveGuideHandoff: 'No need to know how this site was built. Copy the message below and send it to whoever manages your website.',
+  liveHandoffCopyBtn: 'Copy message for your developer',
+  liveHandoffCopiedBtn: 'Copied. Send to whoever manages your site.',
+  liveHandoffTemplate: 'Could you please add this 1-line script inside the <head> of {site} and republish it so I can edit the site visually?\n{tag}',
   liveGuideAi: 'Open the app where you build and publish this site (such as Lovable, Cursor, or Antigravity, not LensP chat). Paste this prompt and wait for your site to redeploy.',
   liveAiPromptCopyBtn: 'Copy prompt for your site AI',
   liveAiPromptCopiedBtn: 'Copied. Paste into your site builder.',
@@ -1358,6 +1379,13 @@ const JA: TranslationDict = {
   liveHostCmsSub: 'WordPress, Shopify',
   liveHostHtml: '独自コード',
   liveHostHtmlSub: 'HTML, React, 静的サイト',
+  liveHostSuggestedBadge: 'おすすめ',
+  liveHostDetectedHint: '検出: {platform}',
+  liveHostUnsureBtn: 'わからない場合は担当者へ送信',
+  liveGuideHandoff: 'サイトの仕組みがわからなくても大丈夫です。下のメッセージをコピーして、サイト管理者や制作担当者へ送ってください。',
+  liveHandoffCopyBtn: '担当者へのメッセージをコピー',
+  liveHandoffCopiedBtn: 'コピー済み。サイト担当者へ送ってください。',
+  liveHandoffTemplate: '{site} のデザインを直接編集できるよう、この1行のコードを <head> 内に追加して再公開していただけますでしょうか。\n{tag}',
   liveGuideAi: 'このサイトを作成・公開したアプリ（Lovable、Cursor、Antigravityなど。LensPのチャットではありません）を開き、下の指示を貼って再公開を待ちます。',
   liveAiPromptCopyBtn: 'サイト作成AI用の指示をコピー',
   liveAiPromptCopiedBtn: 'コピー済み。サイト作成アプリに貼り付けてください。',
@@ -1703,6 +1731,13 @@ const KO: TranslationDict = {
   liveHostCmsSub: 'WordPress, Shopify',
   liveHostHtml: '직접 코딩',
   liveHostHtmlSub: 'HTML, React, 정적 파일',
+  liveHostSuggestedBadge: '추천',
+  liveHostDetectedHint: '감지됨: {platform}',
+  liveHostUnsureBtn: '잘 모르겠다면 개발자에게 보내기',
+  liveGuideHandoff: '사이트가 어떻게 만들어졌는지 몰라도 괜찮습니다. 아래 메시지를 복사해 웹사이트 담당자에게 보내세요.',
+  liveHandoffCopyBtn: '담당자에게 보낼 메시지 복사',
+  liveHandoffCopiedBtn: '복사됨. 웹사이트 담당자에게 보내세요.',
+  liveHandoffTemplate: '{site}의 디자인을 직접 편집할 수 있도록 아래 1줄 코드를 <head> 안에 추가하고 다시 배포해 주실 수 있을까요?\n{tag}',
   liveGuideAi: '이 사이트를 만들고 배포한 앱(Lovable, Cursor, Antigravity 등. LensP 채팅이 아님)을 열어 아래 명령어를 붙여넣고 재배포가 끝나길 기다리세요.',
   liveAiPromptCopyBtn: '사이트 제작 AI용 명령어 복사',
   liveAiPromptCopiedBtn: '복사됨. 사이트 제작 앱에 붙여넣으세요.',
@@ -2048,6 +2083,13 @@ const ZH: TranslationDict = {
   liveHostCmsSub: 'WordPress, Shopify',
   liveHostHtml: '自写代码',
   liveHostHtmlSub: 'HTML, React, 静态文件',
+  liveHostSuggestedBadge: '推荐',
+  liveHostDetectedHint: '已识别：{platform}',
+  liveHostUnsureBtn: '不确定？发给网站负责人',
+  liveGuideHandoff: '不知道网站是如何搭建的也没关系。复制下方消息，发送给帮你管理网站的人即可。',
+  liveHandoffCopyBtn: '复制发给网站负责人的消息',
+  liveHandoffCopiedBtn: '已复制。请发给你的网站负责人。',
+  liveHandoffTemplate: '麻烦帮我把这 1 行代码添加到 {site} 的 <head> 中并重新发布一下，这样我就可以直接在线修改页面样式了：\n{tag}',
   liveGuideAi: '打开你搭建并发布此网站的应用（如 Lovable、Cursor 或 Antigravity，不是 LensP 聊天框）。粘贴下方指令并等待网站重新发布。',
   liveAiPromptCopyBtn: '复制发给建站 AI 的指令',
   liveAiPromptCopiedBtn: '已复制。请粘贴到你的建站应用中。',
@@ -2393,6 +2435,13 @@ const ES: TranslationDict = {
   liveHostCmsSub: 'WordPress, Shopify',
   liveHostHtml: 'Código propio',
   liveHostHtmlSub: 'HTML, React, archivos estáticos',
+  liveHostSuggestedBadge: 'Sugerido',
+  liveHostDetectedHint: 'Detectado: {platform}',
+  liveHostUnsureBtn: '¿No estás seguro? Enviar al encargado',
+  liveGuideHandoff: 'No necesitas saber cómo se creó este sitio. Copia el mensaje de abajo y envíalo a quien administra tu web.',
+  liveHandoffCopyBtn: 'Copiar mensaje para tu desarrollador',
+  liveHandoffCopiedBtn: 'Copiado. Envíalo a quien gestiona tu sitio.',
+  liveHandoffTemplate: '¿Podrías agregar esta línea de código dentro del <head> de {site} y volver a publicarlo para que pueda editar el diseño visualmente?\n{tag}',
   liveGuideAi: 'Abre la app donde creas y publicas este sitio (como Lovable, Cursor o Antigravity, no el chat de LensP). Pega esta instrucción y espera a que tu sitio vuelva a publicarse.',
   liveAiPromptCopyBtn: 'Copiar instrucción para tu IA',
   liveAiPromptCopiedBtn: 'Copiado. Pégalo en tu creador de sitios.',

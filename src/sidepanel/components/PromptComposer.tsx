@@ -92,6 +92,54 @@ interface PromptComposerProps {
   onResetAll: () => void;
 }
 
+type LiveHostGuide = 'ai' | 'builder' | 'cms' | 'html' | 'handoff';
+
+function detectCurrentSitePlatform(): { guide: Exclude<LiveHostGuide, 'handoff'>; label: string } | null {
+  try {
+    const gen = (
+      document.querySelector('meta[name="generator"]')?.getAttribute('content') || ''
+    ).toLowerCase();
+    const host = window.location.hostname.toLowerCase();
+    if (
+      gen.includes('wordpress') ||
+      document.querySelector('link[href*="/wp-content/"], script[src*="/wp-includes/"]')
+    ) {
+      return { guide: 'cms', label: 'WordPress' };
+    }
+    if (
+      document.querySelector('script[src*="cdn.shopify.com"], link[href*="cdn.shopify.com"]') ||
+      'Shopify' in window
+    ) {
+      return { guide: 'cms', label: 'Shopify' };
+    }
+    if (
+      document.documentElement.hasAttribute('data-wf-site') ||
+      document.querySelector('link[href*="website-files.com"]')
+    ) {
+      return { guide: 'builder', label: 'Webflow' };
+    }
+    if (
+      document.querySelector('[data-framer-name], link[href*="framerusercontent.com"]') ||
+      host.endsWith('.framer.website')
+    ) {
+      return { guide: 'builder', label: 'Framer' };
+    }
+    if (gen.includes('wix') || document.querySelector('script[src*="wixstatic.com"]')) {
+      return { guide: 'builder', label: 'Wix' };
+    }
+    if (/\.(lovable\.app|lovableproject\.com|v0\.dev|bolt\.new)$/i.test(host)) {
+      return { guide: 'ai', label: 'AI Builder' };
+    }
+    if (host.endsWith('.pages.dev')) return { guide: 'ai', label: 'Cloudflare Pages' };
+    if (host.endsWith('.workers.dev')) return { guide: 'ai', label: 'Cloudflare Workers' };
+    if (host.endsWith('.vercel.app')) return { guide: 'ai', label: 'Vercel' };
+    if (host.endsWith('.netlify.app')) return { guide: 'ai', label: 'Netlify' };
+  } catch {
+    // Ignore DOM access errors
+  }
+  return null;
+}
+
 type PopoverMode = 'closed' | 'picker' | 'keys' | 'project' | 'env' | 'github';
 
 const STANDARD_THINKING_LEVELS: { id: ThinkingEffort; label: string; hint?: string }[] = [
@@ -356,7 +404,8 @@ export function PromptComposer({
   const [publishSetupTab, setPublishSetupTab] = useState<'live_cloud' | 'github'>('live_cloud');
   const [liveWizardStep, setLiveWizardStep] = useState<1 | 2 | 3>(1);
   const [liveShowConnectedCode, setLiveShowConnectedCode] = useState(false);
-  const [liveHostGuide, setLiveHostGuide] = useState<'ai' | 'builder' | 'cms' | 'html'>('ai');
+  const [liveHostGuide, setLiveHostGuide] = useState<LiveHostGuide>('ai');
+  const detectedPlatform = useMemo(() => detectCurrentSitePlatform(), [siteKey]);
   const [liveRegistering, setLiveRegistering] = useState(false);
   const [liveVerifying, setLiveVerifying] = useState(false);
   const [liveScriptCopied, setLiveScriptCopied] = useState(false);
@@ -2196,9 +2245,19 @@ export function PromptComposer({
                   {/* STEP 1 OF 3: Choose where this site was built */}
                   {liveWizardStep === 1 && (
                     <div className="flex flex-col gap-2.5">
-                      <p className="text-[11px] leading-relaxed text-[#a1a1aa]">
-                        {t('liveCloudNoticeBody')}
-                      </p>
+                      <div className="flex flex-col gap-1">
+                        <p className="text-[11px] leading-relaxed text-[#a1a1aa]">
+                          {t('liveCloudNoticeBody')}
+                        </p>
+                        {detectedPlatform && (
+                          <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#0a84ff]/15 px-2 py-0.5 text-[10px] font-medium text-[#60a5fa]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#0a84ff]" />
+                            <span>
+                              {t('liveHostDetectedHint', { platform: detectedPlatform.label })}
+                            </span>
+                          </div>
+                        )}
+                      </div>
                       <div className="grid grid-cols-2 gap-1.5">
                         {(
                           [
@@ -2207,27 +2266,54 @@ export function PromptComposer({
                             ['cms', t('liveHostCms'), t('liveHostCmsSub')],
                             ['html', t('liveHostHtml'), t('liveHostHtmlSub')],
                           ] as const
-                        ).map(([id, title, sub]) => (
-                          <button
-                            key={id}
-                            type="button"
-                            onClick={() => {
-                              setLiveHostGuide(id);
-                              setGhError(null);
-                              setLiveWizardStep(2);
-                            }}
-                            className="group flex flex-col items-start gap-0.5 rounded-xl border border-white/[0.09] bg-[#1e1e22] p-2.5 text-left transition hover:border-[#0a84ff]/60 hover:bg-[#0a84ff]/12"
-                          >
-                            <div className="flex w-full items-center justify-between text-[11.5px] font-semibold text-white">
-                              <span>{title}</span>
-                              <ChevronRight className="h-3.5 w-3.5 text-[#71717a] transition group-hover:translate-x-0.5 group-hover:text-[#60a5fa]" />
-                            </div>
-                            <span className="text-[9.5px] leading-snug text-[#a1a1aa]">
-                              {sub}
-                            </span>
-                          </button>
-                        ))}
+                        ).map(([id, title, sub]) => {
+                          const isSuggested = detectedPlatform?.guide === id;
+                          return (
+                            <button
+                              key={id}
+                              type="button"
+                              onClick={() => {
+                                setLiveHostGuide(id);
+                                setGhError(null);
+                                setLiveWizardStep(2);
+                              }}
+                              className={`group flex flex-col items-start gap-0.5 rounded-xl border p-2.5 text-left transition ${
+                                isSuggested
+                                  ? 'border-[#0a84ff]/55 bg-[#0a84ff]/10 hover:bg-[#0a84ff]/18'
+                                  : 'border-white/[0.09] bg-[#1e1e22] hover:border-[#0a84ff]/60 hover:bg-[#0a84ff]/12'
+                              }`}
+                            >
+                              <div className="flex w-full items-center justify-between gap-1 text-[11.5px] font-semibold text-white">
+                                <span className="truncate">{title}</span>
+                                {isSuggested ? (
+                                  <span className="shrink-0 rounded-full bg-[#0a84ff] px-1.5 py-0.2 text-[9px] font-semibold text-white">
+                                    {t('liveHostSuggestedBadge')}
+                                  </span>
+                                ) : (
+                                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#71717a] transition group-hover:translate-x-0.5 group-hover:text-[#60a5fa]" />
+                                )}
+                              </div>
+                              <span className="text-[9.5px] leading-snug text-[#a1a1aa]">
+                                {sub}
+                              </span>
+                            </button>
+                          );
+                        })}
                       </div>
+
+                      {/* 5th Escape Hatch: User doesn't know where the site was built -> Send to developer */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLiveHostGuide('handoff');
+                          setGhError(null);
+                          setLiveWizardStep(2);
+                        }}
+                        className="group flex w-full items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-left text-[11px] font-medium text-[#d4d4d8] transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
+                      >
+                        <span>{t('liveHostUnsureBtn')}</span>
+                        <ChevronRight className="h-3.5 w-3.5 text-[#71717a] transition group-hover:translate-x-0.5 group-hover:text-white" />
+                      </button>
 
                       <div className="flex items-center justify-between border-t border-white/[0.07] pt-2 text-[10.5px]">
                         <button
@@ -2278,22 +2364,30 @@ export function PromptComposer({
                       ) : (
                         <>
                           <p className="text-[11px] leading-relaxed text-[#e4e4e7]">
-                            {liveHostGuide === 'ai'
-                              ? t('liveGuideAi')
-                              : liveHostGuide === 'builder'
-                                ? t('liveGuideBuilder')
-                                : liveHostGuide === 'cms'
-                                  ? t('liveGuideCms')
-                                  : t('liveGuideHtml')}
+                            {liveHostGuide === 'handoff'
+                              ? t('liveGuideHandoff')
+                              : liveHostGuide === 'ai'
+                                ? t('liveGuideAi')
+                                : liveHostGuide === 'builder'
+                                  ? t('liveGuideBuilder')
+                                  : liveHostGuide === 'cms'
+                                    ? t('liveGuideCms')
+                                    : t('liveGuideHtml')}
                           </p>
 
-                          {liveHostGuide === 'ai' && (
+                          {(liveHostGuide === 'ai' || liveHostGuide === 'handoff') && (
                             <button
                               type="button"
                               onClick={() => {
-                                const prompt = t('liveAiPromptTemplate', {
-                                  tag: rawLiveCloudBinding.scriptTag,
-                                });
+                                const prompt =
+                                  liveHostGuide === 'handoff'
+                                    ? t('liveHandoffTemplate', {
+                                        site: siteKey,
+                                        tag: rawLiveCloudBinding.scriptTag,
+                                      })
+                                    : t('liveAiPromptTemplate', {
+                                        tag: rawLiveCloudBinding.scriptTag,
+                                      });
                                 void navigator.clipboard.writeText(prompt);
                                 setLivePromptCopied(true);
                                 window.setTimeout(() => setLivePromptCopied(false), 2600);
@@ -2306,9 +2400,13 @@ export function PromptComposer({
                                 <Copy className="h-3.5 w-3.5" />
                               )}
                               <span>
-                                {livePromptCopied
-                                  ? t('liveAiPromptCopiedBtn')
-                                  : t('liveAiPromptCopyBtn')}
+                                {liveHostGuide === 'handoff'
+                                  ? livePromptCopied
+                                    ? t('liveHandoffCopiedBtn')
+                                    : t('liveHandoffCopyBtn')
+                                  : livePromptCopied
+                                    ? t('liveAiPromptCopiedBtn')
+                                    : t('liveAiPromptCopyBtn')}
                               </span>
                             </button>
                           )}
@@ -2325,7 +2423,7 @@ export function PromptComposer({
                                 window.setTimeout(() => setLiveScriptCopied(false), 1800);
                               }}
                               className={`shrink-0 rounded-lg px-2.5 py-1 text-[10.5px] font-medium transition ${
-                                liveHostGuide === 'ai'
+                                liveHostGuide === 'ai' || liveHostGuide === 'handoff'
                                   ? 'bg-white/10 text-white hover:bg-white/20'
                                   : 'bg-white text-[#09090b] hover:bg-[#e4e4e7]'
                               }`}
