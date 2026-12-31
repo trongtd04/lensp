@@ -9,6 +9,7 @@ interface SavedInlineProperty {
   inlinePriority: string;
   computedBefore: string;
   isHoverAttr?: boolean;
+  isTextContent?: boolean;
 }
 
 const KEBAB_MAP: Record<SupportedCssProperty, string> = {
@@ -35,6 +36,7 @@ const KEBAB_MAP: Record<SupportedCssProperty, string> = {
   transition: 'transition',
   animation: 'animation',
   hoverEffect: 'data-lensp-hover',
+  textContent: 'text-content',
 };
 
 export class DomPreviewEngine {
@@ -63,6 +65,26 @@ export class DomPreviewEngine {
 
     if (property === 'animation' || property === 'hoverEffect') {
       this.ensureEffectsRuntimeStyle(doc);
+    }
+
+    if (property === 'textContent') {
+      if (!elMap.has(property)) {
+        const prevText = el.textContent ?? '';
+        elMap.set(property, {
+          inlineValue: prevText,
+          inlinePriority: '',
+          computedBefore: prevText,
+          isTextContent: true,
+        });
+      }
+      const original = elMap.get(property)!;
+      el.textContent = value;
+      return {
+        selector,
+        property,
+        cssBefore: original.computedBefore,
+        cssAfter: value,
+      };
     }
 
     if (property === 'hoverEffect') {
@@ -231,6 +253,10 @@ export class DomPreviewEngine {
     property: SupportedCssProperty,
     saved: SavedInlineProperty,
   ): void {
+    if (saved.isTextContent || property === 'textContent') {
+      el.textContent = saved.inlineValue;
+      return;
+    }
     if (saved.isHoverAttr || property === 'hoverEffect') {
       if (saved.inlineValue) {
         el.setAttribute('data-lensp-hover', saved.inlineValue);

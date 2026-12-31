@@ -24,7 +24,8 @@ export type SupportedCssProperty =
   | 'border'
   | 'transition'
   | 'animation'
-  | 'hoverEffect';
+  | 'hoverEffect'
+  | 'textContent';
 
 export type PickerMode = 'click' | 'marquee';
 
@@ -73,6 +74,7 @@ export interface SelectedElementPayload {
     transition: string;
     animation: string;
     hoverEffect: string;
+    textContent?: string;
   };
 }
 

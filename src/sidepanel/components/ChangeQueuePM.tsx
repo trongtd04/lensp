@@ -39,6 +39,7 @@ export function ChangeQueuePM({
       transition: t('propTransition'),
       animation: 'Animation',
       hoverEffect: t('propHover'),
+      textContent: t('elText'),
     };
     return map[prop] ?? prop;
   };

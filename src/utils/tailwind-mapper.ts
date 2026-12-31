@@ -24,6 +24,7 @@ const TAILWIND_PREFIX_MAP: Record<SupportedCssProperty, RegExp[]> = {
   transition: [/^transition(?:-|$)/, /^duration-/],
   animation: [/^animate-/],
   hoverEffect: [],
+  textContent: [],
 };
 
 export const TAILWIND_MAX_W_PRESETS: { label: string; twClass: string; px: number }[] = [
@@ -674,7 +675,58 @@ export function patchCssFileWithSpec(
   };
 }
 
-/** Auto-dispatches between HTML inline-style (.html), CSS rule (.css), and Tailwind class (.tsx/.jsx) patching. */
+/**
+ * Deterministic 0-token text content patcher for JSX/TSX, HTML, and bundled SPA index.html files.
+ */
+function patchTextContentInSource(
+  source: string,
+  changes: { property: SupportedCssProperty; cssBefore?: string; cssAfter: string }[],
+): { updated: string; appliedCount: number } {
+  const textChanges = changes.filter((c) => c.property === 'textContent');
+  if (textChanges.length === 0) return { updated: source, appliedCount: 0 };
+
+  let updated = source;
+  let appliedCount = 0;
+
+  for (const chg of textChanges) {
+    const before = (chg.cssBefore ?? '').trim();
+    const after = chg.cssAfter.trim();
+    if (!before || before.length < 2 || before === after) continue;
+
+    // 1. Direct literal match (covers plain HTML, JSX, and unescaped JS strings)
+    if (updated.includes(before)) {
+      updated = updated.replace(before, after);
+      appliedCount += 1;
+      continue;
+    }
+
+    // 2. JSON/JS-escaped string literal match (covers compiled Vite/React bundles)
+    const jsonBefore = JSON.stringify(before).slice(1, -1);
+    const jsonAfter = JSON.stringify(after).slice(1, -1);
+    if (jsonBefore !== before && updated.includes(jsonBefore)) {
+      updated = updated.replace(jsonBefore, jsonAfter);
+      appliedCount += 1;
+      continue;
+    }
+
+    // 3. Whitespace-flexible regex match (covers multi-line JSX/HTML text)
+    const escapedWords = before
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    if (escapedWords.length >= 2) {
+      const flexRe = new RegExp(escapedWords.join('\\s+'));
+      if (flexRe.test(updated)) {
+        updated = updated.replace(flexRe, after);
+        appliedCount += 1;
+      }
+    }
+  }
+
+  return { updated, appliedCount };
+}
+
+/** Auto-dispatches between text replacement, HTML inline-style (.html), CSS rule (.css), and Tailwind class (.tsx/.jsx) patching. */
 export function patchSourceAuto(
   filePath: string,
   source: string,
@@ -683,14 +735,26 @@ export function patchSourceAuto(
     tagName: string;
     textSnippet: string;
     existingClasses: string[];
-    changes: { property: SupportedCssProperty; cssAfter: string }[];
+    changes: { property: SupportedCssProperty; cssBefore?: string; cssAfter: string }[];
   },
 ): { updated: string; appliedCount: number } {
-  if (/\.html?$/i.test(filePath)) {
-    return patchHtmlInlineStylesInSource(source, opts);
+  const textPatched = patchTextContentInSource(source, opts.changes);
+  const workingSource = textPatched.updated;
+  const styleChanges = opts.changes.filter((c) => c.property !== 'textContent');
+
+  if (styleChanges.length === 0) {
+    return textPatched;
   }
-  if (/\.css$/i.test(filePath)) {
-    return patchCssFileWithSpec(source, opts);
-  }
-  return patchTailwindClassesInSource(source, opts);
+
+  const nextOpts = { ...opts, changes: styleChanges };
+  const stylePatched = /\.html?$/i.test(filePath)
+    ? patchHtmlInlineStylesInSource(workingSource, nextOpts)
+    : /\.css$/i.test(filePath)
+      ? patchCssFileWithSpec(workingSource, nextOpts)
+      : patchTailwindClassesInSource(workingSource, nextOpts);
+
+  return {
+    updated: stylePatched.updated,
+    appliedCount: textPatched.appliedCount + stylePatched.appliedCount,
+  };
 }

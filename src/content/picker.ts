@@ -22,6 +22,50 @@ export interface CanvasResizeCommitPayload {
   tokenName?: string;
 }
 
+export interface InlineTextCommitPayload {
+  selector: string;
+  targetElement: HTMLElement;
+  before: string;
+  after: string;
+}
+
+interface ActiveTextEditSession {
+  el: HTMLElement;
+  selector: string;
+  originalText: string;
+  prevContentEditable: string | null;
+  prevOutline: string;
+  prevOutlineOffset: string;
+  prevCursor: string;
+}
+
+const INLINE_TEXT_TAGS = new Set([
+  'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+  'span', 'a', 'button', 'label', 'li',
+  'small', 'strong', 'em', 'b', 'i',
+  'td', 'th', 'dt', 'dd', 'figcaption', 'blockquote', 'caption', 'legend', 'summary',
+]);
+
+const SINGLE_LINE_TEXT_TAGS = new Set([
+  'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'button', 'a', 'span', 'label', 'small', 'strong', 'em', 'td', 'th',
+]);
+
+function isTextEditableElement(el: Element): el is HTMLElement {
+  if (!(el instanceof HTMLElement)) return false;
+  const tag = el.tagName.toLowerCase();
+  if (['input', 'textarea', 'select', 'img', 'svg', 'video', 'canvas', 'iframe', 'script', 'style', 'body', 'html'].includes(tag)) {
+    return false;
+  }
+  const hasBlockChild = Array.from(el.children).some((child) =>
+    ['div', 'section', 'article', 'main', 'header', 'footer', 'nav', 'ul', 'ol', 'table', 'form', 'p'].includes(
+      child.tagName.toLowerCase(),
+    ),
+  );
+  if (hasBlockChild) return false;
+  if (INLINE_TEXT_TAGS.has(tag)) return true;
+  return el.children.length === 0 && (el.textContent?.trim().length ?? 0) > 0;
+}
+
 interface ActiveResizeSession {
   edge: ResizeEdge;
   startX: number;
@@ -58,7 +102,10 @@ export class ElementPickerController {
   private onDragSelectedFromPage: ((x: number, y: number) => void) | null = null;
   private onSelectionHistoryPushed: (() => void) | null = null;
   private onCanvasResizeCommit: ((payload: CanvasResizeCommitPayload) => void) | null = null;
+  private onInlineTextCommit: ((payload: InlineTextCommitPayload) => void) | null = null;
   private activeResize: ActiveResizeSession | null = null;
+  private activeTextEdit: ActiveTextEditSession | null = null;
+  private lastSelectionMouseDownAt = 0;
 
   constructor(onStateChange: (snapshot: PickerStateSnapshot) => void) {
     this.onStateChange = onStateChange;
@@ -82,6 +129,140 @@ export class ElementPickerController {
   ): void {
     this.onCanvasResizeCommit = handler;
   }
+
+  public setOnInlineTextCommit(
+    handler: ((payload: InlineTextCommitPayload) => void) | null,
+  ): void {
+    this.onInlineTextCommit = handler;
+  }
+
+  public isEditingInlineText(): boolean {
+    return this.activeTextEdit !== null;
+  }
+
+  private startInlineTextEdit(el: HTMLElement): void {
+    if (this.activeTextEdit?.el === el) return;
+    if (this.activeTextEdit) {
+      this.finishInlineTextEdit(true);
+    }
+
+    const selector = generateStableSelector(el);
+    const originalText = el.textContent ?? '';
+    this.activeTextEdit = {
+      el,
+      selector,
+      originalText,
+      prevContentEditable: el.getAttribute('contenteditable'),
+      prevOutline: el.style.outline,
+      prevOutlineOffset: el.style.outlineOffset,
+      prevCursor: el.style.cursor,
+    };
+
+    el.setAttribute('contenteditable', 'true');
+    el.style.outline = '2px solid #3b82f6';
+    el.style.outlineOffset = '2px';
+    el.style.cursor = 'text';
+    document.documentElement.style.cursor = '';
+
+    el.addEventListener('blur', this.handleInlineTextBlur);
+    el.addEventListener('keydown', this.handleInlineTextKeyDown, true);
+    el.addEventListener('input', this.handleInlineTextInput);
+
+    el.focus();
+    // Place caret at end of text
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    } catch {
+      // Ignore selection API errors
+    }
+  }
+
+  private handleInlineTextInput = (): void => {
+    if (this.activeTextEdit) {
+      this.refreshSelectedOverlay(false);
+    }
+  };
+
+  private handleInlineTextKeyDown = (event: KeyboardEvent): void => {
+    if (!this.activeTextEdit) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.finishInlineTextEdit(false);
+      return;
+    }
+    const tag = this.activeTextEdit.el.tagName.toLowerCase();
+    const isCommitEnter =
+      event.key === 'Enter' &&
+      ((!event.shiftKey && SINGLE_LINE_TEXT_TAGS.has(tag)) || event.ctrlKey || event.metaKey);
+    if (isCommitEnter) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.finishInlineTextEdit(true);
+    }
+  };
+
+  private handleInlineTextBlur = (): void => {
+    if (this.activeTextEdit) {
+      this.finishInlineTextEdit(true);
+    }
+  };
+
+  private finishInlineTextEdit(commit: boolean): void {
+    const session = this.activeTextEdit;
+    if (!session) return;
+    this.activeTextEdit = null;
+
+    const { el, selector, originalText, prevContentEditable, prevOutline, prevOutlineOffset, prevCursor } =
+      session;
+
+    el.removeEventListener('blur', this.handleInlineTextBlur);
+    el.removeEventListener('keydown', this.handleInlineTextKeyDown, true);
+    el.removeEventListener('input', this.handleInlineTextInput);
+
+    if (prevContentEditable === null) {
+      el.removeAttribute('contenteditable');
+    } else {
+      el.setAttribute('contenteditable', prevContentEditable);
+    }
+    el.style.outline = prevOutline;
+    el.style.outlineOffset = prevOutlineOffset;
+    el.style.cursor = prevCursor;
+
+    const nextText = (el.textContent ?? '').replace(/\u00a0/g, ' ');
+    if (!commit || nextText === originalText) {
+      el.textContent = originalText;
+      this.refreshSelectedOverlay(false);
+      return;
+    }
+
+    // Restore original right before committing so DomPreviewEngine records the true original for Undo
+    el.textContent = originalText;
+    this.onInlineTextCommit?.({
+      selector,
+      targetElement: el,
+      before: originalText,
+      after: nextText,
+    });
+    this.refreshSelectedOverlay(true);
+  }
+
+  private handleDoubleClick = (event: MouseEvent): void => {
+    if (this.overlay.isOwnEvent(event)) return;
+    const activeEl = this.selectedEls[this.activeIndex];
+    if (!activeEl || !isTextEditableElement(activeEl)) return;
+    const target = event.target as Node | null;
+    if (target && (activeEl === target || activeEl.contains(target))) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.startInlineTextEdit(activeEl);
+    }
+  };
 
   private startCanvasResize(edge: ResizeEdge, event: MouseEvent): void {
     const activeEl = this.selectedEls[this.activeIndex];
@@ -536,6 +717,7 @@ export class ElementPickerController {
         transition: style.transitionDuration === '0s' ? 'none' : style.transition,
         animation: style.animationName === 'none' ? 'none' : style.animation,
         hoverEffect: (el instanceof HTMLElement && el.dataset.lenspHover) || 'none',
+        textContent: (el.textContent ?? '').trim(),
       },
     };
   }
@@ -544,6 +726,13 @@ export class ElementPickerController {
   // - If component(s) are selected, clicking/dragging INSIDE them is locked (cannot draw a new marquee over them).
   // - Clicking OUTSIDE deselects; dragging starting OUTSIDE starts a fresh multi-component marquee.
   private handleMouseDown = (event: MouseEvent): void => {
+    if (this.activeTextEdit) {
+      const target = event.target as Node | null;
+      if (target && (this.activeTextEdit.el === target || this.activeTextEdit.el.contains(target))) {
+        return;
+      }
+      this.finishInlineTextEdit(true);
+    }
     if (!this.enabled || this.overlay.isOwnEvent(event)) return;
     if (event.button !== 0) return;
 
@@ -551,6 +740,16 @@ export class ElementPickerController {
     event.stopPropagation();
 
     if (this.selectedEls.length > 0 && this.isPointInsideSelection(event.clientX, event.clientY)) {
+      const now = Date.now();
+      const activeEl = this.selectedEls[this.activeIndex];
+      const isDoubleClick = event.detail >= 2 || now - this.lastSelectionMouseDownAt < 380;
+      this.lastSelectionMouseDownAt = now;
+      if (isDoubleClick && activeEl && isTextEditableElement(activeEl)) {
+        this.pageDragOrigin = null;
+        this.dragStart = null;
+        this.startInlineTextEdit(activeEl);
+        return;
+      }
       this.dragStart = null;
       this.isDraggingMarquee = false;
       this.startedOutsideSelection = false;
@@ -558,6 +757,7 @@ export class ElementPickerController {
       return;
     }
 
+    this.lastSelectionMouseDownAt = Date.now();
     this.pageDragOrigin = null;
     this.startedOutsideSelection = this.selectedEls.length > 0;
     this.dragStart = { x: event.clientX, y: event.clientY };
@@ -565,6 +765,7 @@ export class ElementPickerController {
   };
 
   private handleMouseMove = (event: MouseEvent): void => {
+    if (this.activeTextEdit) return;
     if (!this.enabled) return;
 
     // Dragging directly from a selected component on the webpage -> hand off to FloatingApp drag pill
@@ -668,6 +869,12 @@ export class ElementPickerController {
   };
 
   private handleClick = (event: MouseEvent): void => {
+    if (this.activeTextEdit) {
+      const target = event.target as Node | null;
+      if (target && (this.activeTextEdit.el === target || this.activeTextEdit.el.contains(target))) {
+        return;
+      }
+    }
     if (!this.enabled || this.overlay.isOwnEvent(event)) return;
 
     event.preventDefault();
@@ -678,6 +885,7 @@ export class ElementPickerController {
   };
 
   private handleKeyDown = (event: KeyboardEvent): void => {
+    if (this.activeTextEdit) return;
     if (event.key === 'Escape') {
       if (this.dragStart) {
         this.dragStart = null;
@@ -742,6 +950,7 @@ export class ElementPickerController {
   private attachPositionListeners(): void {
     window.addEventListener('scroll', this.handleReposition, true);
     window.addEventListener('resize', this.handleReposition, true);
+    document.addEventListener('dblclick', this.handleDoubleClick, true);
     if (!this.resizeObserver && typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => this.handleReposition());
       this.resizeObserver.observe(document.documentElement);
@@ -751,6 +960,10 @@ export class ElementPickerController {
   private detachPositionListeners(): void {
     window.removeEventListener('scroll', this.handleReposition, true);
     window.removeEventListener('resize', this.handleReposition, true);
+    document.removeEventListener('dblclick', this.handleDoubleClick, true);
+    if (this.activeTextEdit) {
+      this.finishInlineTextEdit(true);
+    }
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
       this.resizeObserver = null;

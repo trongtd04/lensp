@@ -103,4 +103,38 @@ describe('patchTailwindClassesInSource', () => {
     expect(second.updated).toContain('height: 835px !important;');
     expect(second.updated).toContain('box-shadow: 0 20px 48px rgba(0, 0, 0, 0.38) !important;');
   });
+
+  it('patches inline edited textContent at 0-token across JSX, plain HTML, and bundled SPA strings', () => {
+    const jsx = `<p className="text-lg">I'm a Product Designer who started in graphic design.</p>`;
+    const resJsx = patchSourceAuto('src/App.tsx', jsx, {
+      tagName: 'p',
+      textSnippet: "I'm a Product Designer",
+      existingClasses: ['text-lg'],
+      changes: [
+        {
+          property: 'textContent',
+          cssBefore: "I'm a Product Designer who started in graphic design.",
+          cssAfter: "I'm a Staff Product Designer building AI tools.",
+        },
+      ],
+    });
+    expect(resJsx.appliedCount).toBe(1);
+    expect(resJsx.updated).toContain("I'm a Staff Product Designer building AI tools.");
+
+    const bundledSpa = `<script>const copy="I live in Can Tho and I'm happy to relocate.";</script>`;
+    const resSpa = patchSourceAuto('index.html', bundledSpa, {
+      tagName: 'p',
+      textSnippet: 'I live in Can Tho',
+      existingClasses: [],
+      changes: [
+        {
+          property: 'textContent',
+          cssBefore: "I live in Can Tho and I'm happy to relocate.",
+          cssAfter: 'Based in Can Tho, open to remote & relocation.',
+        },
+      ],
+    });
+    expect(resSpa.appliedCount).toBe(1);
+    expect(resSpa.updated).toContain('Based in Can Tho, open to remote & relocation.');
+  });
 });

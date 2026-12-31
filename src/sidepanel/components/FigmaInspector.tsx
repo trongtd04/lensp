@@ -155,6 +155,7 @@ const PROP_LABEL: Record<SupportedCssProperty, string> = {
   transition: 'Transition',
   animation: 'Motion',
   hoverEffect: 'Hover',
+  textContent: 'Text',
 };
 
 export function normalizeNumericInput(prop: SupportedCssProperty, raw: string): string {
@@ -286,6 +287,7 @@ export function FigmaInspector({
     transition: 'none',
     animation: 'none',
     hoverEffect: 'none',
+    textContent: '',
   });
   const [strokeWidth, setStrokeWidth] = useState<number>(0);
   const [strokeWidthInput, setStrokeWidthInput] = useState<string>('0');
@@ -326,6 +328,7 @@ export function FigmaInspector({
       transition: s.transition || 'none',
       animation: s.animation || 'none',
       hoverEffect: s.hoverEffect || 'none',
+      textContent: s.textContent || '',
     };
     setValues(nextValues);
     const parsedStroke = parseStrokeFromBorder(s.border);
@@ -457,7 +460,7 @@ export function FigmaInspector({
       if (scale.length === 0) return;
       e.preventDefault();
       const next = stepTokenScale(
-        selected.computedSummary[prop],
+        selected.computedSummary[prop] ?? '',
         scale,
         e.key === 'ArrowUp' ? 1 : -1,
       );
@@ -467,7 +470,7 @@ export function FigmaInspector({
   };
 
   const buildChip = (prop: SupportedCssProperty): AttachedPromptChip => {
-    const raw = normalizeNumericInput(prop, values[prop]) || selected.computedSummary[prop];
+    const raw = normalizeNumericInput(prop, values[prop]) || selected.computedSummary[prop] || '';
     return {
       id: `chip_${prop}_${Date.now().toString(36)}`,
       label: `${PROP_LABEL[prop]}: ${raw}`,

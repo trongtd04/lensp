@@ -102,7 +102,11 @@ import {
 } from '../utils/storage';
 import { patchSourceAuto } from '../utils/tailwind-mapper';
 import type { DomPreviewEngine } from './dom-preview';
-import type { CanvasResizeCommitPayload, ElementPickerController } from './picker';
+import type {
+  CanvasResizeCommitPayload,
+  ElementPickerController,
+  InlineTextCommitPayload,
+} from './picker';
 import { scanPageDesignTokens } from './style-scanner';
 
 export type FloatingUiVisibility = 'hidden' | 'minimized' | 'open';
@@ -1019,8 +1023,26 @@ export function FloatingApp({
           : `Updated ${payload.property}: ${payload.value} · Click Save/Publish`,
       );
     });
+    picker.setOnInlineTextCommit((payload: InlineTextCommitPayload) => {
+      const previewSnippet =
+        payload.after.length > 36 ? `${payload.after.slice(0, 35)}…` : payload.after;
+      applyStyleChange(
+        {
+          friendlyLabel: buildFriendlyLabel(payload.targetElement),
+          tagName: payload.targetElement.tagName.toLowerCase(),
+          selector: payload.selector,
+          textSnippet: extractTextSnippet(payload.targetElement, 80),
+        },
+        window.location.href,
+        'textContent',
+        payload.after,
+        previewSnippet,
+      );
+      showToast(`Updated text · Click Save/Publish`);
+    });
     return () => {
       picker.setOnCanvasResizeCommit(null);
+      picker.setOnInlineTextCommit(null);
     };
   }, [applyStyleChange, picker, showToast]);
 
@@ -1135,6 +1157,7 @@ export function FloatingApp({
               existingClasses: liveClasses,
               changes: spec.changes.map((c) => ({
                 property: c.property as SupportedCssProperty,
+                cssBefore: c.cssBefore,
                 cssAfter: c.cssAfter,
               })),
             });
@@ -1316,6 +1339,7 @@ export function FloatingApp({
             existingClasses: liveClasses,
             changes: spec.changes.map((c) => ({
               property: c.property as SupportedCssProperty,
+              cssBefore: c.cssBefore,
               cssAfter: c.cssAfter,
             })),
           });
