@@ -1053,11 +1053,38 @@ async function handleGitHubRequest(req: GitHubRequest): Promise<GitHubResponse> 
       return { ok: true, files };
     }
 
+    const resolveFreshBlobSha = async (
+      owner: string,
+      repo: string,
+      branch: string,
+      filePath: string,
+    ): Promise<string | undefined> => {
+      // Query exact latest commit SHA via /git/refs/heads/{branch} with no-store to bypass GitHub CDN cache
+      const refRes = await fetch(
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/refs/heads/${encodeURIComponent(branch)}`,
+        { headers, cache: 'no-store' },
+      );
+      const refTarget = refRes.ok
+        ? ((await refRes.json()) as { object?: { sha?: string } }).object?.sha || branch
+        : branch;
+      const treeRes = await fetch(
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(refTarget)}?recursive=1`,
+        { headers, cache: 'no-store' },
+      );
+      if (!treeRes.ok) return undefined;
+      const treeData = (await treeRes.json()) as {
+        tree?: { path: string; sha: string; type: string }[];
+      };
+      return (treeData.tree ?? []).find(
+        (item) => item.type === 'blob' && item.path === filePath,
+      )?.sha;
+    };
+
     if (req.type === 'GITHUB_READ_FILE') {
       const encodedPath = req.filePath.split('/').map(encodeURIComponent).join('/');
       const res = await fetch(
         `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(req.branch)}`,
-        { headers },
+        { headers, cache: 'no-store' },
       );
 
       let blobSha: string | undefined;
@@ -1072,21 +1099,9 @@ async function handleGitHubRequest(req: GitHubRequest): Promise<GitHubResponse> 
       }
 
       // GitHub Contents API rejects or omits content for files > 1 MB (HTTP 403 too_large).
-      // Fall back to Git Tree + Git Blobs API (supports files up to 100 MB).
+      // Fall back to fresh commit Tree + Git Blobs API (supports files up to 100 MB).
       if (!blobSha) {
-        const treeRes = await fetch(
-          `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}/git/trees/${encodeURIComponent(req.branch)}?recursive=1`,
-          { headers },
-        );
-        if (!treeRes.ok) {
-          return { ok: false, error: `Cannot read ${req.filePath} (HTTP ${res.status})` };
-        }
-        const treeData = (await treeRes.json()) as {
-          tree?: { path: string; sha: string; type: string }[];
-        };
-        blobSha = (treeData.tree ?? []).find(
-          (item) => item.type === 'blob' && item.path === req.filePath,
-        )?.sha;
+        blobSha = await resolveFreshBlobSha(req.owner, req.repo, req.branch, req.filePath);
       }
 
       if (!blobSha) {
@@ -1095,7 +1110,7 @@ async function handleGitHubRequest(req: GitHubRequest): Promise<GitHubResponse> 
 
       const blobRes = await fetch(
         `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}/git/blobs/${encodeURIComponent(blobSha)}`,
-        { headers },
+        { headers, cache: 'no-store' },
       );
       if (!blobRes.ok) {
         return { ok: false, error: `Cannot read large file ${req.filePath} (HTTP ${blobRes.status})` };
@@ -1115,39 +1130,37 @@ async function handleGitHubRequest(req: GitHubRequest): Promise<GitHubResponse> 
       if (!sha) {
         const readRes = await fetch(
           `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(req.branch)}`,
-          { headers },
+          { headers, cache: 'no-store' },
         );
         if (readRes.ok) {
           const readData = (await readRes.json()) as { sha?: string };
           sha = readData.sha;
         } else if (readRes.status === 403) {
-          const treeRes = await fetch(
-            `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}/git/trees/${encodeURIComponent(req.branch)}?recursive=1`,
-            { headers },
-          );
-          if (treeRes.ok) {
-            const treeData = (await treeRes.json()) as {
-              tree?: { path: string; sha: string; type: string }[];
-            };
-            sha = (treeData.tree ?? []).find(
-              (item) => item.type === 'blob' && item.path === req.filePath,
-            )?.sha;
-          }
+          sha = await resolveFreshBlobSha(req.owner, req.repo, req.branch, req.filePath);
         }
       }
-      const res = await fetch(
-        `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}/contents/${encodedPath}`,
-        {
+      const base64Content = utf8ToBase64(req.content);
+      const putUrl = `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}/contents/${encodedPath}`;
+      const doPut = (targetSha?: string) =>
+        fetch(putUrl, {
           method: 'PUT',
           headers: { ...headers, 'Content-Type': 'application/json' },
           body: JSON.stringify({
             message: req.message,
-            content: utf8ToBase64(req.content),
+            content: base64Content,
             branch: req.branch,
-            ...(sha ? { sha } : {}),
+            ...(targetSha ? { sha: targetSha } : {}),
           }),
-        },
-      );
+        });
+
+      let res = await doPut(sha);
+      // Auto-recover from HTTP 409 (stale SHA from CDN or rapid back-to-back saves)
+      if (res.status === 409) {
+        const freshSha = await resolveFreshBlobSha(req.owner, req.repo, req.branch, req.filePath);
+        if (freshSha && freshSha !== sha) {
+          res = await doPut(freshSha);
+        }
+      }
       if (!res.ok) {
         const errBody = await res.text().catch(() => '');
         return {

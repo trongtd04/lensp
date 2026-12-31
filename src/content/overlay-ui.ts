@@ -16,7 +16,7 @@ const OVERLAY_STYLES = `
     pointer-events: none;
     display: none;
     border-radius: 6px;
-    transition: top 35ms linear, left 35ms linear, width 35ms linear, height 35ms linear;
+    will-change: top, left, width, height;
   }
 
   .vucc-hover-box {
@@ -202,12 +202,15 @@ const OVERLAY_STYLES = `
 
   .vucc-breadcrumb {
     position: fixed;
+    top: 0;
+    left: 0;
     display: none;
     pointer-events: auto;
     align-items: center;
-    gap: 2px;
-    max-width: min(92vw, 560px);
-    overflow-x: auto;
+    gap: 4px;
+    max-width: min(calc(100vw - 384px), 520px);
+    overflow: hidden;
+    will-change: transform;
     padding: 4px 6px;
     border-radius: 999px;
     background: rgba(18, 18, 20, 0.96);
@@ -591,12 +594,20 @@ export class PickerOverlayUI {
   private renderBreadcrumbs(breadcrumbs: BreadcrumbItem[]): void {
     this.breadcrumbBar.replaceChildren();
 
+    const trail = document.createElement('div');
+    trail.style.display = 'flex';
+    trail.style.alignItems = 'center';
+    trail.style.gap = '2px';
+    trail.style.minWidth = '0';
+    trail.style.overflowX = 'auto';
+    trail.style.scrollbarWidth = 'none';
+
     breadcrumbs.forEach((crumb, idx) => {
       if (idx > 0) {
         const sep = document.createElement('span');
         sep.className = 'vucc-crumb-sep';
         sep.textContent = '›';
-        this.breadcrumbBar.appendChild(sep);
+        trail.appendChild(sep);
       }
 
       const btn = document.createElement('button');
@@ -613,12 +624,15 @@ export class PickerOverlayUI {
         this.callbacks.onSelectAncestor(crumb.depthFromTarget);
       });
 
-      this.breadcrumbBar.appendChild(btn);
+      trail.appendChild(btn);
     });
+
+    this.breadcrumbBar.appendChild(trail);
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'vucc-close-btn';
+    closeBtn.style.flexShrink = '0';
     closeBtn.textContent = '✕';
     closeBtn.title = 'Deselect element';
     closeBtn.addEventListener('click', (e) => {
@@ -653,7 +667,6 @@ export class PickerOverlayUI {
 
     const left = Math.max(safeLeftEdge, Math.min(rect.left, safeRightEdge - barWidth));
 
-    this.breadcrumbBar.style.top = `${Math.round(top)}px`;
-    this.breadcrumbBar.style.left = `${Math.round(left)}px`;
+    this.breadcrumbBar.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
   }
 }

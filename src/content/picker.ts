@@ -94,7 +94,6 @@ export class ElementPickerController {
   private selectionHistory: { elements: Element[]; activeIndex: number }[] = [];
   private overlay: PickerOverlayUI;
   private rafId: number | null = null;
-  private repositionRafId: number | null = null;
   private resizeSettleTimer: number | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private dragStart: { x: number; y: number } | null = null;
@@ -1107,12 +1106,8 @@ export class ElementPickerController {
 
   private handleReposition = (): void => {
     if (this.selectedEls.length === 0) return;
-    if (this.repositionRafId === null) {
-      this.repositionRafId = requestAnimationFrame(() => {
-        this.repositionRafId = null;
-        this.refreshSelectedOverlay(false);
-      });
-    }
+    // Update synchronously during scroll/resize for zero-lag 60-120fps tracking
+    this.refreshSelectedOverlay(false);
     // Second settle pass so flex/grid reflows after viewport resize always snap tightly
     if (this.resizeSettleTimer !== null) {
       window.clearTimeout(this.resizeSettleTimer);

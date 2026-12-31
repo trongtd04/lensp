@@ -1086,15 +1086,26 @@ export function FloatingApp({
           branch,
         });
         const repoFiles = listRes?.ok && listRes.files ? listRes.files : [];
+        const rootHtmlFiles = repoFiles.filter((f) => /^(?:public\/)?index\.html?$/i.test(f));
+        const hasReactSrc = repoFiles.some((f) => /\.(tsx|jsx)$/i.test(f));
         const candidateFiles = Array.from(
-          new Set([
-            ...repoFiles.filter((f) => /^(?:public\/)?index\.html?$/i.test(f)),
-            ...repoFiles.filter((f) => /(?:^|\/)App\.(tsx|jsx)$/.test(f)),
-            ...repoFiles.filter((f) => /\.(tsx|jsx|html|css)$/i.test(f)),
-            'index.html',
-            'src/App.tsx',
-          ]),
-        ).slice(0, 14);
+          new Set(
+            hasReactSrc
+              ? [
+                  ...repoFiles.filter((f) => /(?:^|\/)App\.(tsx|jsx)$/.test(f)),
+                  ...repoFiles.filter((f) => /\.(tsx|jsx|css)$/i.test(f)),
+                  ...rootHtmlFiles,
+                ]
+              : [
+                  ...rootHtmlFiles,
+                  ...repoFiles.filter((f) => /\.css$/i.test(f)),
+                  ...(rootHtmlFiles.length === 0
+                    ? repoFiles.filter((f) => /\.html?$/i.test(f))
+                    : []),
+                  'index.html',
+                ],
+          ),
+        ).slice(0, 10);
 
         let targetBranch = branch;
         let createdBranch: string | null = null;
