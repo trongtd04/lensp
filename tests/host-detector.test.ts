@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   detectSiteHostPlatform,
   getHostDashboardUrl,
+  injectLiveScriptIntoHtml,
+  isMatchingHostDashboard,
 } from '../src/sidepanel/components/HostBrandIcon';
 
 describe('Website Host Auto-Detector & Direct Dashboard Deep-Links', () => {
@@ -96,5 +98,39 @@ describe('Website Host Auto-Detector & Direct Dashboard Deep-Links', () => {
     expect(getHostDashboardUrl('webflow', 'a.webflow.io')).toBe('https://webflow.com/dashboard');
     expect(getHostDashboardUrl('wix', 'a.wixsite.com')).toBe('https://manage.wix.com/dashboard/');
     expect(getHostDashboardUrl('lovable', 'a.lovable.app')).toBe('https://lovable.dev/dashboard');
+  });
+
+  it('matches host dashboard URLs accurately for the cross-tab Setup Co-Pilot card', () => {
+    expect(
+      isMatchingHostDashboard(
+        'cloudflare',
+        'https://dash.cloudflare.com/0aaead3/workers-and-pages',
+        'trantrongportfolio.pages.dev',
+      ),
+    ).toBe(true);
+    expect(
+      isMatchingHostDashboard('cloudflare', 'https://www.youtube.com/', 'trantrongportfolio.pages.dev'),
+    ).toBe(false);
+    expect(
+      isMatchingHostDashboard('shopify', 'https://admin.shopify.com/store/demo/themes', 'demo.com'),
+    ).toBe(true);
+    expect(
+      isMatchingHostDashboard('wordpress', 'https://myblog.vn/wp-admin/plugins.php', 'myblog.vn'),
+    ).toBe(true);
+    expect(
+      isMatchingHostDashboard('framer', 'https://framer.com/projects/123', 'a.framer.website'),
+    ).toBe(true);
+    expect(
+      isMatchingHostDashboard('webflow', 'https://webflow.com/dashboard/sites/abc', 'a.webflow.io'),
+    ).toBe(true);
+  });
+
+  it('injects the 1-line Live Cloud script into <head> cleanly without duplicating', () => {
+    const html = `<!doctype html><html><head><title>Demo</title></head><body>Hi</body></html>`;
+    const tag = `<script src="https://lensp-live.trantrong.workers.dev/s/lp_123456abcdef.js" defer></script>`;
+    const once = injectLiveScriptIntoHtml(html, tag);
+    expect(once).toContain(`<head>\n${tag}`);
+    const twice = injectLiveScriptIntoHtml(once, tag);
+    expect(twice).toBe(once);
   });
 });

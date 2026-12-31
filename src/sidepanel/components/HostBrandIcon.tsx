@@ -70,6 +70,63 @@ export function getHostDashboardUrl(platformId: HostPlatformId, siteHost: string
   }
 }
 
+/**
+ * Checks whether a tab URL is the admin/dashboard of the given hosting platform
+ * so the LensP Setup Co-Pilot card ONLY floats where the user needs step-by-step guidance.
+ */
+export function isMatchingHostDashboard(
+  platformId: string,
+  href: string,
+  targetSiteKey: string,
+): boolean {
+  try {
+    const u = new URL(href);
+    const h = u.hostname.toLowerCase();
+    const p = u.pathname.toLowerCase();
+    const targetHost = targetSiteKey.replace(/^https?:\/\//i, '').replace(/[:/].*$/, '').toLowerCase();
+
+    switch (platformId) {
+      case 'cloudflare':
+        return h === 'dash.cloudflare.com';
+      case 'framer':
+        return h === 'framer.com' || h.endsWith('.framer.com');
+      case 'webflow':
+        return h === 'webflow.com' || h.endsWith('.webflow.com');
+      case 'wix':
+        return h === 'manage.wix.com' || h.endsWith('.wix.com');
+      case 'shopify':
+        return h === 'admin.shopify.com' || (Boolean(targetHost) && h === targetHost && p.startsWith('/admin'));
+      case 'wordpress':
+        return p.includes('/wp-admin') || p.includes('wp-login.php');
+      case 'lovable':
+        return h === 'lovable.dev' || h.endsWith('.lovable.dev');
+      case 'vercel':
+        return h === 'vercel.com' || h === 'app.netlify.com';
+      default:
+        return false;
+    }
+  } catch {
+    return false;
+  }
+}
+
+/** Safely injects a 1-line LensP Live Cloud <script> right into <head> of an HTML file without duplicating. */
+export function injectLiveScriptIntoHtml(html: string, scriptTag: string): string {
+  const trimmed = scriptTag.trim();
+  if (!trimmed) return html;
+  const srcMatch = trimmed.match(/src=["']([^"']+)["']/i);
+  if (srcMatch && html.includes(srcMatch[1])) {
+    return html;
+  }
+  if (/<head\b[^>]*>/i.test(html)) {
+    return html.replace(/<head\b[^>]*>/i, (m) => `${m}\n${trimmed}`);
+  }
+  if (/<\/head>/i.test(html)) {
+    return html.replace(/<\/head>/i, `${trimmed}\n</head>`);
+  }
+  return `${trimmed}\n${html}`;
+}
+
 export interface DetectedHostResult {
   id: HostPlatformId;
   label: string;

@@ -6,6 +6,7 @@ import { DomPreviewEngine } from './dom-preview';
 import { FloatingApp, type FloatingUiVisibility } from './FloatingApp';
 import floatingCss from './floating.css?inline';
 import { ElementPickerController } from './picker';
+import { SetupGuideOverlay } from './SetupGuideOverlay';
 
 declare global {
   interface Window {
@@ -76,6 +77,7 @@ if (!window.__vuccInitialized) {
           onVisibilityChange: setVisibility,
           pickerSnapshot: currentSnapshot,
         }),
+        createElement(SetupGuideOverlay, null),
       ),
     );
   };

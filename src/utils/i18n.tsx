@@ -392,6 +392,26 @@ export interface TranslationDict {
   hostGuideLovable: string;
   hostGuideCustom: string;
 
+  // Floating Cross-Tab Setup Co-Pilot & Patched HTML Download
+  hostDownloadHtmlBtn: string;
+  hostDownloadedHtmlBtn: string;
+  hostOpenCloudflareBtn: string;
+  copilotTitle: string; // "Connecting {site}"
+  copilotCopyCode: string;
+  copilotCopyPrompt: string;
+  copilotAutoFill: string;
+  copilotAutoFilled: string;
+  copilotDone: string;
+  copilotReturnHint: string;
+  copilotStepsCloudflare: string; // 3 steps separated by ||
+  copilotStepsWordpress: string;
+  copilotStepsShopify: string;
+  copilotStepsFramer: string;
+  copilotStepsWebflow: string;
+  copilotStepsWix: string;
+  copilotStepsLovable: string;
+  copilotStepsVercel: string;
+
   ghNoticeTitle: string;
   ghNoticeBody: string;
   ghContinueBtn: string;
@@ -779,10 +799,29 @@ const VI: TranslationDict = {
   hostGuideFramer: 'Nhấn nút bên dưới để mở Framer → Site Settings → Custom Code (Head), dán vào rồi nhấn Publish.',
   hostGuideWebflow: 'Nhấn nút bên dưới để mở Webflow → Site Settings → Custom Code → Head Code, dán vào rồi nhấn Publish.',
   hostGuideWix: 'Nhấn nút bên dưới để mở Wix → Settings → Custom Code → Head, dán vào rồi nhấn Apply.',
-  hostGuideCloudflare: 'Dán mã vào tệp index.html ngay trước </head>, rồi tải bản mới lên Cloudflare Pages.',
+  hostGuideCloudflare: 'Tải sẵn tệp index.html đã gắn mã (không cần mở trình sửa code), rồi mở Cloudflare Pages để kéo thả tải lên.',
   hostGuideVercel: 'Đăng nhập GitHub để lưu trực tiếp vào mã nguồn, hoặc kết nối bằng mã kết nối.',
   hostGuideLovable: 'Nhấn nút bên dưới để sao chép yêu cầu và mở Lovable, dán vào dự án rồi chờ xuất bản xong.',
-  hostGuideCustom: 'Mở tệp index.html của trang web, dán mã ngay trước </head> rồi tải lên máy chủ.',
+  hostGuideCustom: 'Tải sẵn tệp index.html đã gắn mã rồi thay vào thư mục web và tải lên máy chủ của bạn.',
+
+  hostDownloadHtmlBtn: 'Tải sẵn tệp index.html đã gắn mã',
+  hostDownloadedHtmlBtn: 'Đã tải tệp index.html xuống máy',
+  hostOpenCloudflareBtn: 'Mở Cloudflare Pages để tải lên',
+  copilotTitle: 'Đang kết nối {site}',
+  copilotCopyCode: 'Sao chép mã',
+  copilotCopyPrompt: 'Sao chép yêu cầu',
+  copilotAutoFill: 'Tự điền vào ô dán',
+  copilotAutoFilled: 'Đã điền vào ô',
+  copilotDone: 'Xong',
+  copilotReturnHint: 'Lưu xong, chuyển lại tab {site} để tự động xác nhận.',
+  copilotStepsCloudflare: 'Nhấn vào dự án {project} ở danh sách bên trái.||Chọn Create deployment để tải bản cập nhật mới.||Đặt tệp index.html vừa tải vào thư mục web rồi kéo thả tải lên.',
+  copilotStepsWordpress: 'Nhấn Install Now rồi Activate ở plugin WPCode.||Ở menu bên trái, mở Code Snippets → Header & Footer.||Dán vào ô Header (hoặc nhấn Tự điền) rồi nhấn Save Changes.',
+  copilotStepsShopify: 'Ở giao diện đang dùng, nhấn dấu ⋯ → Edit code.||Ở danh sách tệp bên trái, chọn theme.liquid.||Tìm dòng </head>, dán mã ngay phía trên rồi nhấn Save.',
+  copilotStepsFramer: 'Mở dự án của bạn rồi nhấn biểu tượng Cài đặt (⚙) ở góc trên.||Kéo xuống mục Custom Code → ô Start of <head> tag.||Dán mã (Ctrl+V), nhấn Save rồi nhấn Publish.',
+  copilotStepsWebflow: 'Nhấn dấu ⋯ ở dự án của bạn → chọn Settings.||Mở thẻ Custom Code → kéo tới ô Head code.||Dán mã (Ctrl+V), nhấn Save rồi nhấn Publish.',
+  copilotStepsWix: 'Chọn trang web của bạn → Settings → Custom Code.||Ở mục Head, nhấn + Add Custom Code.||Dán mã (Ctrl+V), chọn All pages rồi nhấn Apply.',
+  copilotStepsLovable: 'Mở đúng dự án trang web của bạn.||Dán yêu cầu đã sao chép (Ctrl+V) vào khung chat rồi gửi.||Chờ Lovable cập nhật xong rồi quay lại tab trang web.',
+  copilotStepsVercel: 'Mở dự án của bạn trên bảng điều khiển.||Nếu dự án nối GitHub, hãy dùng nút Kết nối GitHub ngay trên LensP.||Hoặc chèn tệp index.html đã gắn mã rồi xuất bản bản mới.',
 
   ghNoticeTitle: 'Kết nối kho GitHub cho {site}',
   ghNoticeBody: 'Chỉ thực hiện một lần. Đăng nhập và chọn đúng kho mã nguồn của trang web này.',
@@ -1171,10 +1210,29 @@ const EN: TranslationDict = {
   hostGuideFramer: 'Click below to open Framer → Site Settings → Custom Code (Head), paste, and click Publish.',
   hostGuideWebflow: 'Click below to open Webflow → Site Settings → Custom Code → Head Code, paste, and click Publish.',
   hostGuideWix: 'Click below to open Wix → Settings → Custom Code → Head, paste, and click Apply.',
-  hostGuideCloudflare: 'Paste the code into index.html right above </head>, then upload to Cloudflare Pages.',
+  hostGuideCloudflare: 'Download a ready-made index.html with the code already added, then upload it in Cloudflare Pages.',
   hostGuideVercel: 'Sign in with GitHub to save directly to source code, or connect with a code.',
   hostGuideLovable: 'Click below to copy the prompt and open Lovable, paste it into your project, and wait for publish.',
-  hostGuideCustom: 'Open your site index.html file, paste right above </head>, and upload to your host.',
+  hostGuideCustom: 'Download a ready-made index.html with the code added, replace it in your site folder, and upload.',
+
+  hostDownloadHtmlBtn: 'Download ready index.html',
+  hostDownloadedHtmlBtn: 'Downloaded index.html',
+  hostOpenCloudflareBtn: 'Open Cloudflare Pages to upload',
+  copilotTitle: 'Connecting {site}',
+  copilotCopyCode: 'Copy code',
+  copilotCopyPrompt: 'Copy prompt',
+  copilotAutoFill: 'Auto-fill box',
+  copilotAutoFilled: 'Filled',
+  copilotDone: 'Done',
+  copilotReturnHint: 'Once saved, switch back to {site} to verify automatically.',
+  copilotStepsCloudflare: 'Click your {project} project in the list.||Click Create deployment to upload your update.||Put the downloaded index.html in your site folder and drag to upload.',
+  copilotStepsWordpress: 'Click Install Now, then Activate on WPCode.||In the left sidebar, open Code Snippets → Header & Footer.||Paste in the Header box (or click Auto-fill), then click Save Changes.',
+  copilotStepsShopify: 'Next to your active theme, click ⋯ → Edit code.||In the left file list, open theme.liquid.||Find </head>, paste right above it, and click Save.',
+  copilotStepsFramer: 'Open your project and click Settings (⚙) at the top right.||Scroll to Custom Code → Start of <head> tag.||Paste (Ctrl+V), click Save, then click Publish.',
+  copilotStepsWebflow: 'Click ⋯ on your project → open Settings.||Select the Custom Code tab → Head code box.||Paste (Ctrl+V), click Save, then click Publish.',
+  copilotStepsWix: 'Open your site → Settings → Custom Code.||Under Head, click + Add Custom Code.||Paste (Ctrl+V), choose All pages, and click Apply.',
+  copilotStepsLovable: 'Open your website project.||Paste the copied prompt (Ctrl+V) in chat and send.||Wait for publish to finish, then return to your site tab.',
+  copilotStepsVercel: 'Open your website project in the dashboard.||If linked to GitHub, use Continue with GitHub inside LensP for 1-click setup.||Or deploy your updated index.html file.',
 
   ghNoticeTitle: 'Connect GitHub for {site}',
   ghNoticeBody: 'Asked once. Sign in and choose the repository that builds this website.',
@@ -1563,10 +1621,29 @@ const JA: TranslationDict = {
   hostGuideFramer: '下のボタンからFramerを開き、Site Settings → Custom Code (Head) に貼ってPublishします。',
   hostGuideWebflow: '下のボタンからWebflowを開き、Site Settings → Custom Code → Head Codeに貼ってPublishします。',
   hostGuideWix: '下のボタンからWixを開き、Settings → Custom Code → Headに貼ってApplyを押します。',
-  hostGuideCloudflare: 'index.htmlの</head>直前にコードを貼り、Cloudflare Pagesへアップロードします。',
+  hostGuideCloudflare: 'コード追加済みのindex.htmlをダウンロードし、Cloudflare Pagesへアップロードします。',
   hostGuideVercel: 'GitHubでサインインして直接保存するか、接続コードで連携します。',
   hostGuideLovable: '下のボタンで指示をコピーしてLovableを開き、プロジェクトへ貼って再公開を待ちます。',
-  hostGuideCustom: 'index.htmlを開いて</head>直前に貼り付け、サーバーへアップロードします。',
+  hostGuideCustom: 'コード追加済みのindex.htmlをダウンロードし、サーバーへアップロードします。',
+
+  hostDownloadHtmlBtn: 'コード追加済み index.html を保存',
+  hostDownloadedHtmlBtn: 'index.html を保存しました',
+  hostOpenCloudflareBtn: 'Cloudflare Pages を開く',
+  copilotTitle: '{site} を接続中',
+  copilotCopyCode: 'コードをコピー',
+  copilotCopyPrompt: '指示をコピー',
+  copilotAutoFill: '入力欄へ自動入力',
+  copilotAutoFilled: '入力済み',
+  copilotDone: '完了',
+  copilotReturnHint: '保存後、{site} タブへ戻ると自動で認証されます。',
+  copilotStepsCloudflare: '一覧から {project} プロジェクトをクリックします。||Create deployment を押して新しい版をアップロードします。||保存した index.html をサイトフォルダに入れてドラッグ＆ドロップします。',
+  copilotStepsWordpress: 'WPCode の Install Now → Activate を押します。||左メニューの Code Snippets → Header & Footer を開きます。||Header欄に貼り付け（または自動入力）して Save Changes を押します。',
+  copilotStepsShopify: '現在のテーマの ⋯ → Edit code を押します。||左の一覧から theme.liquid を開きます。||</head> の直前に貼り付けて Save を押します。',
+  copilotStepsFramer: 'プロジェクトを開き、右上の設定 (⚙) を押します。||Custom Code → Start of <head> tag を開きます。||貼り付けて Save、最後に Publish を押します。',
+  copilotStepsWebflow: 'プロジェクトの ⋯ → Settings を開きます。||Custom Code タブの Head code 欄を開きます。||貼り付けて Save、最後に Publish を押します。',
+  copilotStepsWix: 'サイトを開き Settings → Custom Code を選択します。||Head の + Add Custom Code を押します。||貼り付けて All pages を選び Apply を押します。',
+  copilotStepsLovable: '対象のプロジェクトを開きます。||コピーした指示をチャットに貼り付けて送信します。||再公開が終わったらサイトタブへ戻ります。',
+  copilotStepsVercel: 'ダッシュボードで対象プロジェクトを開きます。||GitHub連携済みの場合はLensPのGitHub接続が最速です。||または更新した index.html をデプロイします。',
 
   ghNoticeTitle: '{site} のGitHub接続',
   ghNoticeBody: '初回のみ確認します。サインインしてこのサイトのリポジトリを選択してください。',
@@ -1955,10 +2032,29 @@ const KO: TranslationDict = {
   hostGuideFramer: '아래 버튼으로 Framer를 열고 Site Settings → Custom Code (Head)에 붙여넣은 뒤 Publish를 누르세요.',
   hostGuideWebflow: '아래 버튼으로 Webflow를 열고 Site Settings → Custom Code → Head Code에 붙여넣은 뒤 Publish를 누르세요.',
   hostGuideWix: '아래 버튼으로 Wix를 열고 Settings → Custom Code → Head에 붙여넣은 뒤 Apply를 누르세요.',
-  hostGuideCloudflare: 'index.html의 </head> 바로 위에 코드를 붙여넣고 Cloudflare Pages에 업로드하세요.',
+  hostGuideCloudflare: '코드가 추가된 index.html을 바로 다운로드한 뒤 Cloudflare Pages에 업로드하세요.',
   hostGuideVercel: 'GitHub로 로그인해 소스에 바로 저장하거나 연결 코드로 연동하세요.',
   hostGuideLovable: '아래 버튼으로 명령어를 복사하고 Lovable을 열어 프로젝트에 붙여넣은 뒤 배포 완료를 기다리세요.',
-  hostGuideCustom: 'index.html 파일을 열어 </head> 바로 위에 붙여넣고 서버에 업로드하세요.',
+  hostGuideCustom: '코드가 추가된 index.html을 다운로드해 기존 파일과 교체한 뒤 업로드하세요.',
+
+  hostDownloadHtmlBtn: '코드 포함된 index.html 다운로드',
+  hostDownloadedHtmlBtn: 'index.html 다운로드됨',
+  hostOpenCloudflareBtn: 'Cloudflare Pages 열기',
+  copilotTitle: '{site} 연결 중',
+  copilotCopyCode: '코드 복사',
+  copilotCopyPrompt: '명령어 복사',
+  copilotAutoFill: '입력란에 자동 입력',
+  copilotAutoFilled: '입력됨',
+  copilotDone: '완료',
+  copilotReturnHint: '저장 후 {site} 탭으로 돌아오면 자동으로 확인됩니다.',
+  copilotStepsCloudflare: '목록에서 {project} 프로젝트를 클릭하세요.||Create deployment를 눌러 새 버전을 올립니다.||다운로드한 index.html을 사이트 폴더에 넣고 드래그해 업로드하세요.',
+  copilotStepsWordpress: 'WPCode 플러그인에서 Install Now → Activate를 누르세요.||왼쪽 메뉴의 Code Snippets → Header & Footer를 여세요.||Header 입력란에 붙여넣고(또는 자동 입력) Save Changes를 누르세요.',
+  copilotStepsShopify: '현재 테마 옆의 ⋯ → Edit code를 누르세요.||왼쪽 파일 목록에서 theme.liquid를 여세요.||</head> 바로 위에 붙여넣고 Save를 누르세요.',
+  copilotStepsFramer: '프로젝트를 열고 오른쪽 위 설정(⚙)을 누르세요.||Custom Code → Start of <head> tag로 이동하세요.||붙여넣고 Save 후 Publish를 누르세요.',
+  copilotStepsWebflow: '프로젝트의 ⋯ → Settings를 여세요.||Custom Code 탭의 Head code 칸을 찾으세요.||붙여넣고 Save 후 Publish를 누르세요.',
+  copilotStepsWix: '사이트에서 Settings → Custom Code를 여세요.||Head 항목에서 + Add Custom Code를 누르세요.||붙여넣고 All pages를 선택한 뒤 Apply를 누르세요.',
+  copilotStepsLovable: '웹사이트 프로젝트를 여세요.||복사한 명령어를 채팅에 붙여넣고 전송하세요.||배포가 끝나면 사이트 탭으로 돌아오세요.',
+  copilotStepsVercel: '대시보드에서 프로젝트를 여세요.||GitHub와 연결되어 있다면 LensP의 GitHub 연결이 가장 빠릅니다.||또는 업데이트된 index.html을 배포하세요.',
 
   ghNoticeTitle: '{site} GitHub 연결',
   ghNoticeBody: '한 번만 확인합니다. 로그인 후 이 웹사이트의 저장소를 선택하세요.',
@@ -2347,10 +2443,29 @@ const ZH: TranslationDict = {
   hostGuideFramer: '点击下方打开 Framer → Site Settings → Custom Code (Head)，粘贴后点击 Publish。',
   hostGuideWebflow: '点击下方打开 Webflow → Site Settings → Custom Code → Head Code，粘贴后点击 Publish。',
   hostGuideWix: '点击下方打开 Wix → Settings → Custom Code → Head，粘贴后点击 Apply。',
-  hostGuideCloudflare: '将代码粘贴到 index.html 的 </head> 上方，然后上传到 Cloudflare Pages。',
+  hostGuideCloudflare: '一键下载已嵌入代码的 index.html，再打开 Cloudflare Pages 拖拽上传即可。',
   hostGuideVercel: '登录 GitHub 直接写入源码，或改用连接代码。',
   hostGuideLovable: '点击下方复制指令并打开 Lovable，粘贴到项目中等待发布完成。',
-  hostGuideCustom: '打开网站的 index.html，粘贴在 </head> 上方后重新上传到服务器。',
+  hostGuideCustom: '下载已嵌入代码的 index.html，替换网站目录中的原文件并上传。',
+
+  hostDownloadHtmlBtn: '下载已嵌入代码的 index.html',
+  hostDownloadedHtmlBtn: '已下载 index.html',
+  hostOpenCloudflareBtn: '打开 Cloudflare Pages 上传',
+  copilotTitle: '正在连接 {site}',
+  copilotCopyCode: '复制代码',
+  copilotCopyPrompt: '复制指令',
+  copilotAutoFill: '自动填入输入框',
+  copilotAutoFilled: '已填入',
+  copilotDone: '完成',
+  copilotReturnHint: '保存后切回 {site} 标签页即可自动验证。',
+  copilotStepsCloudflare: '在列表中点击 {project} 项目。||点击 Create deployment 上传更新。||将刚下载的 index.html 放入网站文件夹后拖拽上传。',
+  copilotStepsWordpress: '点击 WPCode 的 Install Now，然后点击 Activate。||在左侧菜单打开 Code Snippets → Header & Footer。||粘贴到 Header 框（或点自动填入），点击 Save Changes。',
+  copilotStepsShopify: '在当前主题旁点击 ⋯ → Edit code。||在左侧文件列表打开 theme.liquid。||找到 </head>，粘贴在其上方后点击 Save。',
+  copilotStepsFramer: '打开项目并点击右上角设置 (⚙)。||找到 Custom Code → Start of <head> tag。||粘贴后点击 Save，再点击 Publish。',
+  copilotStepsWebflow: '点击项目的 ⋯ → Settings。||进入 Custom Code 标签页 → Head code 框。||粘贴后点击 Save，再点击 Publish。',
+  copilotStepsWix: '进入网站 → Settings → Custom Code。||在 Head 下点击 + Add Custom Code。||粘贴代码，选择 All pages 后点击 Apply。',
+  copilotStepsLovable: '打开你的网站项目。||将复制的指令粘贴到对话框并发送。||等发布完成后切回网站标签页。',
+  copilotStepsVercel: '在控制台中打开你的项目。||如果已绑定 GitHub，建议直接在 LensP 中一键登录 GitHub。||或部署更新后的 index.html 文件。',
 
   ghNoticeTitle: '为 {site} 连接 GitHub',
   ghNoticeBody: '仅确认一次。登录并选择构建此网站的仓库。',
@@ -2739,10 +2854,29 @@ const ES: TranslationDict = {
   hostGuideFramer: 'Pulsa abajo para abrir Framer → Site Settings → Custom Code (Head), pega y pulsa Publish.',
   hostGuideWebflow: 'Pulsa abajo para abrir Webflow → Site Settings → Custom Code → Head Code, pega y pulsa Publish.',
   hostGuideWix: 'Pulsa abajo para abrir Wix → Settings → Custom Code → Head, pega y pulsa Apply.',
-  hostGuideCloudflare: 'Pega el código en index.html justo encima de </head> y súbelo a Cloudflare Pages.',
+  hostGuideCloudflare: 'Descarga tu index.html ya listo con el código incluido y súbelo en Cloudflare Pages.',
   hostGuideVercel: 'Inicia sesión con GitHub para guardar en el código fuente, o usa el código de conexión.',
   hostGuideLovable: 'Pulsa abajo para copiar la instrucción y abrir Lovable, pégala en tu proyecto y espera la publicación.',
-  hostGuideCustom: 'Abre el archivo index.html de tu sitio, pega justo encima de </head> y súbelo a tu servidor.',
+  hostGuideCustom: 'Descarga tu index.html listo con el código incluido, reemplázalo en tu carpeta y súbelo.',
+
+  hostDownloadHtmlBtn: 'Descargar index.html listo',
+  hostDownloadedHtmlBtn: 'index.html descargado',
+  hostOpenCloudflareBtn: 'Abrir Cloudflare Pages',
+  copilotTitle: 'Conectando {site}',
+  copilotCopyCode: 'Copiar código',
+  copilotCopyPrompt: 'Copiar instrucción',
+  copilotAutoFill: 'Rellenar campo',
+  copilotAutoFilled: 'Rellenado',
+  copilotDone: 'Listo',
+  copilotReturnHint: 'Al guardar, vuelve a la pestaña de {site} para verificar automáticamente.',
+  copilotStepsCloudflare: 'Haz clic en tu proyecto {project} en la lista.||Pulsa Create deployment para subir la actualización.||Coloca el index.html descargado en tu carpeta del sitio y arrástralo para subir.',
+  copilotStepsWordpress: 'Pulsa Install Now y luego Activate en WPCode.||En el menú izquierdo abre Code Snippets → Header & Footer.||Pega en el cuadro Header (o pulsa Rellenar) y guarda cambios.',
+  copilotStepsShopify: 'Junto a tu tema activo, pulsa ⋯ → Edit code.||En la lista izquierda abre theme.liquid.||Busca </head>, pega justo encima y pulsa Save.',
+  copilotStepsFramer: 'Abre tu proyecto y pulsa Configuración (⚙) arriba a la derecha.||Baja a Custom Code → Start of <head> tag.||Pega (Ctrl+V), pulsa Save y luego Publish.',
+  copilotStepsWebflow: 'Pulsa ⋯ en tu proyecto → Settings.||Abre la pestaña Custom Code → cuadro Head code.||Pega (Ctrl+V), pulsa Save y luego Publish.',
+  copilotStepsWix: 'Abre tu sitio → Settings → Custom Code.||En Head pulsa + Add Custom Code.||Pega (Ctrl+V), elige All pages y pulsa Apply.',
+  copilotStepsLovable: 'Abre tu proyecto web.||Pega la instrucción copiada (Ctrl+V) en el chat y envíala.||Espera a que publique y vuelve a la pestaña de tu sitio.',
+  copilotStepsVercel: 'Abre tu proyecto en el panel.||Si usa GitHub, usa Continuar con GitHub dentro de LensP en 1 clic.||O despliega tu archivo index.html actualizado.',
 
   ghNoticeTitle: 'Conectar GitHub para {site}',
   ghNoticeBody: 'Solo se pide una vez. Inicia sesión y elige el repositorio de este sitio.',

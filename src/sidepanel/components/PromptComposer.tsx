@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronRight,
   Copy,
+  Download,
   ExternalLink,
   Folder,
   FolderPlus,
@@ -53,6 +54,7 @@ import type {
 } from '../../types/live-cloud';
 import type { LensPProject } from '../../types/project';
 import { useI18n } from '../../utils/i18n';
+import { saveActiveSetupGuide } from '../../utils/storage';
 import { AiBrandIcon } from './AiBrandIcon';
 import type { AttachedPromptChip } from './FigmaInspector';
 import {
@@ -62,6 +64,7 @@ import {
   detectSiteHostPlatformAsync,
   getHostDashboardUrl,
   getHostPlatformMeta,
+  injectLiveScriptIntoHtml,
   type DetectedHostResult,
   type HostPlatformId,
 } from './HostBrandIcon';
@@ -376,6 +379,7 @@ export function PromptComposer({
   const [liveVerifying, setLiveVerifying] = useState(false);
   const [liveScriptCopied, setLiveScriptCopied] = useState(false);
   const [livePromptCopied, setLivePromptCopied] = useState(false);
+  const [liveHtmlDownloaded, setLiveHtmlDownloaded] = useState(false);
   const liveAutoInitSiteRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -564,6 +568,7 @@ export function PromptComposer({
       );
       setLiveShowConnectedCode(false);
       setGhError(null);
+      void saveActiveSetupGuide(null);
       onEnvModeChange('live_cloud');
       setPopoverMode('closed');
     } finally {
@@ -681,6 +686,57 @@ export function PromptComposer({
       custom: 'hostGuideCustom',
     };
     return t(map[id]);
+  };
+
+  const handleDownloadPatchedHtml = async () => {
+    if (!rawLiveCloudBinding) return;
+    try {
+      let rawHtml = '';
+      try {
+        const res = await fetch(window.location.href, { cache: 'no-store' });
+        if (res.ok) rawHtml = await res.text();
+      } catch {
+        // Fallback to current document markup
+      }
+      if (!rawHtml.trim()) {
+        rawHtml = `<!doctype html>\n${document.documentElement.outerHTML}`;
+      }
+      const patched = injectLiveScriptIntoHtml(rawHtml, rawLiveCloudBinding.scriptTag);
+      const blob = new Blob([patched], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      setLiveHtmlDownloaded(true);
+      window.setTimeout(() => setLiveHtmlDownloaded(false), 3000);
+    } catch {
+      void navigator.clipboard.writeText(rawLiveCloudBinding.scriptTag);
+      setLiveScriptCopied(true);
+      window.setTimeout(() => setLiveScriptCopied(false), 2000);
+    }
+  };
+
+  const launchHostDashboardWithCopilot = (platform: HostPlatformId, dashboardUrl: string) => {
+    if (!rawLiveCloudBinding) return;
+    const isLovable = platform === 'lovable';
+    const aiPrompt = t('liveAiPromptTemplate', { tag: rawLiveCloudBinding.scriptTag });
+    const toCopy = isLovable ? aiPrompt : rawLiveCloudBinding.scriptTag;
+    void navigator.clipboard.writeText(toCopy);
+    setLiveScriptCopied(true);
+    window.setTimeout(() => setLiveScriptCopied(false), 3000);
+    void saveActiveSetupGuide({
+      siteKey,
+      platform,
+      platformLabel: activeHostLabel,
+      scriptTag: rawLiveCloudBinding.scriptTag,
+      aiPrompt: isLovable ? aiPrompt : undefined,
+      createdAt: Date.now(),
+    });
+    window.open(dashboardUrl, '_blank', 'noopener,noreferrer');
+    setGhError(null);
+    setLiveWizardStep(2);
   };
 
   const collectPageFingerprints = (): { pageTitle: string; pageSnippets: string[] } => {
@@ -2452,22 +2508,63 @@ export function PromptComposer({
                           {(() => {
                             const dashboardUrl = getHostDashboardUrl(selectedHost, siteKey);
                             const isLovable = selectedHost === 'lovable';
+                            const isStaticHtmlHost =
+                              selectedHost === 'cloudflare' || selectedHost === 'custom';
+
+                            if (isStaticHtmlHost) {
+                              return (
+                                <div className="flex flex-col gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleDownloadPatchedHtml()}
+                                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-[11.5px] font-semibold text-[#09090b] transition hover:bg-[#e4e4e7]"
+                                  >
+                                    {liveHtmlDownloaded ? (
+                                      <Check className="h-3.5 w-3.5 text-[#16a34a]" />
+                                    ) : (
+                                      <Download className="h-3.5 w-3.5" />
+                                    )}
+                                    <span>
+                                      {liveHtmlDownloaded
+                                        ? t('hostDownloadedHtmlBtn')
+                                        : t('hostDownloadHtmlBtn')}
+                                    </span>
+                                  </button>
+
+                                  {dashboardUrl ? (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        launchHostDashboardWithCopilot(selectedHost, dashboardUrl)
+                                      }
+                                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] px-3 py-2 text-[11.5px] font-semibold text-white transition hover:bg-[#0071e3]"
+                                    >
+                                      <ExternalLink className="h-3.5 w-3.5" />
+                                      <span>{t('hostOpenCloudflareBtn')}</span>
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setGhError(null);
+                                        setLiveWizardStep(2);
+                                      }}
+                                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] py-2 text-xs font-semibold text-white transition hover:bg-[#0071e3]"
+                                    >
+                                      <span>{t('liveWizardContinue')}</span>
+                                      <ArrowRight className="h-3.5 w-3.5" />
+                                    </button>
+                                  )}
+                                </div>
+                              );
+                            }
+
                             return dashboardUrl ? (
                               <button
                                 type="button"
-                                onClick={() => {
-                                  const toCopy = isLovable
-                                    ? t('liveAiPromptTemplate', {
-                                        tag: rawLiveCloudBinding.scriptTag,
-                                      })
-                                    : rawLiveCloudBinding.scriptTag;
-                                  void navigator.clipboard.writeText(toCopy);
-                                  setLiveScriptCopied(true);
-                                  window.setTimeout(() => setLiveScriptCopied(false), 3000);
-                                  window.open(dashboardUrl, '_blank', 'noopener,noreferrer');
-                                  setGhError(null);
-                                  setLiveWizardStep(2);
-                                }}
+                                onClick={() =>
+                                  launchHostDashboardWithCopilot(selectedHost, dashboardUrl)
+                                }
                                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-[11.5px] font-semibold text-[#09090b] transition hover:bg-[#e4e4e7]"
                               >
                                 {liveScriptCopied ? (

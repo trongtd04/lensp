@@ -35,6 +35,60 @@ const BRAND_KIT_PREFIX = 'lensp_brand_kit:';
 const LOCALE_KEY = 'lensp_locale';
 const GITHUB_CONFIG_KEY = 'lensp_github_config';
 const LIVE_CLOUD_CONFIG_KEY = 'lensp_live_cloud_config';
+export const SETUP_GUIDE_STORAGE_KEY = 'lensp_active_setup_guide';
+const SETUP_GUIDE_TTL_MS = 20 * 60 * 1000;
+
+export interface ActiveSetupGuide {
+  siteKey: string;
+  platform: string;
+  platformLabel: string;
+  scriptTag: string;
+  aiPrompt?: string;
+  createdAt: number;
+}
+
+export async function loadActiveSetupGuide(): Promise<ActiveSetupGuide | null> {
+  try {
+    let saved: ActiveSetupGuide | undefined;
+    if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+      const result = await chrome.storage.local.get(SETUP_GUIDE_STORAGE_KEY);
+      saved = result[SETUP_GUIDE_STORAGE_KEY] as ActiveSetupGuide | undefined;
+    } else {
+      const raw = localStorage.getItem(SETUP_GUIDE_STORAGE_KEY);
+      saved = raw ? (JSON.parse(raw) as ActiveSetupGuide) : undefined;
+    }
+    if (!saved || typeof saved.siteKey !== 'string' || typeof saved.createdAt !== 'number') {
+      return null;
+    }
+    if (Date.now() - saved.createdAt > SETUP_GUIDE_TTL_MS) {
+      void saveActiveSetupGuide(null);
+      return null;
+    }
+    return saved;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveActiveSetupGuide(guide: ActiveSetupGuide | null): Promise<void> {
+  try {
+    if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+      if (!guide) {
+        await chrome.storage.local.remove(SETUP_GUIDE_STORAGE_KEY);
+      } else {
+        await chrome.storage.local.set({ [SETUP_GUIDE_STORAGE_KEY]: guide });
+      }
+      return;
+    }
+    if (!guide) {
+      localStorage.removeItem(SETUP_GUIDE_STORAGE_KEY);
+    } else {
+      localStorage.setItem(SETUP_GUIDE_STORAGE_KEY, JSON.stringify(guide));
+    }
+  } catch {
+    // Ignore storage errors gracefully.
+  }
+}
 
 export async function loadLiveCloudConfig(): Promise<LiveCloudConfig> {
   try {
