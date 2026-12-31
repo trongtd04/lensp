@@ -634,17 +634,26 @@ export class PickerOverlayUI {
     const barHeight = this.breadcrumbBar.offsetHeight || 34;
     const barWidth = this.breadcrumbBar.offsetWidth || 260;
 
-    // Reserve space on both left (when ChatDrawer is open) and right (332px LensP Inspector)
+    // Reserve space for left ChatDrawer, right 336px LensP Inspector, and bottom floating Prompt Composer
     const safeLeftEdge = this.leftSafeMargin;
-    const safeRightEdge = Math.max(safeLeftEdge + barWidth, window.innerWidth - 360);
+    const safeRightEdge = Math.max(safeLeftEdge + barWidth, window.innerWidth - 364);
+    const bottomSafeLimit = Math.max(barHeight + 24, window.innerHeight - 158);
 
-    const top =
-      rect.top - barHeight - 8 >= 6
-        ? rect.top - barHeight - 8
-        : Math.min(rect.bottom + 8, window.innerHeight - barHeight - 6);
+    const aboveTop = rect.top - barHeight - 8;
+    const belowTop = rect.bottom + 8;
+    let top: number;
+    if (aboveTop >= 8 && aboveTop + barHeight <= bottomSafeLimit) {
+      top = aboveTop;
+    } else if (belowTop + barHeight <= bottomSafeLimit) {
+      top = Math.max(8, belowTop);
+    } else {
+      // Tall/full-viewport component: pin neatly inside the top-left of the visible region so Prompt bar never covers it
+      top = Math.max(10, Math.min(rect.top + 10, bottomSafeLimit - barHeight));
+    }
+
     const left = Math.max(safeLeftEdge, Math.min(rect.left, safeRightEdge - barWidth));
 
-    this.breadcrumbBar.style.top = `${Math.max(6, top)}px`;
-    this.breadcrumbBar.style.left = `${left}px`;
+    this.breadcrumbBar.style.top = `${Math.round(top)}px`;
+    this.breadcrumbBar.style.left = `${Math.round(left)}px`;
   }
 }

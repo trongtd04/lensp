@@ -1088,7 +1088,7 @@ export function FloatingApp({
         const repoFiles = listRes?.ok && listRes.files ? listRes.files : [];
         const candidateFiles = Array.from(
           new Set([
-            ...repoFiles.filter((f) => /^index\.html?$/i.test(f)),
+            ...repoFiles.filter((f) => /^(?:public\/)?index\.html?$/i.test(f)),
             ...repoFiles.filter((f) => /(?:^|\/)App\.(tsx|jsx)$/.test(f)),
             ...repoFiles.filter((f) => /\.(tsx|jsx|html|css)$/i.test(f)),
             'index.html',
