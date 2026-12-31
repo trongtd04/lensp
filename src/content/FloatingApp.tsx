@@ -3574,33 +3574,21 @@ export function FloatingApp({
                     )}
                   </p>
 
-                  <div className="mt-3 overflow-hidden rounded-[9px] border border-white/[0.06] bg-[#18181b]/90">
+                  {guideCollapsed ? (
                     <button
                       type="button"
                       onClick={toggleGuideCollapsed}
-                      aria-expanded={!guideCollapsed}
+                      aria-expanded={false}
+                      aria-label={t('onboardingExpandBtn')}
                       data-lensp-action="toggle-onboarding-guide"
-                      className="flex w-full items-center justify-between gap-2 px-2.5 py-2 text-left text-[11px] transition hover:bg-white/[0.04]"
+                      className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-[9px] border border-white/[0.06] bg-[#18181b]/90 px-3 py-2 text-left text-[11px] font-medium text-[#d4d4d8] transition hover:bg-white/[0.05] hover:text-white"
                     >
-                      <span className="font-medium text-[#d4d4d8]">
-                        {t('onboardingGuideHeader')}
-                      </span>
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[10.5px] font-medium text-[#a1a1aa]">
-                        <span>
-                          {guideCollapsed
-                            ? t('onboardingExpandBtn')
-                            : t('onboardingCollapseBtn')}
-                        </span>
-                        <ChevronDown
-                          className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                            guideCollapsed ? '' : 'rotate-180'
-                          }`}
-                        />
-                      </span>
+                      <span>{t('onboardingGuideHeader')}</span>
+                      <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#a1a1aa]" />
                     </button>
-
-                    {!guideCollapsed && (
-                      <ul className="flex flex-col gap-1.5 border-t border-white/[0.06] p-2.5 text-[11px] leading-relaxed text-[#a1a1aa]">
+                  ) : (
+                    <div className="mt-3 overflow-hidden rounded-[9px] border border-white/[0.06] bg-[#18181b]/90">
+                      <ul className="flex flex-col gap-1.5 p-2.5 text-[11px] leading-relaxed text-[#a1a1aa]">
                         <li>
                           <span className="font-medium text-[#e4e4e7]">
                             {t('onboardingStep1Title')}
@@ -3649,8 +3637,19 @@ export function FloatingApp({
                           {t('onboardingStep6Body')}
                         </li>
                       </ul>
-                    )}
-                  </div>
+
+                      <button
+                        type="button"
+                        onClick={toggleGuideCollapsed}
+                        aria-expanded={true}
+                        data-lensp-action="toggle-onboarding-guide"
+                        className="flex w-full items-center justify-center gap-1 border-t border-white/[0.06] py-1.5 text-[10.5px] font-medium text-[#a1a1aa] transition hover:bg-white/[0.04] hover:text-white"
+                      >
+                        <span>{t('onboardingCollapseBtn')}</span>
+                        <ChevronDown className="h-3.5 w-3.5 rotate-180" />
+                      </button>
+                    </div>
+                  )}
 
                   {!guideCollapsed &&
                     window.location.hostname !== 'lensp-playground.trantrong.workers.dev' && (
