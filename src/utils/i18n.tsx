@@ -621,8 +621,8 @@ const VI: TranslationDict = {
 
   liveTabScript: '⚡ Mọi web (Khuyên dùng)',
   liveTabGithub: 'Kho GitHub',
-  liveCloudNoticeTitle: 'Gắn 1 lần để chứng minh bạn là chủ web',
-  liveCloudNoticeBody: 'Giống mã Google Analytics. Chỉ cần gắn 1 lần duy nhất, từ đó về sau bấm Đăng web thật là mọi thiết bị thấy ngay sau 1 giây.',
+  liveCloudNoticeTitle: 'Bật quyền lưu trực tiếp lên web của bạn',
+  liveCloudNoticeBody: 'Chỉ cần dán 1 dòng mã vào web đúng 1 lần để xác nhận bạn là chủ web. Từ đó về sau mọi chỉnh sửa sẽ lên web thật ngay sau 1 giây.',
   liveCloudGenerating: 'Đang chuẩn bị mã xác minh cho trang này...',
   liveCloudGenerateBtn: 'Thử tạo lại mã cho {site}',
   liveStep1ChooseHost: 'Bước 1: Bạn tạo trang web này bằng gì?',
@@ -647,7 +647,7 @@ const VI: TranslationDict = {
   liveCloudDisconnect: 'Ngắt kết nối',
   liveCloudErrGenerate: 'Không thể tạo mã Live Script.',
   liveCloudErrConnect: 'Không kết nối được tới LensP Live Cloud.',
-  liveCloudErrNotFound: 'Chưa tìm thấy mã script trên {site}. Hãy dán 1 dòng <script> vào thẻ <head> web của bạn, lưu hoặc tải lại trang rồi bấm Xác minh.',
+  liveCloudErrNotFound: 'Chưa thấy mã xác nhận trên {site}. Hãy làm xong Bước 1 (đảm bảo web đã cập nhật lại), tải lại trang rồi bấm kiểm tra lại.',
   liveCloudToastVerified: 'Đã xác minh Live Script trên {site}! Đã bật Đăng web thật 1 giây.',
   liveCloudToastDisconnected: 'Đã ngắt kết nối Live Script của {site}',
 
@@ -945,8 +945,8 @@ const EN: TranslationDict = {
 
   liveTabScript: '⚡ Any Site (Recommended)',
   liveTabGithub: 'GitHub Repo',
-  liveCloudNoticeTitle: '1-time setup to verify site ownership',
-  liveCloudNoticeBody: 'Works like Google Analytics. Add it once, and every future Publish Live updates all devices worldwide in 1 second.',
+  liveCloudNoticeTitle: 'Turn on live saving for your website',
+  liveCloudNoticeBody: 'Add 1 short line to your website once to prove you own it. After that, every edit goes live on all devices in 1 second.',
   liveCloudGenerating: 'Preparing verification code for this site...',
   liveCloudGenerateBtn: 'Retry generating code for {site}',
   liveStep1ChooseHost: 'Step 1: How did you build this website?',
@@ -971,7 +971,7 @@ const EN: TranslationDict = {
   liveCloudDisconnect: 'Reset / Disconnect',
   liveCloudErrGenerate: 'Could not generate Live Script.',
   liveCloudErrConnect: 'Could not connect to LensP Live Cloud.',
-  liveCloudErrNotFound: 'Script not detected on {site} yet. Paste the 1-line <script> into your site\'s <head>, save or reload the page, then click Verify.',
+  liveCloudErrNotFound: 'Verification code not found on {site} yet. Finish Step 1 (make sure your site is updated), reload the page, then click Verify again.',
   liveCloudToastVerified: 'Verified Live Script on {site}! Instant 1s Publish Live enabled.',
   liveCloudToastDisconnected: 'Disconnected Live Script for {site}',
 
@@ -1269,8 +1269,8 @@ const JA: TranslationDict = {
 
   liveTabScript: '⚡ 全サイト対応 (推奨)',
   liveTabGithub: 'GitHubリポジトリ',
-  liveCloudNoticeTitle: '初回のみサイト所有権を認証',
-  liveCloudNoticeBody: 'Googleアナリティクスと同じ仕組みです。一度設置すれば、今後はボタンを押すだけで1秒で全デバイスに公開できます。',
+  liveCloudNoticeTitle: 'このサイトへの直接保存をオンにする',
+  liveCloudNoticeBody: 'あなたがサイトの所有者であることを確認するため、1行のコードを一度だけ追加します。その後は1秒で全デバイスに公開できます。',
   liveCloudGenerating: '認証コードを準備中...',
   liveCloudGenerateBtn: '{site} のコードを再生成',
   liveStep1ChooseHost: 'ステップ1: このサイトの作り方は？',
@@ -1295,7 +1295,7 @@ const JA: TranslationDict = {
   liveCloudDisconnect: 'リセット / 切断',
   liveCloudErrGenerate: 'ライブスクリプトを生成できませんでした。',
   liveCloudErrConnect: 'LensP Live Cloudに接続できませんでした。',
-  liveCloudErrNotFound: '{site} でスクリプトがまだ検出されません。<head>に1行の<script>を貼り付けて保存または再読み込み後、もう一度確認してください。',
+  liveCloudErrNotFound: '{site} に認証コードがまだ見つかりません。ステップ1を完了してサイトを更新後、ページを再読み込みしてもう一度確認してください。',
   liveCloudToastVerified: '{site} のライブスクリプトを認証しました！1秒本番公開が有効です。',
   liveCloudToastDisconnected: '{site} のライブスクリプトを切断しました',
 
@@ -1593,8 +1593,8 @@ const KO: TranslationDict = {
 
   liveTabScript: '⚡ 모든 웹 (추천)',
   liveTabGithub: 'GitHub 저장소',
-  liveCloudNoticeTitle: '최초 1회 사이트 소유권 인증',
-  liveCloudNoticeBody: '구글 애널리틱스처럼 한 번만 설치하면, 이후 버튼 한 번으로 1초 만에 모든 기기에 반영됩니다.',
+  liveCloudNoticeTitle: '내 웹사이트 직접 저장 켜기',
+  liveCloudNoticeBody: '웹사이트 소유자임을 확인하기 위해 짧은 코드 1줄만 한 번 추가하세요. 그다음부터는 모든 수정이 1초 만에 모든 기기에 반영됩니다.',
   liveCloudGenerating: '이 사이트의 인증 코드를 준비 중...',
   liveCloudGenerateBtn: '{site} 코드 다시 생성',
   liveStep1ChooseHost: '1단계: 이 웹사이트는 어떻게 만들었나요?',
@@ -1619,7 +1619,7 @@ const KO: TranslationDict = {
   liveCloudDisconnect: '초기화 / 연결 해제',
   liveCloudErrGenerate: '라이브 스크립트를 생성하지 못했습니다.',
   liveCloudErrConnect: 'LensP Live Cloud에 연결할 수 없습니다.',
-  liveCloudErrNotFound: '{site}에서 스크립트가 아직 감지되지 않았습니다. 사이트의 <head>에 1줄 <script>를 붙여넣고 저장/새로고침한 뒤 확인을 누르세요.',
+  liveCloudErrNotFound: '{site}에서 아직 인증 코드를 찾지 못했습니다. 1단계를 완료해 사이트를 업데이트한 뒤 페이지를 새로고침하고 다시 확인해 주세요.',
   liveCloudToastVerified: '{site} 라이브 스크립트 인증 완료! 1초 라이브 배포가 활성화되었습니다.',
   liveCloudToastDisconnected: '{site} 라이브 스크립트 연결을 해제했습니다',
 
@@ -1917,8 +1917,8 @@ const ZH: TranslationDict = {
 
   liveTabScript: '⚡ 任意网站 (推荐)',
   liveTabGithub: 'GitHub 仓库',
-  liveCloudNoticeTitle: '首次验证站长权限（只需一次）',
-  liveCloudNoticeBody: '原理类似 Google Analytics。粘贴一次后，今后点击发布上线 1 秒同步至所有设备。',
+  liveCloudNoticeTitle: '开启网站直接保存上线',
+  liveCloudNoticeBody: '只需在网站中添加 1 行代码一次，即可确认你是站长。之后每次修改 1 秒同步到所有设备。',
   liveCloudGenerating: '正在为此网站准备验证代码...',
   liveCloudGenerateBtn: '重新生成 {site} 的代码',
   liveStep1ChooseHost: '第 1 步：你是用什么工具搭建这个网站的？',
@@ -1943,7 +1943,7 @@ const ZH: TranslationDict = {
   liveCloudDisconnect: '重置 / 断开',
   liveCloudErrGenerate: '无法生成实时脚本。',
   liveCloudErrConnect: '无法连接到 LensP Live Cloud。',
-  liveCloudErrNotFound: '尚未在 {site} 检测到脚本。请将 1 行 <script> 粘贴到网站 <head> 中，保存或刷新页面后再点击验证。',
+  liveCloudErrNotFound: '尚未在 {site} 检测到验证代码。请先完成第 1 步并确保网站已更新，刷新页面后再点击检测。',
   liveCloudToastVerified: '已验证 {site} 的实时脚本！1 秒发布上线已启用。',
   liveCloudToastDisconnected: '已断开 {site} 的实时脚本',
 
@@ -2241,8 +2241,8 @@ const ES: TranslationDict = {
 
   liveTabScript: '⚡ Cualquier web (Recomendado)',
   liveTabGithub: 'Repo GitHub',
-  liveCloudNoticeTitle: 'Configuración única para verificar tu web',
-  liveCloudNoticeBody: 'Funciona como Google Analytics. Pégalo una sola vez y cada publicación futura se verá en 1 segundo en todos los dispositivos.',
+  liveCloudNoticeTitle: 'Activa el guardado en vivo en tu web',
+  liveCloudNoticeBody: 'Agrega 1 línea corta a tu sitio una sola vez para confirmar que eres el dueño. Después, cada cambio se verá en 1 segundo en todos los dispositivos.',
   liveCloudGenerating: 'Preparando código de verificación...',
   liveCloudGenerateBtn: 'Reintentar código para {site}',
   liveStep1ChooseHost: 'Paso 1: ¿Cómo creaste este sitio web?',
@@ -2267,7 +2267,7 @@ const ES: TranslationDict = {
   liveCloudDisconnect: 'Reiniciar / Desconectar',
   liveCloudErrGenerate: 'No se pudo generar el Live Script.',
   liveCloudErrConnect: 'No se pudo conectar con LensP Live Cloud.',
-  liveCloudErrNotFound: 'Aún no se detecta el script en {site}. Pega la línea <script> en el <head> de tu sitio, guarda o recarga la página y pulsa Verificar.',
+  liveCloudErrNotFound: 'Aún no se encuentra el código en {site}. Completa el Paso 1 (asegúrate de actualizar tu sitio), recarga la página y pulsa Verificar de nuevo.',
   liveCloudToastVerified: '¡Live Script verificado en {site}! Publicación en 1s activada.',
   liveCloudToastDisconnected: 'Live Script desconectado para {site}',
 
