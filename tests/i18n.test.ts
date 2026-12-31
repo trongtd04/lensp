@@ -74,4 +74,23 @@ describe('i18n multi-language system (6 languages)', () => {
       expect(viRegex.test(val), `Leaked Vietnamese in en.${key}: ${val}`).toBe(false);
     }
   });
+
+  it('localizes Live Cloud 1-Line Script & Publish Live UI across all 6 languages', () => {
+    for (const locale of SUPPORTED_LOCALES.map((l) => l.code)) {
+      const btn = translate(locale, 'liveCloudGenerateBtn', { site: 'demo.com' });
+      expect(btn).toContain('demo.com');
+      const toast = translate(locale, 'toastLivePublished', { n: 3, v: 2 });
+      expect(toast).toContain('3');
+      expect(toast).toContain('2');
+      const pubBtn = translate(locale, 'publishLiveBtn', { n: 4 });
+      expect(pubBtn).toContain('4');
+      if (locale !== 'en') {
+        expect(translate(locale, 'liveTabScript')).not.toBe(TRANSLATIONS.en.liveTabScript);
+        expect(translate(locale, 'liveCloudStep2Btn')).not.toBe(TRANSLATIONS.en.liveCloudStep2Btn);
+        expect(translate(locale, 'confirmSyncNoteLiveCloud', { site: 'a.com' })).not.toBe(
+          translate('en', 'confirmSyncNoteLiveCloud', { site: 'a.com' }),
+        );
+      }
+    }
+  });
 });

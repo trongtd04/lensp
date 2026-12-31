@@ -442,7 +442,7 @@ export function PromptComposer({
         domain: siteKey,
       });
       if (!res?.ok || !res.siteId || !res.writeKey || !res.scriptTag || !res.scriptUrl) {
-        setGhError(res?.error || 'Could not generate Live Script.');
+        setGhError(res?.error || t('liveCloudErrGenerate'));
         return;
       }
       await onSaveLiveCloudConfig({
@@ -458,7 +458,7 @@ export function PromptComposer({
         },
       });
     } catch {
-      setGhError('Could not connect to LensP Live Cloud.');
+      setGhError(t('liveCloudErrConnect'));
     } finally {
       setLiveRegistering(false);
     }
@@ -493,9 +493,7 @@ export function PromptComposer({
 
     if (!found) {
       onEnvModeChange('preview');
-      setGhError(
-        `Script not detected on ${siteKey} yet. Paste the 1-line <script> into your site's <head>, save/reload the page, then click Verify.`,
-      );
+      setGhError(t('liveCloudErrNotFound', { site: siteKey }));
       return;
     }
     const verifiedAt = new Date().toISOString();
@@ -507,7 +505,7 @@ export function PromptComposer({
           [siteKey]: { ...binding, verifiedAt },
         },
       },
-      `Verified Live Script on ${siteKey}! Instant 1s Publish Live enabled.`,
+      t('liveCloudToastVerified', { site: siteKey }),
     );
     onEnvModeChange('live_cloud');
     setPopoverMode('closed');
@@ -544,14 +542,12 @@ export function PromptComposer({
     if (!tok || ghVerifyingRepo) return;
     if (repoItem.canPush === false) {
       await clearSiteBindingOnMismatch();
-      setGhError(
-        `No write permission on ${repoItem.fullName}. Only the site owner can enable Publish Live.`,
-      );
+      setGhError(t('ghErrReadOnly', { repo: repoItem.fullName }));
       return;
     }
     const hook = ghDeployHookInput.trim();
     if (hook && !hook.startsWith('https://')) {
-      setGhError('Deploy Hook URL must start with https://');
+      setGhError(t('ghErrHookHttps'));
       return;
     }
     setGhError(null);
@@ -570,9 +566,7 @@ export function PromptComposer({
       });
       if (!verifyRes?.ok || !verifyRes.matched) {
         await clearSiteBindingOnMismatch();
-        setGhError(
-          `${repoItem.fullName} does not match ${siteKey}. Staying in Preview mode.`,
-        );
+        setGhError(t('ghErrMismatch', { repo: repoItem.fullName, site: siteKey }));
         return;
       }
     } finally {
@@ -597,7 +591,7 @@ export function PromptComposer({
           },
         },
       },
-      `Verified & enabled Publish Live for ${siteKey} → ${repoItem.fullName}`,
+      t('ghToastVerified', { site: siteKey, repo: repoItem.fullName }),
     );
     onEnvModeChange('github');
     setPopoverMode('closed');
@@ -617,7 +611,7 @@ export function PromptComposer({
     }
     const hook = ghDeployHookInput.trim();
     if (hook && !hook.startsWith('https://')) {
-      setGhError('Deploy Hook URL must start with https://');
+      setGhError(t('ghErrHookHttps'));
       return;
     }
     const [owner, repo] = parts;
@@ -638,9 +632,7 @@ export function PromptComposer({
       });
       if (!verifyRes?.ok || !verifyRes.matched) {
         await clearSiteBindingOnMismatch();
-        setGhError(
-          `${owner}/${repo} does not match ${siteKey}. Staying in Preview mode.`,
-        );
+        setGhError(t('ghErrMismatch', { repo: `${owner}/${repo}`, site: siteKey }));
         return;
       }
     } finally {
@@ -665,7 +657,7 @@ export function PromptComposer({
           },
         },
       },
-      `Verified & enabled Publish Live for ${siteKey} → ${owner}/${repo}`,
+      t('ghToastVerified', { site: siteKey, repo: `${owner}/${repo}` }),
     );
     onEnvModeChange('github');
     setPopoverMode('closed');
@@ -1879,7 +1871,7 @@ export function PromptComposer({
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#f59e0b]" />
                 <div>
-                  <div className="font-medium text-white">Preview</div>
+                  <div className="font-medium text-white">{t('envPreviewLabel')}</div>
                   <div className="text-[10px] text-[#a1a1aa]">{t('previewDesc')}</div>
                 </div>
               </div>
@@ -1912,7 +1904,7 @@ export function PromptComposer({
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 font-medium text-white">
-                      <span>Local Code</span>
+                      <span>{t('envLocalCodeLabel')}</span>
                       {bridgeHealth.online && bridgeHealth.projectName && (
                         <span className="truncate rounded bg-[#22c55e]/15 px-1.5 py-0.2 font-mono text-[9px] text-[#4ade80]">
                           {bridgeHealth.projectName}
@@ -1921,8 +1913,8 @@ export function PromptComposer({
                     </div>
                     <div className="text-[10px] text-[#a1a1aa]">
                       {bridgeHealth.online
-                        ? 'Save edits straight to local files'
-                        : 'Bridge offline (click to retry)'}
+                        ? t('envLocalDescOnline')
+                        : t('envLocalDescOffline')}
                     </div>
                   </div>
                 </div>
@@ -1930,7 +1922,7 @@ export function PromptComposer({
                   <Check className="h-3.5 w-3.5 shrink-0 text-white" />
                 ) : (
                   <span className="shrink-0 rounded bg-white/10 px-1.5 py-0.5 text-[9px] text-[#a1a1aa]">
-                    {bridgeHealth.online ? 'Ready' : 'Offline'}
+                    {bridgeHealth.online ? t('readyLabel') : t('envOfflineLabel')}
                   </span>
                 )}
               </button>
@@ -1975,10 +1967,10 @@ export function PromptComposer({
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 font-medium text-white">
-                      <span>Publish Live</span>
+                      <span>{t('envPublishLiveLabel')}</span>
                       {activeLiveCloudBinding ? (
                         <span className="truncate rounded bg-[#06b6d4]/20 px-1.5 py-0.2 font-mono text-[9px] text-[#67e8f9]">
-                          Instant 1s
+                          {t('envInstantBadge')}
                         </span>
                       ) : (
                         activeGitHubBinding && (
@@ -1990,10 +1982,10 @@ export function PromptComposer({
                     </div>
                     <div className="text-[10px] text-[#a1a1aa]">
                       {activeLiveCloudBinding
-                        ? '1-second live updates on all devices'
+                        ? t('envLiveCloudDesc')
                         : activeGitHubBinding
-                          ? 'Commits to GitHub on save'
-                          : 'Verify ownership (1-line Script or GitHub)'}
+                          ? t('envGitHubDesc')
+                          : t('envVerifyDesc')}
                     </div>
                   </div>
                 </div>
@@ -2010,14 +2002,16 @@ export function PromptComposer({
                       }}
                       className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] text-[#d4d4d8] hover:bg-white/20"
                     >
-                      Edit
+                      {t('envEditLabel')}
                     </span>
                   )}
-                  {envMode === 'github' && activeGitHubBinding && !isSiteDisabled ? (
+                  {((envMode === 'live_cloud' && activeLiveCloudBinding) ||
+                    (envMode === 'github' && activeGitHubBinding)) &&
+                  !isSiteDisabled ? (
                     <Check className="h-3.5 w-3.5 shrink-0 text-white" />
-                  ) : !activeGitHubBinding ? (
+                  ) : !activeLiveCloudBinding && !activeGitHubBinding ? (
                     <span className="rounded bg-[#7c3aed]/25 px-1.5 py-0.5 text-[9px] font-medium text-[#d8b4fe]">
-                      Connect
+                      {t('envConnectLabel')}
                     </span>
                   ) : null}
                 </div>
@@ -2067,7 +2061,7 @@ export function PromptComposer({
                 <ArrowLeft className="h-3.5 w-3.5" />
               </button>
               <span className="text-xs font-semibold text-white">
-                Publish Live · {siteKey}
+                {t('envPublishLiveLabel')} · {siteKey}
               </span>
             </div>
             <button
@@ -2094,7 +2088,7 @@ export function PromptComposer({
                     : 'text-[#a1a1aa] hover:text-white'
                 }`}
               >
-                ⚡ 1-Line Script (Any Site)
+                {t('liveTabScript')}
               </button>
               <button
                 type="button"
@@ -2111,7 +2105,7 @@ export function PromptComposer({
                     : 'text-[#a1a1aa] hover:text-white'
                 }`}
               >
-                GitHub Repo
+                {t('liveTabGithub')}
               </button>
             </div>
 
@@ -2119,10 +2113,10 @@ export function PromptComposer({
               <div className="flex flex-col gap-2">
                 <div className="rounded-lg border border-[#06b6d4]/30 bg-[#06b6d4]/10 px-2.5 py-2 text-[10px] leading-relaxed text-[#cffafe]">
                   <div className="font-semibold text-white">
-                    Works on ANY website (1s live deploy)
+                    {t('liveCloudNoticeTitle')}
                   </div>
                   <div className="mt-0.5 text-[#a5f3fc]">
-                    No GitHub needed. Paste 1 script tag into your site&apos;s &lt;head&gt; once to prove ownership and publish live to all devices in 1 second.
+                    {t('liveCloudNoticeBody')}
                   </div>
                 </div>
 
@@ -2135,16 +2129,18 @@ export function PromptComposer({
                   >
                     <span>
                       {liveRegistering
-                        ? 'Generating script...'
-                        : `Generate 1-Line Script for ${siteKey}`}
+                        ? t('liveCloudGenerating')
+                        : t('liveCloudGenerateBtn', { site: siteKey })}
                     </span>
                   </button>
                 ) : (
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between text-[10px] text-[#a1a1aa]">
-                      <span>1. Paste into &lt;head&gt; of {siteKey}:</span>
+                      <span>{t('liveCloudStep1', { site: siteKey })}</span>
                       {activeLiveCloudBinding && (
-                        <span className="font-medium text-[#4ade80]">✓ Verified</span>
+                        <span className="font-medium text-[#4ade80]">
+                          {t('liveCloudVerifiedBadge')}
+                        </span>
                       )}
                     </div>
                     <div className="flex items-center gap-1.5 rounded-md border border-white/12 bg-[#0c0c0e] p-1.5">
@@ -2160,7 +2156,7 @@ export function PromptComposer({
                         }}
                         className="shrink-0 rounded bg-white/10 px-2 py-1 text-[10px] font-medium text-white hover:bg-white/20"
                       >
-                        {liveScriptCopied ? 'Copied!' : 'Copy'}
+                        {liveScriptCopied ? t('liveCloudCopiedBtn') : t('liveCloudCopyBtn')}
                       </button>
                     </div>
 
@@ -2169,7 +2165,7 @@ export function PromptComposer({
                       onClick={() => void handleVerifyLiveCloudScript()}
                       className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0891b2] py-2 text-xs font-semibold text-white transition hover:bg-[#0e7490]"
                     >
-                      <span>2. Verify Script &amp; Enable Publish Live</span>
+                      <span>{t('liveCloudStep2Btn')}</span>
                     </button>
 
                     <div className="flex items-center justify-between text-[10px]">
@@ -2181,7 +2177,7 @@ export function PromptComposer({
                         }}
                         className="text-[#a1a1aa] hover:text-white hover:underline"
                       >
-                        Stay in Preview
+                        {t('liveCloudStayPreview')}
                       </button>
                       <button
                         type="button"
@@ -2190,14 +2186,14 @@ export function PromptComposer({
                           delete nextSites[siteKey];
                           void onSaveLiveCloudConfig(
                             { ...liveCloudConfig, sites: nextSites },
-                            `Disconnected Live Script for ${siteKey}`,
+                            t('liveCloudToastDisconnected', { site: siteKey }),
                           );
                           onEnvModeChange('preview');
                           setPopoverMode('closed');
                         }}
                         className="text-[#f87171] hover:underline"
                       >
-                        Reset / Disconnect
+                        {t('liveCloudDisconnect')}
                       </button>
                     </div>
                   </div>
@@ -2208,10 +2204,10 @@ export function PromptComposer({
             {/* 1-Time Site Ownership & Deploy Permission Notice (iOS-style clarity) */}
             <div className="rounded-lg border border-[#7c3aed]/30 bg-[#7c3aed]/10 px-2.5 py-2 text-[10px] leading-relaxed text-[#ddd6fe]">
               <div className="font-semibold text-white">
-                Verify ownership of {siteKey}
+                {t('ghNoticeTitle', { site: siteKey })}
               </div>
               <div className="mt-0.5 text-[#c4b5fd]">
-                Asked once on this device. Sign in and pick the repo that matches this website to enable Publish Live.
+                {t('ghNoticeBody')}
               </div>
             </div>
 
@@ -2225,22 +2221,22 @@ export function PromptComposer({
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2 text-xs font-semibold text-white transition hover:bg-[#6d28d9]"
                 >
                   <Globe className="h-3.5 w-3.5" />
-                  <span>Continue with GitHub</span>
+                  <span>{t('ghContinueBtn')}</span>
                 </button>
                 <div className="text-center text-[10px] text-[#71717a]">
-                  Sign in once · pick your website repo · auto-deploys on save
+                  {t('ghContinueHint')}
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowManualGhToken((prev) => !prev)}
                   className="text-center text-[10px] text-[#a1a1aa] hover:text-white hover:underline"
                 >
-                  {showManualGhToken ? 'Hide manual token' : 'Or paste a GitHub token manually'}
+                  {showManualGhToken ? t('ghHideManualToken') : t('ghShowManualToken')}
                 </button>
               </div>
             ) : (
               <div className="flex items-center justify-between rounded-lg border border-[#22c55e]/25 bg-[#22c55e]/10 px-2.5 py-1.5 text-[10px] text-[#86efac]">
-                <span>✓ Signed in to GitHub</span>
+                <span>{t('ghSignedIn')}</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -2249,7 +2245,7 @@ export function PromptComposer({
                   }}
                   className="text-[#a1a1aa] hover:text-white hover:underline"
                 >
-                  Switch account
+                  {t('ghSwitchAccount')}
                 </button>
               </div>
             )}
@@ -2275,7 +2271,7 @@ export function PromptComposer({
                   onClick={() => void handleLoadGitHubRepos()}
                   className="shrink-0 rounded-md bg-[#222226] px-2.5 py-1.5 text-[10px] font-medium text-[#e4e4e7] transition hover:bg-[#2a2a2f] disabled:opacity-50"
                 >
-                  {ghLoadingRepos ? '...' : 'Load'}
+                  {ghLoadingRepos ? '...' : t('ghLoadReposBtn')}
                 </button>
               </div>
             )}
@@ -2283,14 +2279,14 @@ export function PromptComposer({
             {/* Step 2: 1-Click Pick Repository */}
             {ghLoadingRepos && (
               <div className="py-2 text-center text-[11px] text-[#a1a1aa]">
-                Loading your repositories...
+                {t('ghLoadingRepos')}
               </div>
             )}
 
             {ghRepos.length > 0 && (
               <div>
                 <div className="mb-1 text-[10px] font-medium text-[#d4d4d8]">
-                  Click your website repo to connect:
+                  {t('ghPickRepoLabel')}
                 </div>
                 <div className="max-h-36 overflow-y-auto rounded-lg border border-white/10 bg-[#0c0c0e] p-1">
                   {ghRepos.map((r) => {
@@ -2310,7 +2306,11 @@ export function PromptComposer({
                       >
                         <span className="truncate font-medium">{r.fullName}</span>
                         <span className="ml-2 shrink-0 rounded bg-white/[0.06] px-1.5 py-0.5 text-[9px] font-medium text-[#a1a1aa] group-hover:bg-[#7c3aed] group-hover:text-white">
-                          {readOnly ? 'Read-only' : isVerifying ? 'Verifying...' : 'Select →'}
+                          {readOnly
+                            ? t('ghReadOnly')
+                            : isVerifying
+                              ? t('ghVerifying')
+                              : t('ghSelectRepo')}
                         </span>
                       </button>
                     );
@@ -2333,7 +2333,7 @@ export function PromptComposer({
                   onClick={() => void handleSaveGitHubBinding()}
                   className="shrink-0 rounded-md bg-[#7c3aed] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#6d28d9]"
                 >
-                  Connect
+                  {t('envConnectLabel')}
                 </button>
               </div>
             )}
@@ -2348,14 +2348,14 @@ export function PromptComposer({
                 }}
                 className="text-[#a1a1aa] hover:text-white hover:underline"
               >
-                Not your site? Stay in Preview
+                {t('ghNotYourSite')}
               </button>
               <button
                 type="button"
                 onClick={() => setShowGhAdvanced((prev) => !prev)}
                 className="text-[#71717a] hover:text-[#d4d4d8]"
               >
-                {showGhAdvanced ? '▾ Advanced' : '▸ Advanced'}
+                {showGhAdvanced ? t('ghAdvancedHide') : t('ghAdvancedShow')}
               </button>
             </div>
 
@@ -2363,9 +2363,11 @@ export function PromptComposer({
               <div className="flex flex-col gap-2 rounded-lg border border-white/[0.08] bg-[#0e0e11] p-2">
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center justify-between text-[10px] text-[#a1a1aa]">
-                    <span>Deploy Hook URL (Cloudflare / Vercel / Netlify)</span>
+                    <span>{t('ghDeployHookLabel')}</span>
                     {activeGitHubBinding?.deployHookUrl && (
-                      <span className="text-[9px] font-medium text-[#4ade80]">✓ Active</span>
+                      <span className="text-[9px] font-medium text-[#4ade80]">
+                        {t('ghActiveBadge')}
+                      </span>
                     )}
                   </div>
                   <div className="flex gap-1.5">
@@ -2382,7 +2384,7 @@ export function PromptComposer({
                         onClick={() => {
                           const hook = ghDeployHookInput.trim();
                           if (hook && !hook.startsWith('https://')) {
-                            setGhError('Deploy Hook URL must start with https://');
+                            setGhError(t('ghErrHookHttps'));
                             return;
                           }
                           setGhError(null);
@@ -2398,13 +2400,13 @@ export function PromptComposer({
                                 },
                               },
                             },
-                            hook ? 'Saved Deploy Hook URL' : 'Removed Deploy Hook URL',
+                            hook ? t('ghToastHookSaved') : t('ghToastHookRemoved'),
                           );
                           setPopoverMode('closed');
                         }}
                         className="shrink-0 rounded-md bg-[#222226] px-2.5 py-1.5 text-[10px] font-medium text-[#e4e4e7] transition hover:bg-[#7c3aed] hover:text-white"
                       >
-                        Save
+                        {t('saveLabel')}
                       </button>
                     )}
                   </div>
@@ -2418,7 +2420,7 @@ export function PromptComposer({
                       onChange={(e) => setGhPublishMode(e.target.checked ? 'pr' : 'direct')}
                       className="accent-[#7c3aed]"
                     />
-                    <span>Safe mode: open Pull Request instead of pushing live</span>
+                    <span>{t('ghSafePrMode')}</span>
                   </span>
                   {activeGitHubBinding && (
                     <button
@@ -2428,14 +2430,14 @@ export function PromptComposer({
                         delete nextRepos[siteKey];
                         void onSaveGitHubConfig(
                           { ...githubConfig, siteRepos: nextRepos },
-                          `Disconnected ${siteKey}`,
+                          t('ghToastDisconnected', { site: siteKey }),
                         );
                         onEnvModeChange('preview');
                         setPopoverMode('closed');
                       }}
                       className="text-[#f87171] hover:underline"
                     >
-                      Disconnect
+                      {t('ghDisconnect')}
                     </button>
                   )}
                 </label>
@@ -2492,12 +2494,12 @@ export function PromptComposer({
                   : envMode === 'local' && bridgeHealth.online
                     ? bridgeHealth.projectName
                       ? `Local · ${bridgeHealth.projectName}`
-                      : 'Local Code'
+                      : t('envLocalCodeLabel')
                     : envMode === 'live_cloud' && activeLiveCloudBinding
-                      ? 'Live · Instant 1s'
+                      ? t('envLiveInstantPill')
                       : envMode === 'github' && activeGitHubBinding
                         ? `Live · ${activeGitHubBinding.repo}`
-                        : 'Preview'}
+                        : t('envPreviewLabel')}
               </span>
               <ChevronDown className="h-3 w-3 text-[#71717a]" />
             </button>

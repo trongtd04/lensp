@@ -702,9 +702,9 @@ export function FigmaInspector({
                 onClick={onSyncToCode}
                 title={
                   syncMode === 'live_cloud'
-                    ? 'Publish live to all devices in ~1 second (0 tokens)'
+                    ? t('publishLiveCloudTooltip')
                     : syncMode === 'github'
-                      ? 'Commit directly to GitHub to auto-deploy live site (0 tokens)'
+                      ? t('publishGithubTooltip')
                       : t('saveCodeTooltip')
                 }
                 className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-white transition disabled:opacity-50 ${
@@ -720,7 +720,7 @@ export function FigmaInspector({
                   {syncingCode
                     ? t('saving')
                     : syncMode === 'github' || syncMode === 'live_cloud'
-                      ? `Publish Live (${pendingChangeCount})`
+                      ? t('publishLiveBtn', { n: pendingChangeCount })
                       : t('saveCode', { n: pendingChangeCount })}
                 </span>
               </button>

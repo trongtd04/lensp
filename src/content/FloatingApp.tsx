@@ -704,7 +704,7 @@ export function FloatingApp({
             merge: true,
           });
           if (!res?.ok) {
-            showToast(res?.error || 'Could not publish Brand Kit to Live Cloud');
+            showToast(res?.error || t('toastLiveFailed'));
             return;
           }
           pushHistory({
@@ -723,7 +723,7 @@ export function FloatingApp({
           setBrandKit(postSyncKit);
           setBrandKitDirty(false);
           await saveBrandKit(siteKey, postSyncKit);
-          showToast(`Published Brand Kit live (v${res.version ?? 1}) in <1s! (Ctrl+Z to revert)`);
+          showToast(t('toastLiveBrandPublished', { v: res.version ?? 1 }));
           return;
         }
 
@@ -977,6 +977,7 @@ export function FloatingApp({
       queue,
       showToast,
       siteKey,
+      t,
     ],
   );
 
@@ -1424,14 +1425,14 @@ export function FloatingApp({
     // Mode 0: LensP Live Cloud (Instant 1-Second Global Deploy for ANY website!)
     if (envMode === 'live_cloud' && activeLiveCloudBinding) {
       setSyncingCode(true);
-      setSyncStageText(`Publishing live to ${siteKey}...`);
+      setSyncStageText(t('stageLivePublishing', { site: siteKey }));
       try {
         const payload = compileEditsToLiveCloudPayload(
           queue.map((q) => ({ selector: q.element.selector, changes: q.changes })),
           activeAiPreviewsRef.current,
         );
         if (payload.totalCount === 0) {
-          showToast('No publishable style, text, or AI edits found.');
+          showToast(t('toastLiveNoChanges'));
           return;
         }
         const res = await chrome.runtime.sendMessage<LiveCloudRequest, LiveCloudResponse>({
@@ -1445,7 +1446,7 @@ export function FloatingApp({
           merge: true,
         });
         if (!res?.ok) {
-          showToast(res?.error || 'Live Cloud publish failed.');
+          showToast(res?.error || t('toastLiveFailed'));
           return;
         }
         pushHistory({
@@ -1462,7 +1463,7 @@ export function FloatingApp({
         persistQueue(() => []);
         picker.refreshSelectedOverlay();
         showToast(
-          `Published ${payload.totalCount} edits live (v${res.version ?? 1}) in <1s! Visible on all devices now. (Ctrl+Z to revert)`,
+          t('toastLivePublished', { n: payload.totalCount, v: res.version ?? 1 }),
         );
       } finally {
         setSyncingCode(false);
@@ -1751,7 +1752,7 @@ export function FloatingApp({
                   );
                 } else {
                   setDeployWarning(
-                    `Saved to GitHub (${owner}/${repo}), but no Auto-Deploy ran on ${siteKey}. Only this browser shows the change until you enable GitHub Auto-Deploy on your host or add a Deploy Hook URL in Publish Live → Advanced.`,
+                    t('deployWarnBody', { repo: `${owner}/${repo}`, site: siteKey }),
                   );
                 }
               })
@@ -1882,6 +1883,7 @@ export function FloatingApp({
     showToast,
     siteKey,
     syncingCode,
+    t,
   ]);
 
   const handleUndoLast = useCallback(async () => {
@@ -1906,7 +1908,7 @@ export function FloatingApp({
         });
         showToast(
           res?.ok
-            ? 'Reverted live site worldwide in <1s (Ctrl+Z)'
+            ? t('toastLiveReverted')
             : 'Restored pre-publish UI state (Ctrl+Z)',
         );
       } finally {
@@ -2119,7 +2121,7 @@ export function FloatingApp({
       picker.refreshSelectedOverlay();
       showToast(`Undid ${entry.label} (Ctrl+Z)`);
     }
-  }, [attachedChips, brandKit, mergeBrandKitIntoTokens, persistQueue, picker, previewEngine, queue, showToast, siteKey]);
+  }, [attachedChips, brandKit, githubConfig.token, mergeBrandKitIntoTokens, persistQueue, picker, previewEngine, queue, showToast, siteKey, t]);
 
   const handleRedoLast = useCallback(() => {
     if (undoInFlightRef.current) return;
@@ -3649,9 +3651,9 @@ export function FloatingApp({
                       data-lensp-action="sync-all-queue"
                       title={
                         activeSyncMode === 'live_cloud'
-                          ? 'Publish all edits live to all devices in ~1 second'
+                          ? t('publishLiveCloudTooltip')
                           : activeSyncMode === 'github'
-                            ? 'Commit all edits to GitHub to auto-deploy live site'
+                            ? t('publishGithubTooltip')
                             : t('queueSaveAllTooltip')
                       }
                       className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-white transition disabled:opacity-50 ${
@@ -3666,7 +3668,9 @@ export function FloatingApp({
                         {syncingCode
                           ? t('saving')
                           : activeSyncMode === 'github' || activeSyncMode === 'live_cloud'
-                            ? `Publish All (${queue.reduce((acc, item) => acc + item.changes.length, 0)})`
+                            ? t('publishAllBtn', {
+                                n: queue.reduce((acc, item) => acc + item.changes.length, 0),
+                              })
                             : t('queueSaveAll', {
                                 n: queue.reduce((acc, item) => acc + item.changes.length, 0),
                               })}
@@ -3703,7 +3707,7 @@ export function FloatingApp({
           <div className="shrink-0 border-t border-[#f59e0b]/30 bg-[#f59e0b]/10 px-3 py-2 text-[10.5px] leading-relaxed text-[#fde68a]">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="font-semibold text-[#fbbf24]">Saved to GitHub only</div>
+                <div className="font-semibold text-[#fbbf24]">{t('deployWarnTitle')}</div>
                 <p className="mt-0.5 text-[#fef3c7]/90">{deployWarning}</p>
               </div>
               <button
@@ -3768,7 +3772,9 @@ export function FloatingApp({
                   <Code2 className="h-3.5 w-3.5" />
                   <span>
                     {activeSyncMode === 'github' || activeSyncMode === 'live_cloud'
-                      ? `Publish Live (${queue.reduce((acc, item) => acc + item.changes.length, 0)})`
+                      ? t('publishLiveBtn', {
+                          n: queue.reduce((acc, item) => acc + item.changes.length, 0),
+                        })
                       : t('saveCode', {
                           n: queue.reduce((acc, item) => acc + item.changes.length, 0),
                         })}
@@ -3909,7 +3915,7 @@ export function FloatingApp({
                     ? t('confirmSyncTitleLive')
                     : t('confirmSyncTitleLocal');
               const note = isLiveCloud
-                ? `Publishes directly to ${siteKey} worldwide in ~1 second via LensP Live Cloud. All devices see updates right away. Press Ctrl+Z anytime to roll back.`
+                ? t('confirmSyncNoteLiveCloud', { site: siteKey })
                 : isPr
                   ? t('confirmSyncNotePr')
                   : isGithub
@@ -3923,7 +3929,7 @@ export function FloatingApp({
                     ? t('confirmActionLive')
                     : t('confirmActionLocal');
               const targetBadge = isLiveCloud
-                ? `Live · Instant 1s (${siteKey})`
+                ? t('confirmBadgeLiveCloud', { site: siteKey })
                 : isGithub
                   ? `${activeGitHubBinding?.owner}/${activeGitHubBinding?.repo} · ${isPr ? 'PR' : activeGitHubBinding?.branch}`
                   : `Local · ${bridgeHealth.projectName || 'workspace'}`;

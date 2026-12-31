@@ -270,13 +270,91 @@ export interface TranslationDict {
   confirmSyncTitlePr: string;
   confirmSyncNoteLocal: string;
   confirmSyncNoteLive: string;
+  confirmSyncNoteLiveCloud: string;
   confirmSyncNotePr: string;
+  confirmBadgeLiveCloud: string;
   confirmBrandKitSummary: string; // "Sync {n} Brand Kit colors & tokens"
   confirmCancel: string;
   confirmActionLocal: string;
   confirmActionLive: string;
   confirmActionPr: string;
   confirmFooterHint: string;
+
+  // Environment Menu & Publish Live (1-Line Script + GitHub)
+  envPreviewLabel: string;
+  envLocalCodeLabel: string;
+  envLocalDescOnline: string;
+  envLocalDescOffline: string;
+  envOfflineLabel: string;
+  envPublishLiveLabel: string;
+  envInstantBadge: string;
+  envLiveCloudDesc: string;
+  envGitHubDesc: string;
+  envVerifyDesc: string;
+  envEditLabel: string;
+  envConnectLabel: string;
+  envLiveInstantPill: string;
+
+  liveTabScript: string;
+  liveTabGithub: string;
+  liveCloudNoticeTitle: string;
+  liveCloudNoticeBody: string;
+  liveCloudGenerating: string;
+  liveCloudGenerateBtn: string;
+  liveCloudStep1: string;
+  liveCloudVerifiedBadge: string;
+  liveCloudCopyBtn: string;
+  liveCloudCopiedBtn: string;
+  liveCloudStep2Btn: string;
+  liveCloudStayPreview: string;
+  liveCloudDisconnect: string;
+  liveCloudErrGenerate: string;
+  liveCloudErrConnect: string;
+  liveCloudErrNotFound: string;
+  liveCloudToastVerified: string;
+  liveCloudToastDisconnected: string;
+
+  ghNoticeTitle: string;
+  ghNoticeBody: string;
+  ghContinueBtn: string;
+  ghContinueHint: string;
+  ghShowManualToken: string;
+  ghHideManualToken: string;
+  ghSignedIn: string;
+  ghSwitchAccount: string;
+  ghLoadReposBtn: string;
+  ghLoadingRepos: string;
+  ghPickRepoLabel: string;
+  ghReadOnly: string;
+  ghVerifying: string;
+  ghSelectRepo: string;
+  ghNotYourSite: string;
+  ghAdvancedShow: string;
+  ghAdvancedHide: string;
+  ghDeployHookLabel: string;
+  ghActiveBadge: string;
+  ghSafePrMode: string;
+  ghDisconnect: string;
+  ghErrReadOnly: string;
+  ghErrMismatch: string;
+  ghErrHookHttps: string;
+  ghToastVerified: string;
+  ghToastDisconnected: string;
+  ghToastHookSaved: string;
+  ghToastHookRemoved: string;
+
+  publishLiveBtn: string;
+  publishAllBtn: string;
+  publishLiveCloudTooltip: string;
+  publishGithubTooltip: string;
+  stageLivePublishing: string;
+  toastLivePublished: string;
+  toastLiveBrandPublished: string;
+  toastLiveReverted: string;
+  toastLiveNoChanges: string;
+  toastLiveFailed: string;
+  deployWarnTitle: string;
+  deployWarnBody: string;
 }
 
 const VI: TranslationDict = {
@@ -309,7 +387,7 @@ const VI: TranslationDict = {
   onboardingStep4Title: '4. Kết nối AI & Giọng nói:',
   onboardingStep4Body: 'Chọn hãng AI ở đáy (tài khoản Web hoặc API Key), kéo thả component vào chat hoặc bấm Mic để nói.',
   onboardingStep5Title: '5. Lưu code 0-Token:',
-  onboardingStep5Body: 'Bấm Sync Code trên localhost, hoặc nối GitHub 1-click để Publish Live thẳng lên web đang chạy (nên chỉnh nhiều chỗ xong rồi lưu gộp 1 lần cho nhanh).',
+  onboardingStep5Body: 'Bấm Lưu code trên localhost, hoặc bật Publish Live (dán 1 dòng Script chạy tức thì 1 giây trên mọi web, hoặc nối GitHub) rồi lưu gộp nhiều chỉnh sửa cùng lúc cho nhanh.',
   onboardingStep6Title: '6. Phong cách toàn web:',
   onboardingStep6Body: 'Bấm icon bảng màu ở trên để quét màu cả trang và đồng bộ toàn dự án.',
   onboardingTryPlayground: 'Mở trang Playground để test ngay ↗',
@@ -503,14 +581,91 @@ const VI: TranslationDict = {
   confirmSyncTitleLive: 'Xác nhận cập nhật lên web thật?',
   confirmSyncTitlePr: 'Xác nhận tạo Pull Request?',
   confirmSyncNoteLocal: 'Các chỉnh sửa sẽ được ghi trực tiếp vào file code trên máy.',
-  confirmSyncNoteLive: 'Commit thẳng lên GitHub. Trang web live sẽ cập nhật thật cho mọi thiết bị sau ~30–60s nếu web đã nối GitHub Auto-Deploy (Cloudflare/Vercel/Netlify).',
+  confirmSyncNoteLive: 'Commit thẳng lên GitHub. Trang web live sẽ cập nhật thật cho mọi thiết bị sau ~30-60s nếu web đã nối GitHub Auto-Deploy (Cloudflare/Vercel/Netlify).',
+  confirmSyncNoteLiveCloud: 'Đẩy trực tiếp lên {site} toàn cầu sau ~1 giây qua LensP Live Cloud. Mọi thiết bị thấy thay đổi ngay lập tức. Bấm Ctrl+Z bất cứ lúc nào để hoàn tác.',
   confirmSyncNotePr: 'Tạo nhánh mới và mở Pull Request để xem trước an toàn.',
+  confirmBadgeLiveCloud: 'Live · Tức thì 1s ({site})',
   confirmBrandKitSummary: 'Đồng bộ {n} màu & biến Phong cách toàn dự án',
   confirmCancel: 'Hủy',
   confirmActionLocal: 'Lưu code ngay',
-  confirmActionLive: 'Publish Live',
+  confirmActionLive: 'Đăng web thật',
   confirmActionPr: 'Tạo Pull Request',
   confirmFooterHint: '0 token AI · Hỗ trợ Ctrl+Z hoàn tác bất cứ lúc nào',
+
+  envPreviewLabel: 'Xem thử',
+  envLocalCodeLabel: 'Code trên máy',
+  envLocalDescOnline: 'Lưu chỉnh sửa thẳng vào file code trên máy',
+  envLocalDescOffline: 'Local Bridge chưa bật (bấm để thử lại)',
+  envOfflineLabel: 'Chưa bật',
+  envPublishLiveLabel: 'Đăng web thật',
+  envInstantBadge: 'Tức thì 1s',
+  envLiveCloudDesc: 'Cập nhật thật sau 1 giây trên mọi thiết bị',
+  envGitHubDesc: 'Tự commit lên GitHub khi lưu',
+  envVerifyDesc: 'Xác minh chủ web (1 dòng Script hoặc GitHub)',
+  envEditLabel: 'Sửa',
+  envConnectLabel: 'Kết nối',
+  envLiveInstantPill: 'Live · Tức thì 1s',
+
+  liveTabScript: '⚡ 1 dòng Script (Mọi web)',
+  liveTabGithub: 'Kho GitHub',
+  liveCloudNoticeTitle: 'Chạy trên MỌI website (cập nhật sau 1 giây)',
+  liveCloudNoticeBody: 'Không cần GitHub. Dán đúng 1 dòng script vào thẻ <head> của web bạn 1 lần để xác minh chủ web và đăng thay đổi lên mọi thiết bị sau 1 giây.',
+  liveCloudGenerating: 'Đang tạo mã script...',
+  liveCloudGenerateBtn: 'Tạo 1 dòng Script cho {site}',
+  liveCloudStep1: '1. Dán vào thẻ <head> của {site}:',
+  liveCloudVerifiedBadge: '✓ Đã xác minh',
+  liveCloudCopyBtn: 'Sao chép',
+  liveCloudCopiedBtn: 'Đã chép!',
+  liveCloudStep2Btn: '2. Xác minh Script & Bật Đăng web thật',
+  liveCloudStayPreview: 'Ở lại chế độ Xem thử',
+  liveCloudDisconnect: 'Ngắt kết nối',
+  liveCloudErrGenerate: 'Không thể tạo mã Live Script.',
+  liveCloudErrConnect: 'Không kết nối được tới LensP Live Cloud.',
+  liveCloudErrNotFound: 'Chưa tìm thấy mã script trên {site}. Hãy dán 1 dòng <script> vào thẻ <head> web của bạn, lưu hoặc tải lại trang rồi bấm Xác minh.',
+  liveCloudToastVerified: 'Đã xác minh Live Script trên {site}! Đã bật Đăng web thật 1 giây.',
+  liveCloudToastDisconnected: 'Đã ngắt kết nối Live Script của {site}',
+
+  ghNoticeTitle: 'Xác minh quyền chủ trang {site}',
+  ghNoticeBody: 'Chỉ hỏi 1 lần trên máy này. Đăng nhập và chọn đúng kho code của trang web để bật Đăng web thật.',
+  ghContinueBtn: 'Tiếp tục với GitHub',
+  ghContinueHint: 'Đăng nhập 1 lần · chọn đúng kho code · tự deploy khi lưu',
+  ghShowManualToken: 'Hoặc dán GitHub token thủ công',
+  ghHideManualToken: 'Ẩn ô dán token',
+  ghSignedIn: '✓ Đã đăng nhập GitHub',
+  ghSwitchAccount: 'Đổi tài khoản',
+  ghLoadReposBtn: 'Tải',
+  ghLoadingRepos: 'Đang tải danh sách kho code...',
+  ghPickRepoLabel: 'Bấm chọn kho code của trang web này:',
+  ghReadOnly: 'Chỉ đọc',
+  ghVerifying: 'Đang kiểm tra...',
+  ghSelectRepo: 'Chọn →',
+  ghNotYourSite: 'Không phải web của bạn? Xem thử',
+  ghAdvancedShow: '▸ Nâng cao',
+  ghAdvancedHide: '▾ Nâng cao',
+  ghDeployHookLabel: 'Deploy Hook URL (Cloudflare / Vercel / Netlify)',
+  ghActiveBadge: '✓ Đang bật',
+  ghSafePrMode: 'Chế độ an toàn: tạo Pull Request thay vì đẩy trực tiếp',
+  ghDisconnect: 'Ngắt kết nối',
+  ghErrReadOnly: 'Bạn không có quyền ghi vào {repo}. Chỉ chủ web mới bật được Đăng web thật.',
+  ghErrMismatch: 'Kho {repo} không khớp với trang {site}. Giữ nguyên chế độ Xem thử.',
+  ghErrHookHttps: 'Deploy Hook URL phải bắt đầu bằng https://',
+  ghToastVerified: 'Đã xác minh & bật Đăng web thật cho {site} → {repo}',
+  ghToastDisconnected: 'Đã ngắt kết nối {site}',
+  ghToastHookSaved: 'Đã lưu Deploy Hook URL',
+  ghToastHookRemoved: 'Đã gỡ Deploy Hook URL',
+
+  publishLiveBtn: 'Đăng web thật ({n})',
+  publishAllBtn: 'Đăng tất cả ({n})',
+  publishLiveCloudTooltip: 'Đẩy thẳng lên web thật cho mọi thiết bị sau ~1 giây (0 token)',
+  publishGithubTooltip: 'Commit trực tiếp lên GitHub để tự động cập nhật web thật (0 token)',
+  stageLivePublishing: 'Đang đăng trực tiếp lên {site}...',
+  toastLivePublished: 'Đã đăng {n} chỉnh sửa lên web thật (v{v}) trong <1s! Mọi thiết bị thấy ngay. (Ctrl+Z để hoàn tác)',
+  toastLiveBrandPublished: 'Đã đăng Phong cách lên web thật (v{v}) trong <1s! (Ctrl+Z để hoàn tác)',
+  toastLiveReverted: 'Đã hoàn tác web thật trên toàn cầu trong <1s (Ctrl+Z)',
+  toastLiveNoChanges: 'Không có chỉnh sửa nào có thể đăng lên web.',
+  toastLiveFailed: 'Đăng lên Live Cloud thất bại.',
+  deployWarnTitle: 'Mới lưu trên GitHub',
+  deployWarnBody: 'Đã lưu vào GitHub ({repo}), nhưng chưa thấy tự động deploy lên {site}. Hãy chuyển sang tab 1 dòng Script để cập nhật tức thì 1 giây, hoặc thêm Deploy Hook URL trong Nâng cao.',
 };
 
 const EN: TranslationDict = {
@@ -543,7 +698,7 @@ const EN: TranslationDict = {
   onboardingStep4Title: '4. Connect AI & Voice:',
   onboardingStep4Body: 'Pick an AI provider below (Web account or API key), drop components into chat, or use Mic.',
   onboardingStep5Title: '5. 0-Token Save & Publish:',
-  onboardingStep5Body: 'Click Sync Code on localhost, or 1-click GitHub Publish Live to auto-deploy your live site (batch multiple edits and save once for best speed).',
+  onboardingStep5Body: 'Click Sync Code on localhost, or enable Publish Live (1-line Script for instant 1s updates on any site, or GitHub) and batch edits together for best speed.',
   onboardingStep6Title: '6. Whole-Site Brand Kit:',
   onboardingStep6Body: 'Click the Palette icon above to scan site colors and sync across the whole project.',
   onboardingTryPlayground: 'Try Live Playground ↗',
@@ -737,14 +892,91 @@ const EN: TranslationDict = {
   confirmSyncTitleLive: 'Confirm publish to live site?',
   confirmSyncTitlePr: 'Confirm open Pull Request?',
   confirmSyncNoteLocal: 'Changes will be written directly to your local source files.',
-  confirmSyncNoteLive: 'Commits directly to GitHub. Your live site updates for all visitors in ~30–60s once GitHub Auto-Deploy (Cloudflare/Vercel/Netlify) finishes.',
+  confirmSyncNoteLive: 'Commits directly to GitHub. Your live site updates for all visitors in ~30-60s once GitHub Auto-Deploy (Cloudflare/Vercel/Netlify) finishes.',
+  confirmSyncNoteLiveCloud: 'Publishes directly to {site} worldwide in ~1 second via LensP Live Cloud. All devices see updates right away. Press Ctrl+Z anytime to roll back.',
   confirmSyncNotePr: 'Creates a new branch and opens a Pull Request for safe preview.',
+  confirmBadgeLiveCloud: 'Live · Instant 1s ({site})',
   confirmBrandKitSummary: 'Sync {n} Brand Kit colors & design tokens',
   confirmCancel: 'Cancel',
   confirmActionLocal: 'Sync Now',
   confirmActionLive: 'Publish Live',
   confirmActionPr: 'Open PR',
   confirmFooterHint: '0 AI tokens · Press Ctrl+Z anytime to undo',
+
+  envPreviewLabel: 'Preview',
+  envLocalCodeLabel: 'Local Code',
+  envLocalDescOnline: 'Save edits straight to local files',
+  envLocalDescOffline: 'Bridge offline (click to retry)',
+  envOfflineLabel: 'Offline',
+  envPublishLiveLabel: 'Publish Live',
+  envInstantBadge: 'Instant 1s',
+  envLiveCloudDesc: '1-second live updates on all devices',
+  envGitHubDesc: 'Commits to GitHub on save',
+  envVerifyDesc: 'Verify ownership (1-line Script or GitHub)',
+  envEditLabel: 'Edit',
+  envConnectLabel: 'Connect',
+  envLiveInstantPill: 'Live · Instant 1s',
+
+  liveTabScript: '⚡ 1-Line Script (Any Site)',
+  liveTabGithub: 'GitHub Repo',
+  liveCloudNoticeTitle: 'Works on ANY website (1s live deploy)',
+  liveCloudNoticeBody: 'No GitHub needed. Paste 1 script tag into your site\'s <head> once to prove ownership and publish live to all devices in 1 second.',
+  liveCloudGenerating: 'Generating script...',
+  liveCloudGenerateBtn: 'Generate 1-Line Script for {site}',
+  liveCloudStep1: '1. Paste into <head> of {site}:',
+  liveCloudVerifiedBadge: '✓ Verified',
+  liveCloudCopyBtn: 'Copy',
+  liveCloudCopiedBtn: 'Copied!',
+  liveCloudStep2Btn: '2. Verify Script & Enable Publish Live',
+  liveCloudStayPreview: 'Stay in Preview',
+  liveCloudDisconnect: 'Reset / Disconnect',
+  liveCloudErrGenerate: 'Could not generate Live Script.',
+  liveCloudErrConnect: 'Could not connect to LensP Live Cloud.',
+  liveCloudErrNotFound: 'Script not detected on {site} yet. Paste the 1-line <script> into your site\'s <head>, save or reload the page, then click Verify.',
+  liveCloudToastVerified: 'Verified Live Script on {site}! Instant 1s Publish Live enabled.',
+  liveCloudToastDisconnected: 'Disconnected Live Script for {site}',
+
+  ghNoticeTitle: 'Verify ownership of {site}',
+  ghNoticeBody: 'Asked once on this device. Sign in and pick the repo that matches this website to enable Publish Live.',
+  ghContinueBtn: 'Continue with GitHub',
+  ghContinueHint: 'Sign in once · pick your website repo · auto-deploys on save',
+  ghShowManualToken: 'Or paste a GitHub token manually',
+  ghHideManualToken: 'Hide manual token',
+  ghSignedIn: '✓ Signed in to GitHub',
+  ghSwitchAccount: 'Switch account',
+  ghLoadReposBtn: 'Load',
+  ghLoadingRepos: 'Loading your repositories...',
+  ghPickRepoLabel: 'Click your website repo to connect:',
+  ghReadOnly: 'Read-only',
+  ghVerifying: 'Verifying...',
+  ghSelectRepo: 'Select →',
+  ghNotYourSite: 'Not your site? Stay in Preview',
+  ghAdvancedShow: '▸ Advanced',
+  ghAdvancedHide: '▾ Advanced',
+  ghDeployHookLabel: 'Deploy Hook URL (Cloudflare / Vercel / Netlify)',
+  ghActiveBadge: '✓ Active',
+  ghSafePrMode: 'Safe mode: open Pull Request instead of pushing live',
+  ghDisconnect: 'Disconnect',
+  ghErrReadOnly: 'No write permission on {repo}. Only the site owner can enable Publish Live.',
+  ghErrMismatch: '{repo} does not match {site}. Staying in Preview mode.',
+  ghErrHookHttps: 'Deploy Hook URL must start with https://',
+  ghToastVerified: 'Verified & enabled Publish Live for {site} → {repo}',
+  ghToastDisconnected: 'Disconnected {site}',
+  ghToastHookSaved: 'Saved Deploy Hook URL',
+  ghToastHookRemoved: 'Removed Deploy Hook URL',
+
+  publishLiveBtn: 'Publish Live ({n})',
+  publishAllBtn: 'Publish All ({n})',
+  publishLiveCloudTooltip: 'Publish live to all devices in ~1 second (0 tokens)',
+  publishGithubTooltip: 'Commit directly to GitHub to auto-deploy live site (0 tokens)',
+  stageLivePublishing: 'Publishing live to {site}...',
+  toastLivePublished: 'Published {n} edits live (v{v}) in <1s! Visible on all devices now. (Ctrl+Z to revert)',
+  toastLiveBrandPublished: 'Published Brand Kit live (v{v}) in <1s! (Ctrl+Z to revert)',
+  toastLiveReverted: 'Reverted live site worldwide in <1s (Ctrl+Z)',
+  toastLiveNoChanges: 'No publishable style, text, or AI edits found.',
+  toastLiveFailed: 'Live Cloud publish failed.',
+  deployWarnTitle: 'Saved to GitHub only',
+  deployWarnBody: 'Saved to GitHub ({repo}), but no Auto-Deploy ran on {site}. Switch to 1-Line Script for instant 1s live updates, or add a Deploy Hook URL in Publish Live → Advanced.',
 };
 
 const JA: TranslationDict = {
@@ -777,7 +1009,7 @@ const JA: TranslationDict = {
   onboardingStep4Title: '4. AI連携＆音声入力:',
   onboardingStep4Body: '下部でAI（Web版またはAPIキー）を選択。要素をドロップ、またはマイクで指示できます。',
   onboardingStep5Title: '5. 0トークン保存＆公開:',
-  onboardingStep5Body: 'localhostではコード同期、本番サイトではGitHub 1クリック連携で自動デプロイ（複数箇所をまとめて一度に保存するのがおすすめです）。',
+  onboardingStep5Body: 'localhostではコード同期、本番サイトでは1行スクリプト（全サイト1秒反映）またはGitHub連携で公開できます（複数箇所をまとめて一度に保存すると高速です）。',
   onboardingStep6Title: '6. ブランドキット:',
   onboardingStep6Body: '上部のパレットアイコンでサイト全体の配色をスキャンし、プロジェクト全体に同期します。',
   onboardingTryPlayground: 'ライブ Playground で今すぐ試す ↗',
@@ -972,13 +1204,90 @@ const JA: TranslationDict = {
   confirmSyncTitlePr: 'Pull Requestを作成しますか？',
   confirmSyncNoteLocal: '変更内容がローカルのソースファイルへ直接書き込まれます。',
   confirmSyncNoteLive: 'GitHubへ直接コミットします。GitHub自動デプロイが有効なら約30〜60秒で全デバイスに反映されます。',
+  confirmSyncNoteLiveCloud: 'LensP Live Cloud経由で {site} へ約1秒で全世界に即時公開します。全デバイスにすぐ反映され、Ctrl+Zでいつでも元に戻せます。',
   confirmSyncNotePr: '新しいブランチとPull Requestを作成して安全にプレビューします。',
+  confirmBadgeLiveCloud: 'Live · 即時1秒 ({site})',
   confirmBrandKitSummary: 'ブランドキットのカラー・トークン（{n}色）を同期',
   confirmCancel: 'キャンセル',
   confirmActionLocal: '今すぐ同期',
   confirmActionLive: '本番公開',
   confirmActionPr: 'PRを作成',
   confirmFooterHint: 'AIトークン消費なし · Ctrl+Zでいつでも元に戻せます',
+
+  envPreviewLabel: 'プレビュー',
+  envLocalCodeLabel: 'ローカルコード',
+  envLocalDescOnline: '編集内容をローカルファイルへ直接保存',
+  envLocalDescOffline: 'ブリッジ未接続（クリックで再試行）',
+  envOfflineLabel: 'オフライン',
+  envPublishLiveLabel: '本番公開',
+  envInstantBadge: '即時1秒',
+  envLiveCloudDesc: '全デバイスへ1秒でリアルタイム反映',
+  envGitHubDesc: '保存時にGitHubへ自動コミット',
+  envVerifyDesc: 'サイト所有確認（1行スクリプト または GitHub）',
+  envEditLabel: '編集',
+  envConnectLabel: '接続',
+  envLiveInstantPill: 'Live · 即時1秒',
+
+  liveTabScript: '⚡ 1行スクリプト (全サイト)',
+  liveTabGithub: 'GitHubリポジトリ',
+  liveCloudNoticeTitle: 'あらゆるWebサイトで動作（1秒で本番反映）',
+  liveCloudNoticeBody: 'GitHub不要。サイトの<head>に1行のscriptタグを一度貼るだけで所有権を認証し、全デバイスへ1秒で公開できます。',
+  liveCloudGenerating: 'スクリプトを生成中...',
+  liveCloudGenerateBtn: '{site} 用の1行スクリプトを生成',
+  liveCloudStep1: '1. {site} の <head> に貼り付け:',
+  liveCloudVerifiedBadge: '✓ 認証済み',
+  liveCloudCopyBtn: 'コピー',
+  liveCloudCopiedBtn: 'コピー済!',
+  liveCloudStep2Btn: '2. スクリプトを確認して本番公開を有効化',
+  liveCloudStayPreview: 'プレビューのままにする',
+  liveCloudDisconnect: 'リセット / 切断',
+  liveCloudErrGenerate: 'ライブスクリプトを生成できませんでした。',
+  liveCloudErrConnect: 'LensP Live Cloudに接続できませんでした。',
+  liveCloudErrNotFound: '{site} でスクリプトがまだ検出されません。<head>に1行の<script>を貼り付けて保存または再読み込み後、もう一度確認してください。',
+  liveCloudToastVerified: '{site} のライブスクリプトを認証しました！1秒本番公開が有効です。',
+  liveCloudToastDisconnected: '{site} のライブスクリプトを切断しました',
+
+  ghNoticeTitle: '{site} の所有権を確認',
+  ghNoticeBody: 'この端末で初回のみ確認します。サインインしてこのサイトに対応するリポジトリを選ぶと本番公開が有効になります。',
+  ghContinueBtn: 'GitHubで続行',
+  ghContinueHint: '1回サインイン · リポジトリ選択 · 保存で自動デプロイ',
+  ghShowManualToken: 'またはGitHubトークンを手動で貼り付け',
+  ghHideManualToken: '手動トークン入力を隠す',
+  ghSignedIn: '✓ GitHubにサインイン済み',
+  ghSwitchAccount: 'アカウント切替',
+  ghLoadReposBtn: '読込',
+  ghLoadingRepos: 'リポジトリを読み込み中...',
+  ghPickRepoLabel: '接続するサイトのリポジトリを選択:',
+  ghReadOnly: '閲覧のみ',
+  ghVerifying: '確認中...',
+  ghSelectRepo: '選択 →',
+  ghNotYourSite: '自分のサイトではない？プレビューへ',
+  ghAdvancedShow: '▸ 詳細設定',
+  ghAdvancedHide: '▾ 詳細設定',
+  ghDeployHookLabel: 'Deploy Hook URL (Cloudflare / Vercel / Netlify)',
+  ghActiveBadge: '✓ 有効',
+  ghSafePrMode: '安全モード: 直接反映せずPull Requestを作成',
+  ghDisconnect: '切断',
+  ghErrReadOnly: '{repo} への書き込み権限がありません。サイト所有者のみ本番公開できます。',
+  ghErrMismatch: '{repo} は {site} と一致しません。プレビューモードを維持します。',
+  ghErrHookHttps: 'Deploy Hook URLは https:// で始まる必要があります',
+  ghToastVerified: '{site} → {repo} の認証と本番公開を有効化しました',
+  ghToastDisconnected: '{site} の接続を解除しました',
+  ghToastHookSaved: 'Deploy Hook URLを保存しました',
+  ghToastHookRemoved: 'Deploy Hook URLを削除しました',
+
+  publishLiveBtn: '本番公開 ({n})',
+  publishAllBtn: 'すべて公開 ({n})',
+  publishLiveCloudTooltip: '全デバイスへ約1秒で即時公開（0トークン）',
+  publishGithubTooltip: 'GitHubへ直接コミットして自動デプロイ（0トークン）',
+  stageLivePublishing: '{site} へ公開中...',
+  toastLivePublished: '{n}件の編集を本番公開しました (v{v}・1秒未満)！全デバイスに反映済。(Ctrl+Zで元に戻せます)',
+  toastLiveBrandPublished: 'ブランドキットを本番公開しました (v{v}・1秒未満)！(Ctrl+Zで元に戻せます)',
+  toastLiveReverted: '本番サイトを1秒未満で全世界ロールバックしました (Ctrl+Z)',
+  toastLiveNoChanges: '公開可能なスタイル・テキスト・AI編集が見つかりません。',
+  toastLiveFailed: 'Live Cloudへの公開に失敗しました。',
+  deployWarnTitle: 'GitHubのみに保存されました',
+  deployWarnBody: 'GitHub ({repo}) に保存しましたが、{site} で自動デプロイが実行されませんでした。即時1秒反映には「1行スクリプト」を使うか、詳細設定でDeploy Hook URLを追加してください。',
 };
 
 const KO: TranslationDict = {
@@ -1011,7 +1320,7 @@ const KO: TranslationDict = {
   onboardingStep4Title: '4. AI 연결 및 음성 입력:',
   onboardingStep4Body: '하단에서 AI(웹 계정 또는 API 키)를 선택하고, 요소를 드롭하거나 마이크로 지시하세요.',
   onboardingStep5Title: '5. 0-토큰 저장 및 배포:',
-  onboardingStep5Body: 'localhost에서는 코드 동기화, 라이브 사이트는 GitHub 원클릭으로 바로 배포 (여러 곳을 수정한 뒤 한 번에 저장하면 더 빠릅니다).',
+  onboardingStep5Body: 'localhost에서는 코드 동기화, 라이브 사이트는 1줄 스크립트(모든 웹 1초 반영) 또는 GitHub로 배포할 수 있습니다 (여러 수정 후 한 번에 저장하면 더 빠릅니다).',
   onboardingStep6Title: '6. 브랜드 키트:',
   onboardingStep6Body: '상단 팔레트 아이콘으로 페이지 색상을 스캔하고 프로젝트 전체에 동기화합니다.',
   onboardingTryPlayground: '라이브 Playground에서 바로 체험하기 ↗',
@@ -1206,13 +1515,90 @@ const KO: TranslationDict = {
   confirmSyncTitlePr: 'Pull Request를 열까요?',
   confirmSyncNoteLocal: '변경사항이 로컬 소스 파일에 직접 기록됩니다.',
   confirmSyncNoteLive: 'GitHub에 직접 커밋합니다. GitHub 자동 배포가 연결되어 있으면 약 30~60초 후 모든 기기에 반영됩니다.',
+  confirmSyncNoteLiveCloud: 'LensP Live Cloud를 통해 {site}에 약 1초 만에 전 세계 실시간 배포합니다. 모든 기기에 즉시 반영되며 Ctrl+Z로 언제든 되돌릴 수 있습니다.',
   confirmSyncNotePr: '새 브랜치를 만들고 안전하게 미리볼 Pull Request를 엽니다.',
+  confirmBadgeLiveCloud: 'Live · 즉시 1초 ({site})',
   confirmBrandKitSummary: '브랜드 키트 색상 및 토큰 {n}개 동기화',
   confirmCancel: '취소',
   confirmActionLocal: '지금 저장',
   confirmActionLive: '라이브 배포',
   confirmActionPr: 'PR 열기',
   confirmFooterHint: 'AI 토큰 0 · Ctrl+Z로 언제든 되돌릴 수 있습니다',
+
+  envPreviewLabel: '미리보기',
+  envLocalCodeLabel: '로컬 코드',
+  envLocalDescOnline: '수정사항을 로컬 파일에 바로 저장',
+  envLocalDescOffline: '브리지 오프라인 (클릭해 재시도)',
+  envOfflineLabel: '오프라인',
+  envPublishLiveLabel: '라이브 배포',
+  envInstantBadge: '즉시 1초',
+  envLiveCloudDesc: '모든 기기에 1초 만에 실시간 반영',
+  envGitHubDesc: '저장 시 GitHub에 자동 커밋',
+  envVerifyDesc: '소유권 확인 (1줄 스크립트 또는 GitHub)',
+  envEditLabel: '편집',
+  envConnectLabel: '연결',
+  envLiveInstantPill: 'Live · 즉시 1초',
+
+  liveTabScript: '⚡ 1줄 스크립트 (모든 웹)',
+  liveTabGithub: 'GitHub 저장소',
+  liveCloudNoticeTitle: '모든 웹사이트 지원 (1초 실시간 배포)',
+  liveCloudNoticeBody: 'GitHub 없이도 가능합니다. 사이트의 <head>에 스크립트 1줄만 한 번 붙여넣으면 소유권이 인증되고 모든 기기에 1초 만에 배포됩니다.',
+  liveCloudGenerating: '스크립트 생성 중...',
+  liveCloudGenerateBtn: '{site}용 1줄 스크립트 생성',
+  liveCloudStep1: '1. {site}의 <head>에 붙여넣기:',
+  liveCloudVerifiedBadge: '✓ 인증됨',
+  liveCloudCopyBtn: '복사',
+  liveCloudCopiedBtn: '복사됨!',
+  liveCloudStep2Btn: '2. 스크립트 확인 및 라이브 배포 켜기',
+  liveCloudStayPreview: '미리보기 유지',
+  liveCloudDisconnect: '초기화 / 연결 해제',
+  liveCloudErrGenerate: '라이브 스크립트를 생성하지 못했습니다.',
+  liveCloudErrConnect: 'LensP Live Cloud에 연결할 수 없습니다.',
+  liveCloudErrNotFound: '{site}에서 스크립트가 아직 감지되지 않았습니다. 사이트의 <head>에 1줄 <script>를 붙여넣고 저장/새로고침한 뒤 확인을 누르세요.',
+  liveCloudToastVerified: '{site} 라이브 스크립트 인증 완료! 1초 라이브 배포가 활성화되었습니다.',
+  liveCloudToastDisconnected: '{site} 라이브 스크립트 연결을 해제했습니다',
+
+  ghNoticeTitle: '{site} 소유권 확인',
+  ghNoticeBody: '이 기기에서 최초 1회만 확인합니다. 로그인 후 이 웹사이트와 일치하는 저장소를 선택하면 라이브 배포가 활성화됩니다.',
+  ghContinueBtn: 'GitHub로 계속하기',
+  ghContinueHint: '1회 로그인 · 웹사이트 저장소 선택 · 저장 시 자동 배포',
+  ghShowManualToken: '또는 GitHub 토큰 직접 붙여넣기',
+  ghHideManualToken: '수동 토큰 숨기기',
+  ghSignedIn: '✓ GitHub 로그인됨',
+  ghSwitchAccount: '계정 전환',
+  ghLoadReposBtn: '불러오기',
+  ghLoadingRepos: '저장소 목록 불러오는 중...',
+  ghPickRepoLabel: '연결할 웹사이트 저장소를 클릭하세요:',
+  ghReadOnly: '읽기 전용',
+  ghVerifying: '확인 중...',
+  ghSelectRepo: '선택 →',
+  ghNotYourSite: '내 사이트가 아닌가요? 미리보기 유지',
+  ghAdvancedShow: '▸ 고급 설정',
+  ghAdvancedHide: '▾ 고급 설정',
+  ghDeployHookLabel: 'Deploy Hook URL (Cloudflare / Vercel / Netlify)',
+  ghActiveBadge: '✓ 활성',
+  ghSafePrMode: '안전 모드: 바로 반영 대신 Pull Request 열기',
+  ghDisconnect: '연결 해제',
+  ghErrReadOnly: '{repo} 쓰기 권한이 없습니다. 사이트 소유자만 라이브 배포를 켤 수 있습니다.',
+  ghErrMismatch: '{repo} 저장소가 {site}와 일치하지 않습니다. 미리보기 모드를 유지합니다.',
+  ghErrHookHttps: 'Deploy Hook URL은 https://로 시작해야 합니다',
+  ghToastVerified: '{site} → {repo} 인증 및 라이브 배포가 활성화되었습니다',
+  ghToastDisconnected: '{site} 연결이 해제되었습니다',
+  ghToastHookSaved: 'Deploy Hook URL을 저장했습니다',
+  ghToastHookRemoved: 'Deploy Hook URL을 삭제했습니다',
+
+  publishLiveBtn: '라이브 배포 ({n})',
+  publishAllBtn: '모두 배포 ({n})',
+  publishLiveCloudTooltip: '모든 기기에 약 1초 만에 즉시 배포 (0 토큰)',
+  publishGithubTooltip: 'GitHub에 직접 커밋해 라이브 사이트 자동 배포 (0 토큰)',
+  stageLivePublishing: '{site}에 실시간 배포 중...',
+  toastLivePublished: '{n}개 수정을 라이브 배포했습니다 (v{v}, <1초)! 모든 기기에 즉시 반영됨. (Ctrl+Z로 되돌리기)',
+  toastLiveBrandPublished: '브랜드 키트를 라이브 배포했습니다 (v{v}, <1초)! (Ctrl+Z로 되돌리기)',
+  toastLiveReverted: '전 세계 라이브 사이트를 <1초 만에 되돌렸습니다 (Ctrl+Z)',
+  toastLiveNoChanges: '배포할 수 있는 스타일, 텍스트 또는 AI 수정사항이 없습니다.',
+  toastLiveFailed: 'Live Cloud 배포에 실패했습니다.',
+  deployWarnTitle: 'GitHub에만 저장됨',
+  deployWarnBody: 'GitHub ({repo})에 저장했지만 {site}의 자동 배포가 실행되지 않았습니다. 즉시 1초 배포를 위해 1줄 스크립트를 사용하거나 고급 설정에서 Deploy Hook URL을 추가하세요.',
 };
 
 const ZH: TranslationDict = {
@@ -1245,7 +1631,7 @@ const ZH: TranslationDict = {
   onboardingStep4Title: '4. 连接 AI 与语音：',
   onboardingStep4Body: '在底部选择 AI（网页账号或 API Key），支持拖拽组件入框或点击麦克风语音指令。',
   onboardingStep5Title: '5. 0-Token 保存与发布：',
-  onboardingStep5Body: '本地开发一键同步代码，线上站点通过 GitHub 一键发布并自动部署（建议多处修改完成后一次批量保存，速度更快）。',
+  onboardingStep5Body: '本地开发一键同步代码，线上站点通过 1 行脚本（任意网站 1 秒上线）或 GitHub 一键发布（建议多处修改后一次批量保存，速度更快）。',
   onboardingStep6Title: '6. 全站品牌风格：',
   onboardingStep6Body: '点击上方调色板图标扫描全站配色，并同步到整个项目。',
   onboardingTryPlayground: '打开在线 Playground 立即体验 ↗',
@@ -1439,14 +1825,91 @@ const ZH: TranslationDict = {
   confirmSyncTitleLive: '确认发布到线上网站？',
   confirmSyncTitlePr: '确认创建 Pull Request？',
   confirmSyncNoteLocal: '修改将直接写入您本地的项目源码文件。',
-  confirmSyncNoteLive: '将直接提交到 GitHub。若站点已开启 GitHub 自动部署（Cloudflare/Vercel/Netlify），约 30–60 秒后所有设备可见。',
+  confirmSyncNoteLive: '将直接提交到 GitHub。若站点已开启 GitHub 自动部署（Cloudflare/Vercel/Netlify），约 30-60 秒后所有设备可见。',
+  confirmSyncNoteLiveCloud: '通过 LensP Live Cloud 约 1 秒直推 {site} 全球生效，所有设备立即可见。随时按 Ctrl+Z 一键撤回。',
   confirmSyncNotePr: '将创建新分支并打开 Pull Request，供您安全预览后再合并。',
+  confirmBadgeLiveCloud: 'Live · 1秒上线 ({site})',
   confirmBrandKitSummary: '同步 {n} 种品牌配色与设计规范',
   confirmCancel: '取消',
   confirmActionLocal: '立即同步',
   confirmActionLive: '发布上线',
   confirmActionPr: '创建 PR',
   confirmFooterHint: '0 AI Token · 随时按 Ctrl+Z 撤回',
+
+  envPreviewLabel: '预览',
+  envLocalCodeLabel: '本地代码',
+  envLocalDescOnline: '将修改直接保存到本地文件',
+  envLocalDescOffline: '本地桥接未运行（点击重试）',
+  envOfflineLabel: '未连接',
+  envPublishLiveLabel: '发布上线',
+  envInstantBadge: '1秒上线',
+  envLiveCloudDesc: '所有设备 1 秒实时生效',
+  envGitHubDesc: '保存时自动提交到 GitHub',
+  envVerifyDesc: '验证站长权限（1 行脚本或 GitHub）',
+  envEditLabel: '编辑',
+  envConnectLabel: '连接',
+  envLiveInstantPill: 'Live · 1秒上线',
+
+  liveTabScript: '⚡ 1行脚本 (任意网站)',
+  liveTabGithub: 'GitHub 仓库',
+  liveCloudNoticeTitle: '支持任意网站（1 秒实时发布）',
+  liveCloudNoticeBody: '无需 GitHub。只需将 1 行 script 标签粘贴到网站的 <head> 中一次即可验证站长权限，1 秒同步至所有设备。',
+  liveCloudGenerating: '正在生成脚本...',
+  liveCloudGenerateBtn: '为 {site} 生成 1 行脚本',
+  liveCloudStep1: '1. 粘贴到 {site} 的 <head> 中：',
+  liveCloudVerifiedBadge: '✓ 已验证',
+  liveCloudCopyBtn: '复制',
+  liveCloudCopiedBtn: '已复制!',
+  liveCloudStep2Btn: '2. 验证脚本并开启发布上线',
+  liveCloudStayPreview: '保持预览模式',
+  liveCloudDisconnect: '重置 / 断开',
+  liveCloudErrGenerate: '无法生成实时脚本。',
+  liveCloudErrConnect: '无法连接到 LensP Live Cloud。',
+  liveCloudErrNotFound: '尚未在 {site} 检测到脚本。请将 1 行 <script> 粘贴到网站 <head> 中，保存或刷新页面后再点击验证。',
+  liveCloudToastVerified: '已验证 {site} 的实时脚本！1 秒发布上线已启用。',
+  liveCloudToastDisconnected: '已断开 {site} 的实时脚本',
+
+  ghNoticeTitle: '验证 {site} 的站长权限',
+  ghNoticeBody: '此设备仅验证一次。登录并选择与当前网站匹配的仓库即可开启发布上线。',
+  ghContinueBtn: '使用 GitHub 登录',
+  ghContinueHint: '一次登录 · 选择网站仓库 · 保存自动部署',
+  ghShowManualToken: '或手动粘贴 GitHub Token',
+  ghHideManualToken: '隐藏手动 Token 输入',
+  ghSignedIn: '✓ 已登录 GitHub',
+  ghSwitchAccount: '切换账号',
+  ghLoadReposBtn: '加载',
+  ghLoadingRepos: '正在加载您的仓库...',
+  ghPickRepoLabel: '点击选择此网站对应的仓库：',
+  ghReadOnly: '只读',
+  ghVerifying: '验证中...',
+  ghSelectRepo: '选择 →',
+  ghNotYourSite: '不是你的网站？保持预览',
+  ghAdvancedShow: '▸ 高级设置',
+  ghAdvancedHide: '▾ 高级设置',
+  ghDeployHookLabel: 'Deploy Hook URL (Cloudflare / Vercel / Netlify)',
+  ghActiveBadge: '✓ 已启用',
+  ghSafePrMode: '安全模式：打开 Pull Request 而不是直接上线',
+  ghDisconnect: '断开连接',
+  ghErrReadOnly: '您没有 {repo} 的写入权限。仅网站所有者可开启发布上线。',
+  ghErrMismatch: '{repo} 与 {site} 不匹配，继续保持预览模式。',
+  ghErrHookHttps: 'Deploy Hook URL 必须以 https:// 开头',
+  ghToastVerified: '已验证并开启 {site} → {repo} 的发布上线',
+  ghToastDisconnected: '已断开 {site}',
+  ghToastHookSaved: '已保存 Deploy Hook URL',
+  ghToastHookRemoved: '已移除 Deploy Hook URL',
+
+  publishLiveBtn: '发布上线 ({n})',
+  publishAllBtn: '全部发布 ({n})',
+  publishLiveCloudTooltip: '约 1 秒全球同步至所有设备（0 Token）',
+  publishGithubTooltip: '直接提交至 GitHub 自动部署线上站点（0 Token）',
+  stageLivePublishing: '正在发布至 {site}...',
+  toastLivePublished: '已将 {n} 项修改发布上线 (v{v}，1秒内)！所有设备立即可见。(按 Ctrl+Z 撤回)',
+  toastLiveBrandPublished: '品牌风格已发布上线 (v{v}，1秒内)！(按 Ctrl+Z 撤回)',
+  toastLiveReverted: '已在 1 秒内全球撤回线上站点修改 (Ctrl+Z)',
+  toastLiveNoChanges: '未找到可发布的样式、文本或 AI 修改。',
+  toastLiveFailed: 'Live Cloud 发布失败。',
+  deployWarnTitle: '仅保存到 GitHub',
+  deployWarnBody: '已提交至 GitHub ({repo})，但 {site} 未触发自动部署。请切换到「1行脚本」实现 1 秒实时生效，或在高级设置中添加 Deploy Hook URL。',
 };
 
 const ES: TranslationDict = {
@@ -1479,7 +1942,7 @@ const ES: TranslationDict = {
   onboardingStep4Title: '4. Conectar IA y Voz:',
   onboardingStep4Body: 'Elige tu IA abajo (cuenta Web o API Key), arrastra componentes o dicta con el Mic.',
   onboardingStep5Title: '5. Guardar sin Tokens:',
-  onboardingStep5Body: 'Sincroniza en localhost o conecta GitHub en 1 clic para publicar directo a tu sitio (agrupa varios cambios y guarda una sola vez para ir más rápido).',
+  onboardingStep5Body: 'Sincroniza en localhost o activa Publicar en vivo (1 línea Script en 1s para cualquier web, o GitHub) y agrupa cambios para ir más rápido.',
   onboardingStep6Title: '6. Estilo global:',
   onboardingStep6Body: 'Pulsa el icono de paleta arriba para escanear los colores del sitio y sincronizar todo el proyecto.',
   onboardingTryPlayground: 'Probar en el Playground en vivo ↗',
@@ -1673,14 +2136,91 @@ const ES: TranslationDict = {
   confirmSyncTitleLive: '¿Confirmar publicación en vivo?',
   confirmSyncTitlePr: '¿Confirmar creación de Pull Request?',
   confirmSyncNoteLocal: 'Los cambios se escribirán directamente en tus archivos locales.',
-  confirmSyncNoteLive: 'Se enviará directo a GitHub. Todos los visitantes verán el cambio en ~30–60s si tu sitio tiene Auto-Deploy de GitHub.',
+  confirmSyncNoteLive: 'Se enviará directo a GitHub. Todos los visitantes verán el cambio en ~30-60s si tu sitio tiene Auto-Deploy de GitHub.',
+  confirmSyncNoteLiveCloud: 'Se publica directamente en {site} en ~1 segundo vía LensP Live Cloud. Todos los dispositivos verán los cambios al instante. Pulsa Ctrl+Z cuando quieras para revertir.',
   confirmSyncNotePr: 'Se creará una rama nueva y un Pull Request para previsualizar con seguridad.',
+  confirmBadgeLiveCloud: 'Live · Al instante 1s ({site})',
   confirmBrandKitSummary: 'Sincronizar {n} colores y tokens de Estilo',
   confirmCancel: 'Cancelar',
   confirmActionLocal: 'Sincronizar',
   confirmActionLive: 'Publicar',
   confirmActionPr: 'Abrir PR',
   confirmFooterHint: '0 tokens IA · Pulsa Ctrl+Z cuando quieras para deshacer',
+
+  envPreviewLabel: 'Vista previa',
+  envLocalCodeLabel: 'Código local',
+  envLocalDescOnline: 'Guardar cambios directo en archivos locales',
+  envLocalDescOffline: 'Puente desconectado (clic para reintentar)',
+  envOfflineLabel: 'Sin conexión',
+  envPublishLiveLabel: 'Publicar en vivo',
+  envInstantBadge: 'Al instante 1s',
+  envLiveCloudDesc: 'Actualización en 1 segundo en todos los dispositivos',
+  envGitHubDesc: 'Hace commit en GitHub al guardar',
+  envVerifyDesc: 'Verificar propiedad (1 línea Script o GitHub)',
+  envEditLabel: 'Editar',
+  envConnectLabel: 'Conectar',
+  envLiveInstantPill: 'Live · Al instante 1s',
+
+  liveTabScript: '⚡ 1 línea Script (Cualquier web)',
+  liveTabGithub: 'Repo GitHub',
+  liveCloudNoticeTitle: 'Funciona en CUALQUIER web (publicación en 1s)',
+  liveCloudNoticeBody: 'Sin GitHub. Pega 1 etiqueta script en el <head> de tu sitio una sola vez para verificar tu propiedad y publicar en 1 segundo en todos los dispositivos.',
+  liveCloudGenerating: 'Generando script...',
+  liveCloudGenerateBtn: 'Generar Script de 1 línea para {site}',
+  liveCloudStep1: '1. Pega en el <head> de {site}:',
+  liveCloudVerifiedBadge: '✓ Verificado',
+  liveCloudCopyBtn: 'Copiar',
+  liveCloudCopiedBtn: '¡Copiado!',
+  liveCloudStep2Btn: '2. Verificar Script y activar Publicar en vivo',
+  liveCloudStayPreview: 'Seguir en Vista previa',
+  liveCloudDisconnect: 'Reiniciar / Desconectar',
+  liveCloudErrGenerate: 'No se pudo generar el Live Script.',
+  liveCloudErrConnect: 'No se pudo conectar con LensP Live Cloud.',
+  liveCloudErrNotFound: 'Aún no se detecta el script en {site}. Pega la línea <script> en el <head> de tu sitio, guarda o recarga la página y pulsa Verificar.',
+  liveCloudToastVerified: '¡Live Script verificado en {site}! Publicación en 1s activada.',
+  liveCloudToastDisconnected: 'Live Script desconectado para {site}',
+
+  ghNoticeTitle: 'Verificar propiedad de {site}',
+  ghNoticeBody: 'Se solicita una vez en este dispositivo. Inicia sesión y elige el repositorio de esta web para activar Publicar en vivo.',
+  ghContinueBtn: 'Continuar con GitHub',
+  ghContinueHint: 'Inicia sesión una vez · elige tu repo · autodespliegue al guardar',
+  ghShowManualToken: 'O pega un token de GitHub manualmente',
+  ghHideManualToken: 'Ocultar token manual',
+  ghSignedIn: '✓ Sesión iniciada en GitHub',
+  ghSwitchAccount: 'Cambiar cuenta',
+  ghLoadReposBtn: 'Cargar',
+  ghLoadingRepos: 'Cargando tus repositorios...',
+  ghPickRepoLabel: 'Haz clic en el repositorio de tu sitio:',
+  ghReadOnly: 'Solo lectura',
+  ghVerifying: 'Verificando...',
+  ghSelectRepo: 'Elegir →',
+  ghNotYourSite: '¿No es tu sitio? Seguir en Vista previa',
+  ghAdvancedShow: '▸ Avanzado',
+  ghAdvancedHide: '▾ Avanzado',
+  ghDeployHookLabel: 'Deploy Hook URL (Cloudflare / Vercel / Netlify)',
+  ghActiveBadge: '✓ Activo',
+  ghSafePrMode: 'Modo seguro: abrir Pull Request en vez de publicar directo',
+  ghDisconnect: 'Desconectar',
+  ghErrReadOnly: 'Sin permiso de escritura en {repo}. Solo el propietario puede publicar en vivo.',
+  ghErrMismatch: '{repo} no coincide con {site}. Se mantiene Vista previa.',
+  ghErrHookHttps: 'La Deploy Hook URL debe empezar por https://',
+  ghToastVerified: 'Verificado y activado Publicar en vivo para {site} → {repo}',
+  ghToastDisconnected: 'Desconectado {site}',
+  ghToastHookSaved: 'Deploy Hook URL guardada',
+  ghToastHookRemoved: 'Deploy Hook URL eliminada',
+
+  publishLiveBtn: 'Publicar ({n})',
+  publishAllBtn: 'Publicar todo ({n})',
+  publishLiveCloudTooltip: 'Publica en vivo en todos los dispositivos en ~1 segundo (0 tokens)',
+  publishGithubTooltip: 'Hace commit directo en GitHub para autodesplegar tu sitio (0 tokens)',
+  stageLivePublishing: 'Publicando en vivo en {site}...',
+  toastLivePublished: '¡{n} cambios publicados en vivo (v{v}) en <1s! Visible ya en todos los dispositivos. (Ctrl+Z para revertir)',
+  toastLiveBrandPublished: '¡Estilo de Marca publicado en vivo (v{v}) en <1s! (Ctrl+Z para revertir)',
+  toastLiveReverted: 'Sitio en vivo revertido globalmente en <1s (Ctrl+Z)',
+  toastLiveNoChanges: 'No se encontraron cambios de estilo, texto o IA para publicar.',
+  toastLiveFailed: 'Error al publicar en Live Cloud.',
+  deployWarnTitle: 'Guardado solo en GitHub',
+  deployWarnBody: 'Guardado en GitHub ({repo}), pero no se ejecutó Auto-Deploy en {site}. Usa 1 línea Script para publicar en 1s al instante, o añade una Deploy Hook URL en Avanzado.',
 };
 
 export const TRANSLATIONS: Record<LensPLocale, TranslationDict> = {
