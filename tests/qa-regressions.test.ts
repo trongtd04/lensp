@@ -32,7 +32,7 @@ describe('SDET QA Regression Suite', () => {
     const qEmpty = computeQuotaWindows(undefined);
     expect(qEmpty.fiveHourPct).toBe(100);
     expect(qEmpty.weeklyPct).toBe(100);
-    expect(qEmpty.fiveHourResetLabel).toBe('Sẵn sàng');
+    expect(qEmpty.fiveHourResetLabel).toBe('Ready');
 
     const qUsed = computeQuotaWindows({
       requestsInSession: 5,

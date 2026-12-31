@@ -18,21 +18,21 @@ export const BRAND_KIT_TEMPLATES: BrandKitTemplate[] = [
     name: 'Dark SaaS',
     previewSwatches: ['#09090B', '#3B82F6', '#F4F4F5'],
     colors: [
-      { id: 'c_primary', label: 'Màu chính', cssVar: '--ds-primary', value: '#3B82F6' },
-      { id: 'c_bg', label: 'Màu nền', cssVar: '--ds-bg', value: '#09090B' },
-      { id: 'c_surface', label: 'Màu khung', cssVar: '--ds-surface', value: '#18181B' },
-      { id: 'c_text', label: 'Màu chữ', cssVar: '--ds-text', value: '#F4F4F5' },
-      { id: 'c_accent', label: 'Màu nhấn', cssVar: '--ds-accent', value: '#60A5FA' },
+      { id: 'c_primary', label: 'Primary', cssVar: '--ds-primary', value: '#3B82F6' },
+      { id: 'c_bg', label: 'Background', cssVar: '--ds-bg', value: '#09090B' },
+      { id: 'c_surface', label: 'Surface', cssVar: '--ds-surface', value: '#18181B' },
+      { id: 'c_text', label: 'Text', cssVar: '--ds-text', value: '#F4F4F5' },
+      { id: 'c_accent', label: 'Accent', cssVar: '--ds-accent', value: '#60A5FA' },
     ],
     radii: [
-      { id: 'r_sm', label: 'Nhỏ', cssVar: '--ds-radius-sm', value: '6px' },
-      { id: 'r_md', label: 'Vừa', cssVar: '--ds-radius-md', value: '12px' },
-      { id: 'r_lg', label: 'Lớn', cssVar: '--ds-radius-lg', value: '20px' },
+      { id: 'r_sm', label: 'Small', cssVar: '--ds-radius-sm', value: '6px' },
+      { id: 'r_md', label: 'Medium', cssVar: '--ds-radius-md', value: '12px' },
+      { id: 'r_lg', label: 'Large', cssVar: '--ds-radius-lg', value: '20px' },
     ],
     fontSizes: [
-      { id: 'f_h1', label: 'Tiêu đề lớn', cssVar: '--ds-text-h1', value: '48px' },
-      { id: 'f_h2', label: 'Tiêu đề nhỏ', cssVar: '--ds-text-h2', value: '24px' },
-      { id: 'f_body', label: 'Chữ thường', cssVar: '--ds-text-body', value: '15px' },
+      { id: 'f_h1', label: 'Heading 1', cssVar: '--ds-text-h1', value: '48px' },
+      { id: 'f_h2', label: 'Heading 2', cssVar: '--ds-text-h2', value: '24px' },
+      { id: 'f_body', label: 'Body', cssVar: '--ds-text-body', value: '15px' },
     ],
   },
   {
@@ -40,21 +40,21 @@ export const BRAND_KIT_TEMPLATES: BrandKitTemplate[] = [
     name: 'Light Minimal',
     previewSwatches: ['#FFFFFF', '#111827', '#2563EB'],
     colors: [
-      { id: 'c_primary', label: 'Màu chính', cssVar: '--ds-primary', value: '#2563EB' },
-      { id: 'c_bg', label: 'Màu nền', cssVar: '--ds-bg', value: '#FFFFFF' },
-      { id: 'c_surface', label: 'Màu khung', cssVar: '--ds-surface', value: '#F4F4F5' },
-      { id: 'c_text', label: 'Màu chữ', cssVar: '--ds-text', value: '#111827' },
-      { id: 'c_accent', label: 'Màu nhấn', cssVar: '--ds-accent', value: '#10B981' },
+      { id: 'c_primary', label: 'Primary', cssVar: '--ds-primary', value: '#2563EB' },
+      { id: 'c_bg', label: 'Background', cssVar: '--ds-bg', value: '#FFFFFF' },
+      { id: 'c_surface', label: 'Surface', cssVar: '--ds-surface', value: '#F4F4F5' },
+      { id: 'c_text', label: 'Text', cssVar: '--ds-text', value: '#111827' },
+      { id: 'c_accent', label: 'Accent', cssVar: '--ds-accent', value: '#10B981' },
     ],
     radii: [
-      { id: 'r_sm', label: 'Nhỏ', cssVar: '--ds-radius-sm', value: '6px' },
-      { id: 'r_md', label: 'Vừa', cssVar: '--ds-radius-md', value: '12px' },
-      { id: 'r_lg', label: 'Lớn', cssVar: '--ds-radius-lg', value: '24px' },
+      { id: 'r_sm', label: 'Small', cssVar: '--ds-radius-sm', value: '6px' },
+      { id: 'r_md', label: 'Medium', cssVar: '--ds-radius-md', value: '12px' },
+      { id: 'r_lg', label: 'Large', cssVar: '--ds-radius-lg', value: '24px' },
     ],
     fontSizes: [
-      { id: 'f_h1', label: 'Tiêu đề lớn', cssVar: '--ds-text-h1', value: '44px' },
-      { id: 'f_h2', label: 'Tiêu đề nhỏ', cssVar: '--ds-text-h2', value: '22px' },
-      { id: 'f_body', label: 'Chữ thường', cssVar: '--ds-text-body', value: '15px' },
+      { id: 'f_h1', label: 'Heading 1', cssVar: '--ds-text-h1', value: '44px' },
+      { id: 'f_h2', label: 'Heading 2', cssVar: '--ds-text-h2', value: '22px' },
+      { id: 'f_body', label: 'Body', cssVar: '--ds-text-body', value: '15px' },
     ],
   },
   {
@@ -62,21 +62,21 @@ export const BRAND_KIT_TEMPLATES: BrandKitTemplate[] = [
     name: 'Vibrant Studio',
     previewSwatches: ['#0F0A1E', '#8B5CF6', '#34D399'],
     colors: [
-      { id: 'c_primary', label: 'Màu chính', cssVar: '--ds-primary', value: '#8B5CF6' },
-      { id: 'c_bg', label: 'Màu nền', cssVar: '--ds-bg', value: '#0F0A1E' },
-      { id: 'c_surface', label: 'Màu khung', cssVar: '--ds-surface', value: '#1C1433' },
-      { id: 'c_text', label: 'Màu chữ', cssVar: '--ds-text', value: '#F5F3FF' },
-      { id: 'c_accent', label: 'Màu nhấn', cssVar: '--ds-accent', value: '#34D399' },
+      { id: 'c_primary', label: 'Primary', cssVar: '--ds-primary', value: '#8B5CF6' },
+      { id: 'c_bg', label: 'Background', cssVar: '--ds-bg', value: '#0F0A1E' },
+      { id: 'c_surface', label: 'Surface', cssVar: '--ds-surface', value: '#1C1433' },
+      { id: 'c_text', label: 'Text', cssVar: '--ds-text', value: '#F5F3FF' },
+      { id: 'c_accent', label: 'Accent', cssVar: '--ds-accent', value: '#34D399' },
     ],
     radii: [
-      { id: 'r_sm', label: 'Nhỏ', cssVar: '--ds-radius-sm', value: '8px' },
-      { id: 'r_md', label: 'Vừa', cssVar: '--ds-radius-md', value: '16px' },
-      { id: 'r_lg', label: 'Lớn', cssVar: '--ds-radius-lg', value: '28px' },
+      { id: 'r_sm', label: 'Small', cssVar: '--ds-radius-sm', value: '8px' },
+      { id: 'r_md', label: 'Medium', cssVar: '--ds-radius-md', value: '16px' },
+      { id: 'r_lg', label: 'Large', cssVar: '--ds-radius-lg', value: '28px' },
     ],
     fontSizes: [
-      { id: 'f_h1', label: 'Tiêu đề lớn', cssVar: '--ds-text-h1', value: '52px' },
-      { id: 'f_h2', label: 'Tiêu đề nhỏ', cssVar: '--ds-text-h2', value: '26px' },
-      { id: 'f_body', label: 'Chữ thường', cssVar: '--ds-text-body', value: '16px' },
+      { id: 'f_h1', label: 'Heading 1', cssVar: '--ds-text-h1', value: '52px' },
+      { id: 'f_h2', label: 'Heading 2', cssVar: '--ds-text-h2', value: '26px' },
+      { id: 'f_body', label: 'Body', cssVar: '--ds-text-body', value: '16px' },
     ],
   },
 ];
@@ -452,11 +452,11 @@ export async function scanWholeSiteBrandKit(
   const textHex = baseline.text;
 
   const scannedColors: BrandColorItem[] = [
-    { id: 'c_primary', label: 'Màu chính', cssVar: '--ds-primary', value: primaryHex, originalValue: primaryHex },
-    { id: 'c_bg', label: 'Màu nền', cssVar: '--ds-bg', value: bgHex, originalValue: bgHex },
-    { id: 'c_surface', label: 'Màu khung', cssVar: '--ds-surface', value: surfaceHex, originalValue: surfaceHex },
-    { id: 'c_text', label: 'Màu chữ', cssVar: '--ds-text', value: textHex, originalValue: textHex },
-    { id: 'c_accent', label: 'Màu nhấn', cssVar: '--ds-accent', value: accentHex, originalValue: accentHex },
+    { id: 'c_primary', label: 'Primary', cssVar: '--ds-primary', value: primaryHex, originalValue: primaryHex },
+    { id: 'c_bg', label: 'Background', cssVar: '--ds-bg', value: bgHex, originalValue: bgHex },
+    { id: 'c_surface', label: 'Surface', cssVar: '--ds-surface', value: surfaceHex, originalValue: surfaceHex },
+    { id: 'c_text', label: 'Text', cssVar: '--ds-text', value: textHex, originalValue: textHex },
+    { id: 'c_accent', label: 'Accent', cssVar: '--ds-accent', value: accentHex, originalValue: accentHex },
   ];
 
   const sortedRadii = [...radiusCounts.entries()]
@@ -468,15 +468,15 @@ export async function scanWholeSiteBrandKit(
   const rLg = sortedRadii[sortedRadii.length - 1] ?? '20px';
 
   const radii: BrandScaleItem[] = [
-    { id: 'r_sm', label: 'Nhỏ', cssVar: '--ds-radius-sm', value: rSm, originalValue: rSm },
-    { id: 'r_md', label: 'Vừa', cssVar: '--ds-radius-md', value: rMd, originalValue: rMd },
-    { id: 'r_lg', label: 'Lớn', cssVar: '--ds-radius-lg', value: rLg, originalValue: rLg },
+    { id: 'r_sm', label: 'Small', cssVar: '--ds-radius-sm', value: rSm, originalValue: rSm },
+    { id: 'r_md', label: 'Medium', cssVar: '--ds-radius-md', value: rMd, originalValue: rMd },
+    { id: 'r_lg', label: 'Large', cssVar: '--ds-radius-lg', value: rLg, originalValue: rLg },
   ];
 
   const fontSizes: BrandScaleItem[] = [
-    { id: 'f_h1', label: 'Tiêu đề lớn', cssVar: '--ds-text-h1', value: h1Size, originalValue: h1Size },
-    { id: 'f_h2', label: 'Tiêu đề nhỏ', cssVar: '--ds-text-h2', value: h2Size, originalValue: h2Size },
-    { id: 'f_body', label: 'Chữ thường', cssVar: '--ds-text-body', value: bodySize, originalValue: bodySize },
+    { id: 'f_h1', label: 'Heading 1', cssVar: '--ds-text-h1', value: h1Size, originalValue: h1Size },
+    { id: 'f_h2', label: 'Heading 2', cssVar: '--ds-text-h2', value: h2Size, originalValue: h2Size },
+    { id: 'f_body', label: 'Body', cssVar: '--ds-text-body', value: bodySize, originalValue: bodySize },
   ];
 
   return {
@@ -505,7 +505,7 @@ export function parseBrandKitFile(siteKey: string, filename: string, content: st
     if (colors.some((c) => c.label.toLowerCase() === label.toLowerCase())) return;
     colors.push({
       id: `c_${colors.length}_${Date.now().toString(36)}`,
-      label: label.trim() || `Màu ${colors.length + 1}`,
+      label: label.trim() || `Color ${colors.length + 1}`,
       cssVar: explicitVar || slugifyCssVar('color', label, colors.length + 1),
       value: hex,
     });
@@ -525,7 +525,7 @@ export function parseBrandKitFile(siteKey: string, filename: string, content: st
     if (!/^\d+(?:\.\d+)?(px|rem)$/i.test(val.trim())) return;
     fontSizes.push({
       id: `f_${fontSizes.length}_${Date.now().toString(36)}`,
-      label: label.trim() || `Chữ ${fontSizes.length + 1}`,
+      label: label.trim() || `Font ${fontSizes.length + 1}`,
       cssVar: explicitVar || slugifyCssVar('text', label, fontSizes.length + 1),
       value: val.trim(),
     });
@@ -600,7 +600,7 @@ export function parseBrandKitFile(siteKey: string, filename: string, content: st
           .replace(/[:`*|]+/g, ' ')
           .trim()
           .slice(0, 28);
-        pushColor(label || `Màu ${colors.length + 1}`, hexMatch[0]);
+        pushColor(label || `Color ${colors.length + 1}`, hexMatch[0]);
         continue;
       }
       const pxMatch = line.match(/(\d+(?:\.\d+)?px)/i);
@@ -612,9 +612,9 @@ export function parseBrandKitFile(siteKey: string, filename: string, content: st
           .trim()
           .slice(0, 24);
         if (/bo|radius|round/i.test(line)) {
-          pushRadius(label || 'Bo góc', pxMatch[1]);
+          pushRadius(label || 'Radius', pxMatch[1]);
         } else if (/chữ|font|text|tiêu đề|heading|body/i.test(line)) {
-          pushFont(label || 'Cỡ chữ', pxMatch[1]);
+          pushFont(label || 'Font size', pxMatch[1]);
         }
       }
     }
@@ -674,7 +674,7 @@ export function buildBrandKitPromptContext(kit: BrandKit | null): string {
   if (!kit || kit.colors.length === 0) return '';
   const colorSummary = kit.colors.map((c) => `${c.label}: ${c.value} (${c.cssVar})`).join(' | ');
   const radiusSummary = kit.radii.map((r) => `${r.label}: ${r.value}`).join(' | ');
-  return `[LensP Project Brand Kit]\n- Colors: ${colorSummary}\n- Radius: ${radiusSummary}\n(Hãy ưu tiên dùng đúng bảng màu & bo góc này khi chỉnh sửa UI.)`;
+  return `[LensP Project Brand Kit]\n- Colors: ${colorSummary}\n- Radius: ${radiusSummary}\n(Prioritize using this color palette and radius scale when updating UI.)`;
 }
 
 /**

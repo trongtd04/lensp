@@ -67,4 +67,11 @@ describe('i18n multi-language system (6 languages)', () => {
       expect(getLocaleMeta(code).speechLang).toBe(expectedSpeech);
     }
   });
+
+  it('contains zero leaked Vietnamese diacritics in English dictionary', () => {
+    const viRegex = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+    for (const [key, val] of Object.entries(TRANSLATIONS.en)) {
+      expect(viRegex.test(val), `Leaked Vietnamese in en.${key}: ${val}`).toBe(false);
+    }
+  });
 });

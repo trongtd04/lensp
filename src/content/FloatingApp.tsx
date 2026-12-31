@@ -309,7 +309,7 @@ export function FloatingApp({
     (selector: string, focusProperty?: SupportedCssProperty) => {
       const ok = picker.selectBySelector(selector);
       if (!ok) {
-        showToast('Không tìm thấy phần tử này trên trang hiện tại.');
+        showToast('Element not found on the current page.');
         return;
       }
       let nextTab: FeaturePanelTab = null;
@@ -404,7 +404,7 @@ export function FloatingApp({
         pushHistory({
           kind: 'brand_kit',
           prevKit: brandKit ? structuredClone(brandKit) : null,
-          label: 'đổi Phong cách',
+          label: 'Brand Kit update',
         });
         lastBrandUndoPushRef.current = now;
       }
@@ -428,7 +428,7 @@ export function FloatingApp({
       mergeBrandKitIntoTokens(scanned);
       await saveBrandKit(siteKey, scanned);
       showToast(
-        `Đã quét ${scanned.colors.length} màu thật trên ${scanned.scannedPagesCount ?? 1} trang (0 token)`,
+        `Scanned ${scanned.colors.length} colors across ${scanned.scannedPagesCount ?? 1} page(s) (0 tokens)`,
       );
     } finally {
       setScanningBrandKit(false);
@@ -658,7 +658,7 @@ export function FloatingApp({
               kind: 'brand_kit',
               prevKit: brandKit ? structuredClone(brandKit) : null,
               syncedFiles: writtenPaths,
-              label: 'đồng bộ Phong cách xuống code',
+              label: 'Brand Kit code sync',
             });
             // Reset originalValue -> value after syncing to source so future edits remap cleanly
             const postSyncKit: BrandKit = {
@@ -668,12 +668,12 @@ export function FloatingApp({
             setBrandKit(postSyncKit);
             setBrandKitDirty(false);
             await saveBrandKit(siteKey, postSyncKit);
-            showToast(`Đã đồng bộ Phong cách xuống ${writtenPaths.length} file code! (Ctrl+Z để hoàn tác)`);
+            showToast(`Synced Brand Kit to ${writtenPaths.length} file(s)! (Ctrl+Z to undo)`);
             return;
           }
         }
         setBrandKitDirty(false);
-        showToast('Đã lưu Phong cách cho toàn dự án!');
+        showToast('Saved Brand Kit for this project!');
       } finally {
         setSyncingBrandKit(false);
       }
@@ -756,7 +756,7 @@ export function FloatingApp({
         projects: { ...baseRegistry.projects, [created.id]: created },
         siteBindings: { ...baseRegistry.siteBindings, [siteKey]: created.id },
       };
-      await commitRegistry(next, `Đã tự tạo dự án "${created.name}"`);
+      await commitRegistry(next, `Created project "${created.name}"`);
       return { registry: next, project: created };
     },
     [commitRegistry, siteKey],
@@ -796,7 +796,7 @@ export function FloatingApp({
         window.removeEventListener('pointerup', onUp, true);
         if (moved && isPointOverPromptBox(e.clientX, e.clientY)) {
           setAttachedChips((prev) => {
-            pushHistory({ kind: 'chips', prevChips: prev, label: 'thả chip vào Prompt' });
+            pushHistory({ kind: 'chips', prevChips: prev, label: 'drop chip to Prompt' });
             return [...prev, chip];
           });
         }
@@ -827,7 +827,7 @@ export function FloatingApp({
         list.length > 1
           ? {
               id: `comp_multi_${Date.now().toString(36)}`,
-              label: `${list.length} components đã chọn`,
+              label: `${list.length} components selected`,
               snippet: buildMultiComponentDragSnippet(list),
               kind: 'component',
             }
@@ -872,7 +872,7 @@ export function FloatingApp({
         ...registry,
         disabledSites: { ...registry.disabledSites, [siteKey]: nextDisabled },
       },
-      nextDisabled ? 'Đã vô hiệu hóa chỉnh sửa trên trang này' : 'Đã bật lại chỉnh sửa trên trang này',
+      nextDisabled ? 'Editing disabled on this site' : 'Editing re-enabled on this site',
     );
   };
 
@@ -1015,8 +1015,8 @@ export function FloatingApp({
       );
       showToast(
         payload.tokenName
-          ? `Đã chỉnh ${payload.tokenName} (${payload.value}) · Bấm Sync Code để lưu`
-          : `Đã chỉnh ${payload.property}: ${payload.value} · Bấm Sync Code để lưu`,
+          ? `Updated ${payload.tokenName} (${payload.value}) · Click Save/Publish`
+          : `Updated ${payload.property}: ${payload.value} · Click Save/Publish`,
       );
     });
     return () => {
@@ -1451,8 +1451,8 @@ export function FloatingApp({
         codeSyncRestoreTimerRef.current = window.setTimeout(restorePreview, 320);
         showToast(
           res?.ok
-            ? `Đã hoàn tác ${entry.label} (${entry.filePath}) — bấm Ctrl+Z tiếp để lùi từng bước UI`
-            : 'Đã khôi phục trạng thái chỉnh UI trước Sync (Ctrl+Z)',
+            ? `Reverted ${entry.label} (${entry.filePath}) · Press Ctrl+Z again to undo UI`
+            : 'Restored UI edits before Sync (Ctrl+Z)',
         );
       } finally {
         undoInFlightRef.current = false;
@@ -1498,13 +1498,13 @@ export function FloatingApp({
             .filter((item) => item.changes.length > 0),
         );
       }
-      showToast(`Đã hoàn tác ${entry.property} (Ctrl+Z · Ctrl+Y để làm lại)`);
+      showToast(`Undid ${entry.property} (Ctrl+Z · Ctrl+Y to redo)`);
       return;
     }
 
     if (entry.kind === 'selection') {
       if (picker.undoSelection()) {
-        showToast('Đã quay lại vùng chọn trước (Ctrl+Z)');
+        showToast('Restored previous selection (Ctrl+Z)');
       }
       return;
     }
@@ -1517,7 +1517,7 @@ export function FloatingApp({
         label: entry.label,
       });
       setAttachedChips(entry.prevChips);
-      showToast(`Đã hoàn tác ${entry.label} (Ctrl+Z)`);
+      showToast(`Undid ${entry.label} (Ctrl+Z)`);
       return;
     }
 
@@ -1544,7 +1544,7 @@ export function FloatingApp({
       picker.refreshSelectedOverlay();
       persistQueue(() => entry.prevQueue);
       setAttachedChips(entry.prevChips);
-      showToast(`Đã hoàn tác ${entry.label} (Ctrl+Z)`);
+      showToast(`Undid ${entry.label} (Ctrl+Z)`);
       return;
     }
 
@@ -1573,7 +1573,7 @@ export function FloatingApp({
         mergeBrandKitIntoTokens(entry.prevKit);
         void saveBrandKit(siteKey, entry.prevKit);
       }
-      showToast(`Đã hoàn tác ${entry.label} (Ctrl+Z)`);
+      showToast(`Undid ${entry.label} (Ctrl+Z)`);
     }
   }, [attachedChips, brandKit, mergeBrandKitIntoTokens, persistQueue, picker, previewEngine, queue, showToast, siteKey]);
 
@@ -1621,7 +1621,7 @@ export function FloatingApp({
           },
         ];
       });
-      showToast(`Đã làm lại ${entry.property} (Ctrl+Y)`);
+      showToast(`Redid ${entry.property} (Ctrl+Y)`);
       return;
     }
 
@@ -1632,7 +1632,7 @@ export function FloatingApp({
         label: entry.label,
       });
       setAttachedChips(entry.nextChips);
-      showToast(`Đã làm lại ${entry.label} (Ctrl+Y)`);
+      showToast(`Redid ${entry.label} (Ctrl+Y)`);
       return;
     }
 
@@ -1657,7 +1657,7 @@ export function FloatingApp({
       picker.refreshSelectedOverlay();
       persistQueue(() => entry.nextQueue);
       setAttachedChips(entry.nextChips);
-      showToast(`Đã làm lại ${entry.label} (Ctrl+Y)`);
+      showToast(`Redid ${entry.label} (Ctrl+Y)`);
       return;
     }
 
@@ -1674,7 +1674,7 @@ export function FloatingApp({
         mergeBrandKitIntoTokens(entry.nextKit);
         void saveBrandKit(siteKey, entry.nextKit);
       }
-      showToast(`Đã làm lại ${entry.label} (Ctrl+Y)`);
+      showToast(`Redid ${entry.label} (Ctrl+Y)`);
     }
   }, [mergeBrandKitIntoTokens, persistQueue, picker, previewEngine, showToast, siteKey]);
 
@@ -1709,7 +1709,7 @@ export function FloatingApp({
 
   const handleAttachChip = (chip: AttachedPromptChip) => {
     setAttachedChips((prev) => {
-      pushHistory({ kind: 'chips', prevChips: prev, label: 'gắn chip vào Prompt' });
+      pushHistory({ kind: 'chips', prevChips: prev, label: 'attach chip to Prompt' });
       return [...prev, chip];
     });
   };
@@ -1719,7 +1719,7 @@ export function FloatingApp({
     if (list.length > 1) {
       return {
         id: `comp_multi_${Date.now().toString(36)}`,
-        label: `${list.length} components đã chọn`,
+        label: `${list.length} components selected`,
         snippet: buildMultiComponentDragSnippet(list),
         kind: 'component',
       };
@@ -1755,7 +1755,7 @@ export function FloatingApp({
       kind: 'queue_snapshot',
       prevQueue: queue,
       prevChips: attachedChips,
-      label: 'xóa mục chỉnh sửa',
+      label: 'remove edit item',
     });
     previewEngine.revert(selector, undefined, document);
     picker.refreshSelectedOverlay();
@@ -1771,7 +1771,7 @@ export function FloatingApp({
       kind: 'queue_snapshot',
       prevQueue: queue,
       prevChips: attachedChips,
-      label: `hoàn tác ${property}`,
+      label: `undo ${property}`,
     });
     previewEngine.revert(selector, property, document);
     picker.refreshSelectedOverlay();
@@ -1830,7 +1830,7 @@ export function FloatingApp({
         document.querySelector<HTMLElement>('section#hero, main section, main');
 
       if (!targetEl) {
-        showToast('Không tìm thấy khối phù hợp để chèn xem thử');
+        showToast('No suitable container found for image preview');
         return;
       }
 
@@ -1848,7 +1848,7 @@ export function FloatingApp({
       img.style.cssText = 'display: block; width: 100%; height: auto;';
 
       const removeBtn = document.createElement('button');
-      removeBtn.textContent = '✕ Bỏ ảnh xem thử';
+      removeBtn.textContent = '✕ Remove preview image';
       removeBtn.style.cssText =
         'position: absolute; top: 10px; right: 10px; background: rgba(18,18,20,0.88); color: #f4f4f5; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; padding: 4px 10px; font-size: 11px; cursor: pointer;';
       removeBtn.onclick = () => wrapper.remove();
@@ -1857,7 +1857,7 @@ export function FloatingApp({
       wrapper.appendChild(removeBtn);
       targetEl.appendChild(wrapper);
       wrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      showToast('Đã chèn xem thử ảnh trực tiếp vào trang web!');
+      showToast('Inserted preview image on the page!');
     },
     [pickerSnapshot.selected, showToast],
   );
@@ -1869,7 +1869,7 @@ export function FloatingApp({
         dataUrl: imgSrc,
       });
       if (!saveRes?.ok || !saveRes.publicUrl) {
-        showToast(saveRes?.error || 'Không thể lưu ảnh vào dự án local');
+        showToast(saveRes?.error || 'Could not save image to local project');
         return;
       }
 
@@ -1893,12 +1893,12 @@ export function FloatingApp({
             filePath: 'src/App.tsx',
             content: nextCode,
           });
-          showToast(`Đã lưu ${saveRes.publicUrl} & chèn thẳng vào src/App.tsx!`);
+          showToast(`Saved ${saveRes.publicUrl} & inserted into src/App.tsx!`);
           return;
         }
       }
 
-      showToast(`Đã lưu ảnh tại ${saveRes.publicUrl}`);
+      showToast(`Saved image at ${saveRes.publicUrl}`);
     },
     [showToast],
   );
@@ -1912,9 +1912,9 @@ export function FloatingApp({
         content: code,
       });
       if (res?.ok) {
-        showToast(res.summary || `Đã cập nhật ${targetFile}`);
+        showToast(res.summary || `Updated ${targetFile}`);
       } else {
-        showToast(res?.error || `Lỗi khi ghi ${targetFile}`);
+        showToast(res?.error || `Error writing ${targetFile}`);
       }
     },
     [showToast],
@@ -1924,7 +1924,7 @@ export function FloatingApp({
     const res = await chrome.runtime.sendMessage<LocalBridgeRequest, LocalBridgeResponse>({
       type: 'BRIDGE_UNDO',
     });
-    showToast(res?.ok ? res.summary || 'Đã hoàn tác file code' : res?.error || 'Không có file để hoàn tác');
+    showToast(res?.ok ? res.summary || 'Reverted code file' : res?.error || 'No file to revert');
   }, [showToast]);
 
   useEffect(() => {
@@ -1942,7 +1942,7 @@ export function FloatingApp({
   const handleStopWaiting = useCallback(() => {
     cancelPollRef.current = true;
     setAiLoading(false);
-    setAiError('Đã dừng chờ — khi AI trả lời xong bạn bấm "Đồng bộ kết quả" để lấy ngay.');
+    setAiError('Stopped waiting. Click "Sync reply" once AI finishes.');
   }, []);
 
   const handleSyncLatestWebReply = useCallback(async () => {
@@ -1996,7 +1996,7 @@ export function FloatingApp({
             if (writeRes?.ok) {
               primaryBlock.appliedFile = targetFile;
               persistQueue(() => []);
-              showToast(`Đã đồng bộ & tự động cập nhật ${targetFile}!`);
+              showToast(`Synced & updated ${targetFile}!`);
             }
           }
         }
@@ -2008,7 +2008,7 @@ export function FloatingApp({
             {
               id: `a_${Date.now().toString(36)}`,
               role: 'assistant',
-              content: res.replyText?.trim() || 'Đã đồng bộ phản hồi từ tab AI.',
+              content: res.replyText?.trim() || 'Synced reply from AI tab.',
               images: res.replyImages,
               codeBlocks: extractedBlocks.length > 0 ? extractedBlocks : undefined,
               model: resolveActiveModelOption(aiVault).label || target.name,
@@ -2022,10 +2022,10 @@ export function FloatingApp({
           projects: { ...latestReg.projects, [updatedProj.id]: updatedProj },
         });
       } else {
-        setAiError(`Tab ${target.name} vẫn đang suy nghĩ hoặc chưa có phản hồi mới.`);
+        setAiError(`${target.name} tab is still thinking or has no new reply yet.`);
       }
     } catch {
-      setAiError(`Không thể đọc từ tab ${target.name}.`);
+      setAiError(`Could not read from ${target.name} tab.`);
     } finally {
       setAiLoading(false);
     }
@@ -2041,7 +2041,7 @@ export function FloatingApp({
     const nextBindings = { ...registry.siteBindings };
     if (!projectId) {
       delete nextBindings[siteKey];
-      await commitRegistry({ ...registry, siteBindings: nextBindings }, 'Đã chuyển về No Project');
+      await commitRegistry({ ...registry, siteBindings: nextBindings }, 'Switched to No Project');
       return;
     }
     const chosen = registry.projects[projectId];
@@ -2049,7 +2049,7 @@ export function FloatingApp({
     nextBindings[siteKey] = projectId;
     await commitRegistry(
       { ...registry, siteBindings: nextBindings },
-      `Đang tiếp tục dự án "${chosen.name}"`,
+      `Continuing project "${chosen.name}"`,
     );
   };
 
@@ -2061,7 +2061,7 @@ export function FloatingApp({
         projects: { ...registry.projects, [created.id]: created },
         siteBindings: { ...registry.siteBindings, [siteKey]: created.id },
       },
-      `Đã tạo dự án "${created.name}"`,
+      `Created project "${created.name}"`,
     );
   };
 
@@ -2083,7 +2083,7 @@ export function FloatingApp({
 
   const handleClearProjectChat = async () => {
     if (!activeProject) return;
-    await handleUpdateProject({ messages: [] }, 'Đã tạo phiên trò chuyện mới');
+    await handleUpdateProject({ messages: [] }, 'Started new conversation');
   };
 
   const handleSaveAiVault = async (vault: AiVaultState, toast?: string) => {
@@ -2208,7 +2208,7 @@ export function FloatingApp({
 
         if (!sendRes?.ok || !sendRes.autoSent) {
           setAiError(
-            `Chưa gửi tự động được vào ${target.name} (có thể bạn chưa đăng nhập). Prompt đã copy sẵn — bấm mở tab để đăng nhập & dán.`,
+            `Could not auto-send to ${target.name} (you may not be signed in). Prompt copied — open tab to sign in and paste.`,
           );
           setAiLoading(false);
           return;
@@ -2306,10 +2306,10 @@ export function FloatingApp({
                 if (writeRes?.ok) {
                   primaryBlock.appliedFile = targetFile;
                   persistQueue(() => []);
-                  showToast(`Đã tự động cập nhật giao diện (${targetFile})!`);
+                  showToast(`Auto-updated UI (${targetFile})!`);
                 }
               } else {
-                showToast('AI trả về đoạn code rút gọn — giữ nguyên file gốc để tránh lỗi trang.');
+                showToast('AI returned a partial snippet — kept original file to avoid breaking the page.');
               }
             }
 
@@ -2334,8 +2334,8 @@ export function FloatingApp({
                   content:
                     candidateText ||
                     (candidateImages.length > 0
-                      ? 'Đã tạo hình ảnh minh họa.'
-                      : 'Đã cập nhật giao diện.'),
+                      ? 'Generated visual preview.'
+                      : 'Updated UI.'),
                   images: candidateImages.length > 0 ? candidateImages : undefined,
                   codeBlocks: extractedBlocks.length > 0 ? extractedBlocks : undefined,
                   model: modelName,
@@ -2354,7 +2354,7 @@ export function FloatingApp({
         }
       } catch {
         if (!cancelPollRef.current) {
-          setAiError(`Không thể kết nối tab nền ${target.name}. Bấm nút bên dưới để đồng bộ hoặc mở trực tiếp.`);
+          setAiError(`Could not connect to ${target.name} tab. Use Sync or Open tab below.`);
         }
       } finally {
         setAiLoading(false);
@@ -2398,7 +2398,7 @@ export function FloatingApp({
                 role: 'assistant',
                 content:
                   bridgeRes.summary ||
-                  `Đã sửa trực tiếp file \`${bridgeRes.modifiedFiles?.join(', ') || 'src/App.tsx'}\` — trang web đang tự cập nhật!`,
+                  `Updated \`${bridgeRes.modifiedFiles?.join(', ') || 'src/App.tsx'}\` directly — page is refreshing!`,
                 model: `${resolveActiveModelOption(aiVault).label} · Local Code`,
                 createdAt: now,
               },
@@ -2410,13 +2410,13 @@ export function FloatingApp({
             projects: { ...latestRegistry.projects, [updatedProject.id]: updatedProject },
           });
           setPromptText('');
-          showToast('Đã sửa code thật — Vite đang tải lại trang!');
+          showToast('Updated source code — refreshing page!');
           setAiLoading(false);
           return;
         }
-        setAiError(bridgeRes?.error || 'Local Bridge không thể áp dụng thay đổi.');
+        setAiError(bridgeRes?.error || 'Local Bridge could not apply changes.');
       } catch {
-        setAiError('Không thể kết nối Local Bridge.');
+        setAiError('Could not connect to Local Bridge.');
       } finally {
         setAiLoading(false);
       }
@@ -2487,10 +2487,10 @@ export function FloatingApp({
         });
         setPromptText('');
       } else {
-        setAiError(res?.error || 'Không nhận được phản hồi từ AI.');
+        setAiError(res?.error || 'No response from AI.');
       }
     } catch (err) {
-      setAiError(err instanceof Error ? err.message : 'Lỗi gọi AI qua Extension background.');
+      setAiError(err instanceof Error ? err.message : 'Error calling AI via Extension background.');
     } finally {
       setAiLoading(false);
     }
@@ -2750,7 +2750,7 @@ export function FloatingApp({
                       if (chip) handleStartPointerDrag(chip, e);
                     }}
                     className="flex min-w-0 flex-1 cursor-grab items-center gap-1.5 rounded-md py-0.5 hover:bg-white/[0.04] active:cursor-grabbing"
-                    title="Nhấn giữ và kéo thả xuống ô Prompt ở đáy để đưa Component vào chat"
+                    title="Hold and drag into the Prompt bar below"
                   >
                     <GripVertical className="h-3.5 w-3.5 shrink-0 text-[#71717a]" />
                     <span className="truncate text-xs font-medium text-[#f4f4f5]">
@@ -2765,10 +2765,10 @@ export function FloatingApp({
                       <button
                         type="button"
                         onClick={() => setShowLayers((prev) => !prev)}
-                        aria-label="Mở hoặc ẩn cây Layers"
+                        aria-label="Toggle Layers tree"
                         aria-pressed={showLayers}
                         data-lensp-action="toggle-layers"
-                        title="Xem & chọn theo lớp (Layers)"
+                        title="View & select Layers"
                         className={`flex h-6 w-6 items-center justify-center rounded-md transition ${
                           showLayers
                             ? 'bg-[#3b82f6]/20 text-[#60a5fa]'
@@ -2781,12 +2781,12 @@ export function FloatingApp({
                     <button
                       type="button"
                       onClick={handleAttachWholeComponent}
-                      aria-label="Gắn component đang chọn vào ô Prompt"
+                      aria-label="Attach selected component to Prompt"
                       data-lensp-action="attach-component-chip"
                       title={
                         pickerSnapshot.selectedList.length > 1
-                          ? 'Đưa toàn bộ component đã chọn vào ô Prompt'
-                          : 'Đưa component này vào ô Prompt để nhân bản / tạo biến thể'
+                          ? 'Attach all selected components to Prompt'
+                          : 'Attach this component to Prompt to clone or iterate'
                       }
                       className="flex h-6 w-6 items-center justify-center rounded-md text-[#a1a1aa] transition hover:bg-white/[0.08] hover:text-white"
                     >
@@ -2851,7 +2851,7 @@ export function FloatingApp({
                           onClick={() => picker.selectDirectChild(cIdx)}
                           style={{ paddingLeft: `${8 + selected.breadcrumbs.length * 10}px` }}
                           className="flex items-center gap-1.5 rounded-md py-1 pr-2 text-left font-mono text-[11px] text-[#71717a] transition hover:bg-white/[0.06] hover:text-[#e4e4e7]"
-                          title="Chọn lớp con bên trong"
+                          title="Select child layer"
                         >
                           <CornerDownRight className="h-2.5 w-2.5 shrink-0 text-[#3f3f46]" />
                           <span className="truncate">{child.label}</span>
@@ -3108,7 +3108,7 @@ export function FloatingApp({
             onDropChip={handleAttachChip}
             onRemoveChip={(id) =>
               setAttachedChips((prev) => {
-                pushHistory({ kind: 'chips', prevChips: prev, label: 'xóa chip khỏi Prompt' });
+                pushHistory({ kind: 'chips', prevChips: prev, label: 'remove chip from Prompt' });
                 return prev.filter((c) => c.id !== id);
               })
             }

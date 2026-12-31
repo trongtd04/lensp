@@ -83,14 +83,14 @@ export const HOVER_EFFECT_PRESETS: HoverEffectPreset[] = [
   {
     id: 'none',
     label: 'None',
-    description: 'Tắt hiệu ứng hover',
+    description: 'Disable hover effect',
     twClasses: '',
     promptSnippet: 'Remove custom hover animation.',
   },
   {
     id: 'lift',
     label: 'Lift',
-    description: 'Nổi nhẹ lên trên kèm đổ bóng sâu hơn',
+    description: 'Gently lifts up with a deeper shadow',
     twClasses: 'transition-all duration-200 hover:-translate-y-1 hover:shadow-lg',
     promptSnippet:
       'Add smooth hover lift micro-interaction: `transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-lg`.',
@@ -98,7 +98,7 @@ export const HOVER_EFFECT_PRESETS: HoverEffectPreset[] = [
   {
     id: 'scale',
     label: 'Scale',
-    description: 'Phóng nhẹ 1.03x mượt mà khi rê chuột',
+    description: 'Smoothly scales 1.03x on hover',
     twClasses: 'transition-transform duration-200 hover:scale-[1.03] active:scale-[0.99]',
     promptSnippet:
       'Add subtle hover scale micro-interaction: `transition-transform duration-200 ease-out hover:scale-[1.03] active:scale-[0.99]`.',
@@ -106,7 +106,7 @@ export const HOVER_EFFECT_PRESETS: HoverEffectPreset[] = [
   {
     id: 'glow',
     label: 'Glow',
-    description: 'Bừng sáng viền và bóng xanh khi rê chuột',
+    description: 'Glowing blue border and shadow on hover',
     twClasses: 'transition-all duration-200 hover:shadow-[0_0_26px_rgba(59,130,246,0.5)]',
     promptSnippet:
       'Add accent glow on hover: `transition-all duration-200 hover:shadow-[0_0_26px_rgba(59,130,246,0.5)]`.',
@@ -114,7 +114,7 @@ export const HOVER_EFFECT_PRESETS: HoverEffectPreset[] = [
   {
     id: 'shimmer',
     label: 'Shimmer',
-    description: 'Vệt sáng ánh kim lướt ngang khi rê chuột',
+    description: 'Metallic light sweep across on hover',
     twClasses: 'relative overflow-hidden transition-all duration-300',
     promptSnippet:
       'Add glossy shimmer sweep on hover using a pseudo-element `::after` linear-gradient (`rgba(255,255,255,0.24)`) translating from `-120%` to `120%` over `650ms ease-out`.',
@@ -125,7 +125,7 @@ export const MOTION_PRESETS: MotionPreset[] = [
   {
     id: 'none',
     label: 'None',
-    description: 'Không có animation',
+    description: 'No animation',
     isLoop: false,
     defaultDurationMs: 300,
     buildCssAnimation: () => 'none',
@@ -135,7 +135,7 @@ export const MOTION_PRESETS: MotionPreset[] = [
   {
     id: 'fade-up',
     label: 'Fade Up',
-    description: 'Mờ hiện và trượt mượt từ dưới lên',
+    description: 'Fades in while sliding smoothly upward',
     isLoop: false,
     defaultDurationMs: 500,
     buildCssAnimation: (ms, easing) => `lensp-fade-up ${ms}ms ${MOTION_EASING_CSS[easing]} both`,
@@ -146,7 +146,7 @@ export const MOTION_PRESETS: MotionPreset[] = [
   {
     id: 'blur-in',
     label: 'Blur In',
-    description: 'Từ mờ ảo chuyển sang sắc nét',
+    description: 'Transitions from soft blur to sharp focus',
     isLoop: false,
     defaultDurationMs: 500,
     buildCssAnimation: (ms, easing) => `lensp-blur-in ${ms}ms ${MOTION_EASING_CSS[easing]} both`,
@@ -157,7 +157,7 @@ export const MOTION_PRESETS: MotionPreset[] = [
   {
     id: 'zoom-in',
     label: 'Zoom In',
-    description: 'Phóng nhẹ từ 0.94 lên 1.0',
+    description: 'Subtle scale-in from 0.94 to 1.0',
     isLoop: false,
     defaultDurationMs: 400,
     buildCssAnimation: (ms, easing) => `lensp-zoom-in ${ms}ms ${MOTION_EASING_CSS[easing]} both`,
@@ -168,7 +168,7 @@ export const MOTION_PRESETS: MotionPreset[] = [
   {
     id: 'float',
     label: 'Float',
-    description: 'Lơ lửng nhịp nhàng liên tục',
+    description: 'Gentle continuous floating motion',
     isLoop: true,
     defaultDurationMs: 3200,
     buildCssAnimation: () => 'lensp-float 3.2s ease-in-out infinite',
@@ -179,7 +179,7 @@ export const MOTION_PRESETS: MotionPreset[] = [
   {
     id: 'pulse-glow',
     label: 'Pulse Glow',
-    description: 'Nhịp sáng nhẹ cho nút CTA hoặc badge',
+    description: 'Soft pulsing glow for CTAs or badges',
     isLoop: true,
     defaultDurationMs: 2400,
     buildCssAnimation: () => 'lensp-pulse-glow 2.4s ease-in-out infinite',
@@ -217,35 +217,35 @@ export function getQuickEffectSuggestions(tagName: string): QuickEffectSuggestio
     return [
       {
         id: 'quick-hover-lift',
-        label: 'Nổi nhẹ khi rê',
-        hint: 'Nút nâng nhẹ và đổ bóng khi rê chuột',
+        label: 'Hover Lift',
+        hint: 'Lifts button with soft shadow on hover',
         kind: 'hover',
         previewKind: 'hover-lift',
-        applyOps: [{ property: 'hoverEffect', value: 'lift', tokenName: 'Nổi nhẹ khi rê' }],
+        applyOps: [{ property: 'hoverEffect', value: 'lift', tokenName: 'Hover Lift' }],
       },
       {
         id: 'quick-hover-shimmer',
-        label: 'Ánh sáng lướt',
-        hint: 'Vệt sáng ánh kim lướt ngang nút',
+        label: 'Shimmer Sweep',
+        hint: 'Metallic shimmer glides across the button',
         kind: 'hover',
         previewKind: 'hover-shimmer',
-        applyOps: [{ property: 'hoverEffect', value: 'shimmer', tokenName: 'Ánh sáng lướt' }],
+        applyOps: [{ property: 'hoverEffect', value: 'shimmer', tokenName: 'Shimmer Sweep' }],
       },
       {
         id: 'quick-hover-glow',
-        label: 'Phát sáng nhẹ',
-        hint: 'Bừng sáng viền xanh khi rê chuột',
+        label: 'Hover Glow',
+        hint: 'Subtle blue glow on hover',
         kind: 'hover',
         previewKind: 'hover-glow',
-        applyOps: [{ property: 'hoverEffect', value: 'glow', tokenName: 'Phát sáng nhẹ' }],
+        applyOps: [{ property: 'hoverEffect', value: 'glow', tokenName: 'Hover Glow' }],
       },
       {
         id: 'quick-hover-scale',
-        label: 'Phóng nhẹ khi rê',
-        hint: 'Phóng nhẹ 1.03x mượt mà',
+        label: 'Hover Scale',
+        hint: 'Smooth 1.03x scale on hover',
         kind: 'hover',
         previewKind: 'hover-scale',
-        applyOps: [{ property: 'hoverEffect', value: 'scale', tokenName: 'Phóng nhẹ khi rê' }],
+        applyOps: [{ property: 'hoverEffect', value: 'scale', tokenName: 'Hover Scale' }],
       },
     ];
   }
@@ -254,8 +254,8 @@ export function getQuickEffectSuggestions(tagName: string): QuickEffectSuggestio
     return [
       {
         id: 'quick-motion-blur-in',
-        label: 'Rõ dần từ mờ',
-        hint: 'Chữ chuyển từ mờ ảo sang sắc nét',
+        label: 'Blur In',
+        hint: 'Text sharpens smoothly from blur',
         kind: 'motion',
         previewKind: 'motion',
         previewAnimation: 'lensp-blur-in 500ms cubic-bezier(0.16, 1, 0.3, 1) both',
@@ -263,14 +263,14 @@ export function getQuickEffectSuggestions(tagName: string): QuickEffectSuggestio
           {
             property: 'animation',
             value: 'lensp-blur-in 500ms cubic-bezier(0.16, 1, 0.3, 1) both',
-            tokenName: 'Rõ dần từ mờ',
+            tokenName: 'Blur In',
           },
         ],
       },
       {
         id: 'quick-motion-fade-up',
-        label: 'Trượt lên mượt',
-        hint: 'Mờ hiện và trượt nhẹ từ dưới lên',
+        label: 'Fade Up',
+        hint: 'Fades in and glides smoothly up',
         kind: 'motion',
         previewKind: 'motion',
         previewAnimation: 'lensp-fade-up 500ms cubic-bezier(0.16, 1, 0.3, 1) both',
@@ -278,14 +278,14 @@ export function getQuickEffectSuggestions(tagName: string): QuickEffectSuggestio
           {
             property: 'animation',
             value: 'lensp-fade-up 500ms cubic-bezier(0.16, 1, 0.3, 1) both',
-            tokenName: 'Trượt lên mượt',
+            tokenName: 'Fade Up',
           },
         ],
       },
       {
         id: 'quick-motion-zoom-in',
-        label: 'Phóng nhẹ hiện ra',
-        hint: 'Phóng nhẹ từ 94% lên 100%',
+        label: 'Zoom In',
+        hint: 'Scales in smoothly from 94% to 100%',
         kind: 'motion',
         previewKind: 'motion',
         previewAnimation: 'lensp-zoom-in 400ms cubic-bezier(0.16, 1, 0.3, 1) both',
@@ -293,17 +293,17 @@ export function getQuickEffectSuggestions(tagName: string): QuickEffectSuggestio
           {
             property: 'animation',
             value: 'lensp-zoom-in 400ms cubic-bezier(0.16, 1, 0.3, 1) both',
-            tokenName: 'Phóng nhẹ hiện ra',
+            tokenName: 'Zoom In',
           },
         ],
       },
       {
         id: 'quick-hover-scale',
-        label: 'Phóng nhẹ khi rê',
-        hint: 'Phóng nhẹ khi người dùng rê chuột',
+        label: 'Hover Scale',
+        hint: 'Subtle zoom when hovered',
         kind: 'hover',
         previewKind: 'hover-scale',
-        applyOps: [{ property: 'hoverEffect', value: 'scale', tokenName: 'Phóng nhẹ khi rê' }],
+        applyOps: [{ property: 'hoverEffect', value: 'scale', tokenName: 'Hover Scale' }],
       },
     ];
   }
@@ -311,8 +311,8 @@ export function getQuickEffectSuggestions(tagName: string): QuickEffectSuggestio
   return [
     {
       id: 'quick-glass',
-      label: 'Kính mờ sang trọng',
-      hint: 'Làm mờ nền phía sau kèm viền kính mảnh',
+      label: 'Frosted Glass',
+      hint: 'Blurs backdrop with a crisp glass border',
       kind: 'glass',
       previewKind: 'glass',
       applyOps: [
@@ -322,16 +322,16 @@ export function getQuickEffectSuggestions(tagName: string): QuickEffectSuggestio
     },
     {
       id: 'quick-hover-lift',
-      label: 'Nổi nhẹ khi rê',
-      hint: 'Khung nổi nhẹ lên khi rê chuột vào',
+      label: 'Hover Lift',
+      hint: 'Card lifts softly on hover',
       kind: 'hover',
       previewKind: 'hover-lift',
-      applyOps: [{ property: 'hoverEffect', value: 'lift', tokenName: 'Nổi nhẹ khi rê' }],
+      applyOps: [{ property: 'hoverEffect', value: 'lift', tokenName: 'Hover Lift' }],
     },
     {
       id: 'quick-motion-fade-up',
-      label: 'Trượt lên khi hiện',
-      hint: 'Xuất hiện mượt từ dưới lên',
+      label: 'Slide Up In',
+      hint: 'Enters smoothly from below',
       kind: 'motion',
       previewKind: 'motion',
       previewAnimation: 'lensp-fade-up 500ms cubic-bezier(0.16, 1, 0.3, 1) both',
@@ -339,14 +339,14 @@ export function getQuickEffectSuggestions(tagName: string): QuickEffectSuggestio
         {
           property: 'animation',
           value: 'lensp-fade-up 500ms cubic-bezier(0.16, 1, 0.3, 1) both',
-          tokenName: 'Trượt lên khi hiện',
+          tokenName: 'Slide Up In',
         },
       ],
     },
     {
       id: 'quick-motion-float',
-      label: 'Lơ lửng nhẹ',
-      hint: 'Chuyển động nổi nhịp nhàng liên tục',
+      label: 'Gentle Float',
+      hint: 'Continuous subtle floating loop',
       kind: 'motion',
       previewKind: 'motion',
       previewAnimation: 'lensp-float 3.2s ease-in-out infinite',
@@ -354,7 +354,7 @@ export function getQuickEffectSuggestions(tagName: string): QuickEffectSuggestio
         {
           property: 'animation',
           value: 'lensp-float 3.2s ease-in-out infinite',
-          tokenName: 'Lơ lửng nhẹ',
+          tokenName: 'Gentle Float',
         },
       ],
     },

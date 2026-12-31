@@ -12,7 +12,7 @@ export function RoleToggle({ role, onChange }: RoleToggleProps) {
     <div
       className="inline-flex items-center rounded-full border border-white/10 bg-[#13151a] p-0.5 text-[10px] font-semibold"
       role="tablist"
-      aria-label="Chuyển chế độ Design / Code"
+      aria-label="Toggle Design / Code mode"
     >
       <button
         type="button"

@@ -194,6 +194,7 @@ function DualQuotaFooter({
   onDisconnectWeb?: () => void;
   providerShortName: string;
 }) {
+  const { t } = useI18n();
   const q = computeQuotaWindows(stats);
   return (
     <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] bg-[#161619] px-3 py-2">
@@ -202,8 +203,8 @@ function DualQuotaFooter({
           className="flex items-center gap-1.5"
           title={
             q.isHeaderBacked
-              ? `Hạn mức 5h (từ API): còn ${q.fiveHourPct}% (${q.fiveHourUsed} lượt) · Reset: ${q.fiveHourResetLabel}`
-              : `Cửa sổ 5h: đã gửi ${q.fiveHourUsed} lượt · Reset: ${q.fiveHourResetLabel}`
+              ? `5h quota (API): ${q.fiveHourPct}% remaining (${q.fiveHourUsed} reqs) · Reset: ${q.fiveHourResetLabel}`
+              : `5h window: ${q.fiveHourUsed} sent · Reset: ${q.fiveHourResetLabel}`
           }
         >
           <QuotaRing pct={q.fiveHourPct} title={`5h: ${q.fiveHourPct}%`} size={20} />
@@ -215,25 +216,25 @@ function DualQuotaFooter({
               <span className="text-[9px] font-medium text-[#71717a]">5h</span>
             </div>
             <div className="text-[9px] tabular-nums text-[#71717a]">
-              {q.fiveHourResetLabel === 'Sẵn sàng' ? 'Sẵn sàng' : `↻ ${q.fiveHourResetLabel}`}
+              {q.fiveHourResetLabel === 'Ready' ? t('readyLabel') : `↻ ${q.fiveHourResetLabel}`}
             </div>
           </div>
         </div>
 
         <div
           className="flex items-center gap-1.5"
-          title={`Cửa sổ Tuần (7 ngày): đã gửi ${q.weeklyUsed} lượt · Reset: ${q.weeklyResetLabel}`}
+          title={`Weekly (7-day) window: ${q.weeklyUsed} sent · Reset: ${q.weeklyResetLabel}`}
         >
-          <QuotaRing pct={q.weeklyPct} title={`Tuần: ${q.weeklyPct}%`} size={20} />
+          <QuotaRing pct={q.weeklyPct} title={`Weekly: ${q.weeklyPct}%`} size={20} />
           <div className="leading-tight">
             <div className="flex items-baseline gap-1">
               <span className="font-mono text-[12px] font-semibold tabular-nums text-[#f4f4f5]">
                 {q.weeklyPct}%
               </span>
-              <span className="text-[9px] font-medium text-[#71717a]">Tuần</span>
+              <span className="text-[9px] font-medium text-[#71717a]">7d</span>
             </div>
             <div className="text-[9px] tabular-nums text-[#71717a]">
-              {q.weeklyResetLabel === 'Sẵn sàng' ? 'Sẵn sàng' : `↻ ${q.weeklyResetLabel}`}
+              {q.weeklyResetLabel === 'Ready' ? t('readyLabel') : `↻ ${q.weeklyResetLabel}`}
             </div>
           </div>
         </div>
@@ -245,7 +246,7 @@ function DualQuotaFooter({
             href={webUrl}
             target="_blank"
             rel="noreferrer"
-            title={`Mở trang đăng nhập ${providerShortName}`}
+            title={`Open ${providerShortName} login page`}
             className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[10px] font-medium text-[#a1a1aa] transition hover:bg-white/[0.08] hover:text-white"
           >
             <ExternalLink className="h-3 w-3" />
@@ -256,7 +257,7 @@ function DualQuotaFooter({
           <button
             type="button"
             onClick={onDisconnectWeb}
-            title={`Ngắt kết nối ${providerShortName}`}
+            title={`Disconnect ${providerShortName}`}
             className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[10px] font-medium text-[#71717a] transition hover:bg-white/[0.08] hover:text-[#f87171]"
           >
             <X className="h-3 w-3" />
@@ -265,7 +266,7 @@ function DualQuotaFooter({
           <button
             type="button"
             onClick={onManageKey}
-            title={`Đổi / Xóa API Key ${providerShortName}`}
+            title={`Edit / Delete ${providerShortName} API Key`}
             className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[10px] font-medium text-[#71717a] transition hover:bg-white/[0.08] hover:text-white"
           >
             <KeyRound className="h-3 w-3" />
@@ -550,7 +551,7 @@ export function PromptComposer({
         if (code === 'not-allowed' || code === 'service-not-allowed') {
           setVoiceNotice(t('promptVoiceMicDenied'));
         } else if (code !== 'no-speech' && code !== 'aborted') {
-          setVoiceNotice('Không thu được giọng nói, thử bấm lại nhé.');
+          setVoiceNotice('Could not capture voice, please try again.');
         }
         window.setTimeout(() => setVoiceNotice(null), 4000);
       };
@@ -562,7 +563,7 @@ export function PromptComposer({
       rec.start();
     } catch {
       setIsListening(false);
-      setVoiceNotice('Không khởi động được Micro trên trang này.');
+      setVoiceNotice('Could not start Microphone on this page.');
       window.setTimeout(() => setVoiceNotice(null), 3500);
     }
   };
@@ -669,7 +670,7 @@ export function PromptComposer({
         activeModel: defaultWebModel,
         connectedWebTargets: nextConnected,
       },
-      `Đã mở ${target.name} để đăng nhập — đã kết nối với LensP`,
+      `Opened ${target.name} to sign in and connected with LensP`,
     );
     setViewedProvider(providerId);
     setThinkingMenuModelId(null);
@@ -685,7 +686,7 @@ export function PromptComposer({
         ...aiVault,
         connectedWebTargets: nextConnected,
       },
-      `Đã ngắt kết nối ${getProviderPreset(providerId).shortName}`,
+      `Disconnected ${getProviderPreset(providerId).shortName}`,
     );
     setThinkingMenuModelId(null);
     setPickerStep('providers');
@@ -701,7 +702,7 @@ export function PromptComposer({
         activeWebTarget: targetId,
         connectedWebTargets: nextConnected,
       },
-      `Đã chọn ${target.name} (không cần API Key)`,
+      `Selected ${target.name} (no API Key needed)`,
     );
     setPopoverMode('closed');
   };
@@ -743,7 +744,7 @@ export function PromptComposer({
         activeModel: modelId,
         thinkingEffort: nextEffort,
       },
-      `Đã chọn ${preset.shortName} · ${label} (${effortCap})`,
+      `Selected ${preset.shortName} · ${label} (${effortCap})`,
     );
     setThinkingMenuModelId(null);
     setShowMoreModels(false);
@@ -774,13 +775,13 @@ export function PromptComposer({
               [viewedProvider]: res.models,
             },
           },
-          `Đã đồng bộ ${res.models.length} model từ ${res.source}`,
+          `Synced ${res.models.length} models from ${res.source}`,
         );
       } else if (!res?.ok) {
-        await onSaveAiVault(aiVault, res?.error || 'Danh sách model đã ở bản mới nhất');
+        await onSaveAiVault(aiVault, res?.error || 'Model list is up to date');
       }
     } catch {
-      await onSaveAiVault(aiVault, 'Danh sách model đã ở bản mới nhất');
+      await onSaveAiVault(aiVault, 'Model list is up to date');
     } finally {
       setSyncingModels(false);
     }
@@ -807,7 +808,7 @@ export function PromptComposer({
         viewedProvider === 'custom' ? draftEndpoint.trim() : aiVault.customEndpoint,
     };
 
-    await onSaveAiVault(nextVault, `Đã lưu kết nối ${preset.name}`);
+    await onSaveAiVault(nextVault, `Saved ${preset.name} connection`);
     setPickerStep('models');
     setPopoverMode('picker');
   };
@@ -827,7 +828,7 @@ export function PromptComposer({
           activeMode: 'web',
           activeWebTarget: aiVault.activeWebTarget,
         },
-        'Đã chuyển về chế độ Tài khoản Web',
+        'Switched to Web Account mode',
       );
       setPopoverMode('closed');
       return;
@@ -845,7 +846,7 @@ export function PromptComposer({
           aiVault.activeProvider === providerId ? nextPreset.defaultModel : aiVault.activeModel,
         keys: nextKeys,
       },
-      `Đã xóa key ${getProviderPreset(providerId).shortName}`,
+      `Removed ${getProviderPreset(providerId).shortName} key`,
     );
   };
 
@@ -908,7 +909,7 @@ export function PromptComposer({
     if (!activeProject) return;
     await onUpdateProject(
       { linkedWebChatUrl: draftWebChatUrl.trim() || undefined },
-      'Đã lưu link phiên chat Web cho dự án',
+      'Saved Web chat URL for project',
     );
     setPopoverMode('closed');
   };
@@ -949,7 +950,7 @@ export function PromptComposer({
           <div className="max-h-48 overflow-y-auto p-1.5">
             {allProjects.length === 0 ? (
               <div className="px-2.5 py-2 text-[11px] text-[#71717a]">
-                Chưa có dự án nào. Khi bạn chỉnh sửa, LensP sẽ tự tạo theo tên trang web.
+                {t('noProjectsHint')}
               </div>
             ) : (
               allProjects.map((proj) => {
@@ -1000,7 +1001,7 @@ export function PromptComposer({
                   onClick={() => void handleCreateNewProject()}
                   className="rounded-md bg-[#3b82f6] px-2 py-1 text-[11px] font-semibold text-white"
                 >
-                  Tạo
+                  {t('createLabel')}
                 </button>
               </div>
             ) : (
@@ -1036,7 +1037,7 @@ export function PromptComposer({
           {/* Optional Pinned Web Chat URL for active project */}
           {activeProject && (
             <div className="border-t border-white/[0.08] bg-[#161619] p-2">
-              <div className="mb-1 text-[10px] text-[#71717a]">Link chat Web cố định (tùy chọn)</div>
+              <div className="mb-1 text-[10px] text-[#71717a]">{t('fixedChatLinkOptional')}</div>
               <div className="flex items-center gap-1">
                 <input
                   type="text"
@@ -1053,7 +1054,7 @@ export function PromptComposer({
                   onClick={() => void handleSaveWebChatLink()}
                   className="rounded-md bg-white/10 px-2 py-1 text-[10px] font-medium text-white hover:bg-[#3b82f6]"
                 >
-                  Lưu
+                  {t('saveLabel')}
                 </button>
               </div>
             </div>
@@ -1071,7 +1072,7 @@ export function PromptComposer({
             {pickerStep === 'providers' ? (
               <>
                 <div className="flex items-center justify-between border-b border-white/[0.08] px-3 py-2">
-                  <span className="text-[11px] font-medium text-[#a1a1aa]">Chọn hãng AI</span>
+                  <span className="text-[11px] font-medium text-[#a1a1aa]">{t('selectAiProvider')}</span>
                   <button
                     type="button"
                     onClick={() => setPopoverMode('closed')}
@@ -1127,13 +1128,13 @@ export function PromptComposer({
                                 pct={quota.fiveHourPct}
                                 showPct
                                 pctPosition="left"
-                                title={`5h: ${quota.fiveHourPct}% (${quota.fiveHourResetLabel}) · Tuần: ${quota.weeklyPct}%`}
+                                title={`5h: ${quota.fiveHourPct}% (${quota.fiveHourResetLabel}) · 7d: ${quota.weeklyPct}%`}
                               />
                               <ChevronRight className="h-3.5 w-3.5 text-[#71717a]" />
                             </span>
                           ) : (
                             <span
-                              title={`Đăng nhập tài khoản ${preset.shortName} trên Web`}
+                              title={`Sign in to ${preset.shortName} on Web`}
                               className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-white/12 bg-white/[0.04] text-[#a1a1aa] transition hover:border-white/25 hover:bg-white/12 hover:text-white"
                             >
                               <Plus className="h-3 w-3" />
@@ -1177,7 +1178,7 @@ export function PromptComposer({
                               pct={quota.fiveHourPct}
                               showPct
                               pctPosition="left"
-                              title={`5h: ${quota.fiveHourPct}% (${quota.fiveHourResetLabel}) · Tuần: ${quota.weeklyPct}%`}
+                              title={`5h: ${quota.fiveHourPct}% (${quota.fiveHourResetLabel}) · 7d: ${quota.weeklyPct}%`}
                             />
                             <ChevronRight className="h-3.5 w-3.5 text-[#71717a]" />
                           </span>
@@ -1195,7 +1196,7 @@ export function PromptComposer({
                 >
                   <span className="inline-flex items-center gap-1.5">
                     <Plus className="h-3.5 w-3.5" />
-                    <span>Tự thêm API (Key / OpenRouter)</span>
+                    <span>{t('addCustomApi')}</span>
                   </span>
                   <ChevronRight className="h-3.5 w-3.5 text-[#71717a]" />
                 </button>
@@ -1211,7 +1212,7 @@ export function PromptComposer({
                       setPickerStep('providers');
                     }}
                     className="inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-xs font-medium text-[#e4e4e7] transition hover:bg-white/[0.08] hover:text-white"
-                    title="Quay lại chọn hãng AI khác"
+                    title="Back to AI providers"
                   >
                     <ArrowLeft className="h-3.5 w-3.5 text-[#a1a1aa]" />
                     <AiBrandIcon provider={viewedProvider} size={14} />
@@ -1222,7 +1223,7 @@ export function PromptComposer({
                       type="button"
                       onClick={() => void handleSyncProviderModels()}
                       disabled={syncingModels}
-                      title="Đồng bộ danh sách model mới nhất từ hãng"
+                      title="Sync latest model list from provider"
                       className="rounded p-1 text-[#71717a] hover:bg-white/[0.08] hover:text-white disabled:opacity-50"
                     >
                       <RotateCw className={`h-3 w-3 ${syncingModels ? 'animate-spin' : ''}`} />
@@ -1274,7 +1275,7 @@ export function PromptComposer({
                           <div
                             key={m.id}
                             onMouseEnter={() => setThinkingMenuModelId(null)}
-                            title={m.lockReason ? `Đã khóa · ${m.lockReason}` : 'Model đang bị khóa'}
+                            title={m.lockReason ? `Locked · ${m.lockReason}` : 'Model is locked'}
                             className="flex cursor-not-allowed items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#71717a] opacity-55"
                           >
                             <div className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -1286,7 +1287,7 @@ export function PromptComposer({
                                 </span>
                               )}
                             </div>
-                            <span className="shrink-0 text-[10px] text-[#52525b]">Khóa</span>
+                            <span className="shrink-0 text-[10px] text-[#52525b]">{t('lockedLabel')}</span>
                           </div>
                         );
                       }
@@ -1337,7 +1338,7 @@ export function PromptComposer({
                               e.stopPropagation();
                               setThinkingMenuModelId((prev) => (prev === m.id ? null : m.id));
                             }}
-                            title="Chọn mức Thinking effort"
+                            title="Select Thinking effort"
                             className="flex shrink-0 items-center gap-0.5 rounded p-0.5 text-[#a1a1aa] hover:text-white"
                           >
                             {isCurrent ? (
@@ -1385,7 +1386,7 @@ export function PromptComposer({
                               setCustomModelInput('');
                             }
                           }}
-                          placeholder="Nhập mã model..."
+                          placeholder="Enter model ID..."
                           className="min-w-0 flex-1 rounded-md bg-[#18181b] px-2 py-1 font-mono text-[10px] text-[#f4f4f5] placeholder:text-[#52525b] focus:outline-none"
                         />
                         {customModelInput.trim() && (
@@ -1397,7 +1398,7 @@ export function PromptComposer({
                             }}
                             className="rounded-md bg-[#3b82f6] px-2 py-1 text-[10px] font-semibold text-white"
                           >
-                            Dùng
+                            {t('useLabel')}
                           </button>
                         )}
                       </div>
@@ -1472,14 +1473,14 @@ export function PromptComposer({
                     return (
                       <div
                         key={m.id}
-                        title={m.lockReason ? `Đã khóa · ${m.lockReason}` : 'Model đang bị khóa'}
+                        title={m.lockReason ? `Locked · ${m.lockReason}` : 'Model is locked'}
                         className="flex cursor-not-allowed items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[#71717a] opacity-55"
                       >
                         <span className="flex min-w-0 items-center gap-1.5">
                           <Lock className="h-3 w-3 shrink-0" />
                           <span className="truncate">{m.label}</span>
                         </span>
-                        <span className="shrink-0 text-[9px] text-[#52525b]">Khóa</span>
+                        <span className="shrink-0 text-[9px] text-[#52525b]">{t('lockedLabel')}</span>
                       </div>
                     );
                   }
@@ -1511,14 +1512,14 @@ export function PromptComposer({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-[#f4f4f5]">
               <KeyRound className="h-3.5 w-3.5 text-[#60a5fa]" />
-              <span>Quản lý API Key (Setup 1 lần, chạy tại chỗ)</span>
+              <span>{t('manageApiKeys')}</span>
             </div>
             <button
               type="button"
               onClick={() => setPopoverMode('picker')}
               className="rounded-md px-1.5 py-0.5 text-[10px] text-[#a1a1aa] hover:bg-white/[0.08] hover:text-white"
             >
-              Quay lại
+              {t('backLabel')}
             </button>
           </div>
 
@@ -1565,21 +1566,21 @@ export function PromptComposer({
           </div>
 
           <div className="mt-2.5 flex items-center justify-between rounded-lg border border-white/[0.08] bg-[#18181b] px-2.5 py-1.5 text-[11px]">
-            <span className="text-[#a1a1aa]">Lấy mã kết nối {viewedPreset.name}:</span>
+            <span className="text-[#a1a1aa]">Get {viewedPreset.name} API key:</span>
             <a
               href={viewedPreset.keyUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 font-medium text-[#60a5fa] hover:underline"
             >
-              <span>Mở trang lấy Key</span>
+              <span>{t('openKeyPage')}</span>
               <ExternalLink className="h-3 w-3" />
             </a>
           </div>
 
           <div className="mt-2.5">
             <label className="mb-1 block text-[10px] font-medium text-[#a1a1aa]">
-              API Key của {viewedPreset.name}
+              {viewedPreset.name} API Key
             </label>
             <input
               type="password"
@@ -1614,14 +1615,14 @@ export function PromptComposer({
                 type="button"
                 onClick={() => void handleSelectWebTarget(PROVIDER_TO_WEB_TARGET[viewedProvider]!)}
                 className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium text-[#a1a1aa] transition hover:bg-white/[0.08] hover:text-white"
-                title="Mở trang web của hãng này bằng tài khoản sẵn có trên Chrome (0 cần API Key)"
+                title="Open provider website using your Chrome account (no API Key needed)"
               >
                 <Globe className="h-3 w-3" />
-                <span>Dùng nhanh Web (0 Key)</span>
+                <span>{t('quickWebLabel')}</span>
               </button>
             ) : (
               <span className="text-[10px] text-[#71717a]">
-                Lưu cục bộ trên trình duyệt của bạn.
+                {t('savedLocallyHint')}
               </span>
             )}
             <div className="flex items-center gap-1.5">
@@ -1631,7 +1632,7 @@ export function PromptComposer({
                   onClick={() => handleRemoveProviderKey(viewedProvider)}
                   className="rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#f87171] hover:bg-[#f87171]/12"
                 >
-                  Xóa key
+                  {t('deleteKeyLabel')}
                 </button>
               )}
               <button
@@ -1640,7 +1641,7 @@ export function PromptComposer({
                 disabled={!draftKey.trim()}
                 className="rounded-lg bg-[#3b82f6] px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-[#2563eb] disabled:opacity-40"
               >
-                Lưu {viewedPreset.shortName}
+                {t('saveLabel')} {viewedPreset.shortName}
               </button>
             </div>
           </div>
@@ -1670,7 +1671,7 @@ export function PromptComposer({
                 <span className="h-2 w-2 rounded-full bg-[#f59e0b]" />
                 <div>
                   <div className="font-medium text-white">Preview</div>
-                  <div className="text-[10px] text-[#a1a1aa]">Xem nháp trên trình duyệt (F5 về gốc)</div>
+                  <div className="text-[10px] text-[#a1a1aa]">{t('previewDesc')}</div>
                 </div>
               </div>
               {envMode === 'preview' && !isSiteDisabled && <Check className="h-3.5 w-3.5 text-white" />}
@@ -1797,7 +1798,7 @@ export function PromptComposer({
           <div className="border-t border-white/[0.08] p-1.5">
             {autoRestricted ? (
               <div className="px-2.5 py-1.5 text-[10px] text-[#f87171]">
-                Trang hệ thống / bảo mật tự động khóa chỉnh sửa.
+                {t('systemPageLocked')}
               </div>
             ) : (
               <button
@@ -1811,7 +1812,7 @@ export function PromptComposer({
                 <span className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-[#ef4444]" />
                   <span className={isSiteDisabled ? 'font-medium text-[#60a5fa]' : 'text-[#f87171]'}>
-                    {isSiteDisabled ? 'Bật lại chỉnh sửa trang này' : 'Vô hiệu hóa trên trang này'}
+                    {isSiteDisabled ? t('enableOnSite') : t('disableOnSite')}
                   </span>
                 </span>
                 {isSiteDisabled && <Check className="h-3.5 w-3.5 text-white" />}
@@ -2006,7 +2007,7 @@ export function PromptComposer({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              aria-label="Chọn môi trường làm việc"
+              aria-label="Select workspace mode"
               data-lensp-action="toggle-env-menu"
               onClick={() => {
                 void onRefreshBridge();
@@ -2017,7 +2018,7 @@ export function PromptComposer({
                   ? 'bg-white/12 text-white'
                   : 'text-[#d4d4d8] hover:bg-white/[0.08] hover:text-white'
               }`}
-              title="Môi trường & quyền chỉnh sửa trên trang này"
+              title="Workspace mode and editing permissions on this page"
             >
               <span
                 className="h-1.5 w-1.5 rounded-full"
@@ -2051,7 +2052,7 @@ export function PromptComposer({
               type="button"
               disabled={isSiteDisabled}
               onClick={openProjectPanel}
-              aria-label="Chọn hoặc tạo dự án"
+              aria-label="Select or create project"
               data-lensp-action="toggle-project-menu"
               className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium transition disabled:cursor-not-allowed disabled:opacity-45 ${
                 popoverMode === 'project'
@@ -2060,7 +2061,7 @@ export function PromptComposer({
                     ? 'text-[#f4f4f5] hover:bg-white/[0.08]'
                     : 'text-[#a1a1aa] hover:bg-white/[0.08] hover:text-white'
               }`}
-              title="Chọn dự án có sẵn hoặc tạo dự án mới (mặc định tự tạo theo tên trang web khi chỉnh)"
+              title="Select or create a project (auto-created by site hostname when editing)"
             >
               <span>{activeProject ? activeProject.name : 'No Project'}</span>
               <ChevronDown className="h-3 w-3 text-[#71717a]" />
@@ -2071,7 +2072,7 @@ export function PromptComposer({
             <button
               type="button"
               onClick={onToggleChatDrawer}
-              title={showChatDrawer ? 'Thu gọn cột hội thoại bên trái' : 'Mở cột hội thoại bên trái'}
+              title={showChatDrawer ? 'Collapse AI chat drawer' : 'Open AI chat drawer'}
               className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium transition ${
                 showChatDrawer
                   ? 'bg-white/12 text-white'
@@ -2156,10 +2157,10 @@ export function PromptComposer({
                   <button
                     type="button"
                     onClick={openPickerMenu}
-                    aria-label="Chọn hãng và model AI"
+                    aria-label="Select AI provider and model"
                     data-lensp-action="toggle-ai-picker"
                     className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-[#d4d4d8] transition hover:bg-white/[0.08] hover:text-white"
-                    title="Chọn Tài khoản Web (không cần Key) hoặc Model qua API Key"
+                    title="Choose Web Account (no Key) or API Key model"
                   >
                     {!hasAnyConnected ? (
                       <Sparkles className="h-3.5 w-3.5 text-[#71717a]" />
@@ -2177,7 +2178,7 @@ export function PromptComposer({
                           computeQuotaWindows(aiVault.usageByProvider?.[aiVault.activeProvider])
                             .fiveHourPct
                         }
-                        title={`Hạn mức 5h: ${computeQuotaWindows(aiVault.usageByProvider?.[aiVault.activeProvider]).fiveHourPct}%`}
+                        title={`5h quota: ${computeQuotaWindows(aiVault.usageByProvider?.[aiVault.activeProvider]).fiveHourPct}%`}
                       />
                     )}
                     <ChevronDown className="h-3 w-3 text-[#71717a]" />

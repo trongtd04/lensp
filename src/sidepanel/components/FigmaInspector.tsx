@@ -123,12 +123,12 @@ const FONT_WEIGHT_OPTIONS: { label: string; value: string; tw: string }[] = [
 ];
 
 const MOTION_VI_LABELS: Record<MotionPresetId, string> = {
-  none: 'Không',
-  'fade-up': 'Trượt lên',
-  'blur-in': 'Rõ từ mờ',
-  'zoom-in': 'Phóng nhẹ',
-  float: 'Lơ lửng',
-  'pulse-glow': 'Nhịp sáng',
+  none: 'None',
+  'fade-up': 'Fade Up',
+  'blur-in': 'Blur In',
+  'zoom-in': 'Zoom In',
+  float: 'Float',
+  'pulse-glow': 'Pulse Glow',
 };
 
 const PROP_LABEL: Record<SupportedCssProperty, string> = {
@@ -494,7 +494,7 @@ export function FigmaInspector({
       >
         <span
           onPointerDown={(e) => onStartPointerDrag?.(buildChip(prop), e)}
-          title="Nhấn giữ kéo thả vào ô Prompt ở đáy"
+          title="Hold and drag into the Prompt bar below"
           className="flex shrink-0 cursor-grab items-center text-[#71717a] hover:text-[#e4e4e7] active:cursor-grabbing"
         >
           {prefix}
@@ -519,10 +519,10 @@ export function FigmaInspector({
         {opts?.hasDropdown && (
           <button
             type="button"
-            aria-label={`Chọn gợi ý ${PROP_LABEL[prop]}`}
+            aria-label={`Select ${PROP_LABEL[prop]} suggestion`}
             data-lensp-action={`open-picker-${prop}`}
             onClick={() => setOpenPickerProp(isOpen ? null : prop)}
-            title={`Chọn gợi ý ${PROP_LABEL[prop]} hoặc gắn vào Prompt`}
+            title={`Select ${PROP_LABEL[prop]} suggestion or attach to Prompt`}
             className="flex shrink-0 items-center text-[#71717a] hover:text-white"
           >
             <ChevronDown
@@ -555,7 +555,7 @@ export function FigmaInspector({
       >
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <label
-            title="Chọn màu trực tiếp"
+            title="Pick color directly"
             className="relative h-4 w-4 shrink-0 cursor-pointer overflow-hidden rounded-[4px] border border-white/25"
             style={{
               backgroundColor: displayHex ?? 'transparent',
@@ -567,7 +567,7 @@ export function FigmaInspector({
           >
             <input
               type="color"
-              aria-label={`Chọn màu ${label}`}
+              aria-label={`Pick ${label} color`}
               data-lensp-input={`color-${prop}`}
               value={colorInputVal}
               onChange={(e) => {
@@ -581,7 +581,7 @@ export function FigmaInspector({
 
           <button
             type="button"
-            aria-label={`Mở bảng màu ${label}`}
+            aria-label={`Open ${label} color palette`}
             onClick={() => setOpenPickerProp(isOpen ? null : prop)}
             className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
           >
@@ -595,16 +595,16 @@ export function FigmaInspector({
         <div className="flex shrink-0 items-center gap-1 opacity-60 transition group-hover:opacity-100">
           <button
             type="button"
-            aria-label={`Gắn màu ${label} vào Prompt`}
+            aria-label={`Attach ${label} color to Prompt`}
             onClick={() => onAttachChip(buildChip(prop))}
-            title="Gắn vào ô Prompt (giữ nguyên component gốc)"
+            title="Attach to Prompt bar"
             className="rounded px-1.5 py-0.5 text-[10px] font-medium text-[#93c5fd] hover:bg-white/10"
           >
             + Prompt
           </button>
           <span
             onPointerDown={(e) => onStartPointerDrag?.(buildChip(prop), e)}
-            title="Nhấn giữ kéo thả vào ô Prompt"
+            title="Hold and drag into Prompt bar"
             className="cursor-grab text-[#71717a] hover:text-white active:cursor-grabbing"
           >
             <GripVertical className="h-3 w-3" />
@@ -780,7 +780,7 @@ export function FigmaInspector({
           >
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <label
-                title="Chọn màu viền (Stroke)"
+                title="Pick Stroke color"
                 className="relative h-4 w-4 shrink-0 cursor-pointer overflow-hidden rounded-[4px] border border-white/25"
                 style={{
                   backgroundColor: strokeWidth > 0 ? strokeColor : 'transparent',
@@ -793,7 +793,7 @@ export function FigmaInspector({
               >
                 <input
                   type="color"
-                  aria-label="Màu viền Stroke"
+                  aria-label="Stroke color"
                   value={/^#[0-9a-f]{6}$/i.test(strokeColor) ? strokeColor : '#FFFFFF'}
                   onChange={(e) => {
                     const nextHex = e.target.value.toUpperCase();
@@ -813,7 +813,7 @@ export function FigmaInspector({
               <input
                 type="text"
                 inputMode="decimal"
-                aria-label="Độ dày viền Stroke (px)"
+                aria-label="Stroke width (px)"
                 data-lensp-action="stroke-width-input"
                 value={strokeWidthInput}
                 onChange={(e) => setStrokeWidthInput(e.target.value)}
@@ -876,7 +876,7 @@ export function FigmaInspector({
         <div className="mt-2 flex items-center gap-2">
           <button
             type="button"
-            title="Chữ nghiêng (italic)"
+            title="Italic"
             onClick={() => {
               const next = values.fontStyle === 'italic' ? 'normal' : 'italic';
               setValues((prev) => ({ ...prev, fontStyle: next }));
@@ -894,9 +894,9 @@ export function FigmaInspector({
           <div className="flex flex-1 justify-between rounded-[7px] bg-[#222226] p-0.5">
             {(
               [
-                { val: 'left', tw: 'text-left', icon: AlignLeft, title: 'Căn trái' },
-                { val: 'center', tw: 'text-center', icon: AlignCenter, title: 'Căn giữa' },
-                { val: 'right', tw: 'text-right', icon: AlignRight, title: 'Căn phải' },
+                { val: 'left', tw: 'text-left', icon: AlignLeft, title: 'Align left' },
+                { val: 'center', tw: 'text-center', icon: AlignCenter, title: 'Align center' },
+                { val: 'right', tw: 'text-right', icon: AlignRight, title: 'Align right' },
               ] as const
             ).map((item) => {
               const Icon = item.icon;
@@ -993,7 +993,7 @@ export function FigmaInspector({
                 type="button"
                 role="switch"
                 aria-checked={isFlexLayout}
-                aria-label="Bật hoặc tắt Auto Layout Flex"
+                aria-label="Toggle Auto Layout Flex"
                 data-lensp-action="toggle-flex-switch"
                 onClick={() => {
                   const next = isFlexLayout ? 'block' : 'flex';
@@ -1018,7 +1018,7 @@ export function FigmaInspector({
                   <div className="flex rounded-[6px] bg-[#222226] p-0.5">
                     <button
                       type="button"
-                      title="Xếp ngang (flex-row)"
+                      title="Horizontal (flex-row)"
                       onClick={() => {
                         setValues((prev) => ({ ...prev, flexDirection: 'row' }));
                         onApplyValue('flexDirection', 'row', 'flex-row');
@@ -1033,7 +1033,7 @@ export function FigmaInspector({
                     </button>
                     <button
                       type="button"
-                      title="Xếp dọc (flex-col)"
+                      title="Vertical (flex-col)"
                       onClick={() => {
                         setValues((prev) => ({ ...prev, flexDirection: 'column' }));
                         onApplyValue('flexDirection', 'column', 'flex-col');
@@ -1051,10 +1051,10 @@ export function FigmaInspector({
                   <div className="flex flex-1 justify-between rounded-[6px] bg-[#222226] p-0.5">
                     {(
                       [
-                        { val: 'flex-start', tw: 'justify-start', icon: AlignHorizontalJustifyStart, title: 'Đầu' },
-                        { val: 'center', tw: 'justify-center', icon: AlignHorizontalJustifyCenter, title: 'Giữa' },
-                        { val: 'flex-end', tw: 'justify-end', icon: AlignHorizontalJustifyEnd, title: 'Cuối' },
-                        { val: 'space-between', tw: 'justify-between', icon: AlignHorizontalSpaceBetween, title: 'Giãn đều' },
+                        { val: 'flex-start', tw: 'justify-start', icon: AlignHorizontalJustifyStart, title: 'Start' },
+                        { val: 'center', tw: 'justify-center', icon: AlignHorizontalJustifyCenter, title: 'Center' },
+                        { val: 'flex-end', tw: 'justify-end', icon: AlignHorizontalJustifyEnd, title: 'End' },
+                        { val: 'space-between', tw: 'justify-between', icon: AlignHorizontalSpaceBetween, title: 'Space between' },
                       ] as const
                     ).map((item) => {
                       const Icon = item.icon;
@@ -1173,7 +1173,7 @@ export function FigmaInspector({
                 {selectedEffectCat === 'glass' && (
                   <>
                     <div>
-                      <div className="mb-1 text-[10px] font-medium text-[#a1a1aa]">Độ nhòe kính</div>
+                      <div className="mb-1 text-[10px] font-medium text-[#a1a1aa]">{t('glassBlurLabel')}</div>
                       <div className="grid grid-cols-4 gap-1">
                         {BLUR_PRESETS.filter((p) => p.id !== 'none').map((preset) => {
                           const active = values.backdropFilter
@@ -1256,7 +1256,7 @@ export function FigmaInspector({
                                   : 'bg-[#222226] text-[#a1a1aa] hover:text-white'
                               }`}
                             >
-                              {preset.id === 'sm' ? 'Nhẹ' : preset.id === 'md' ? 'Vừa' : 'Sâu'}
+                              {preset.id === 'sm' ? t('shadowLight') : preset.id === 'md' ? t('shadowMedium') : t('shadowDeep')}
                             </button>
                           );
                         },
@@ -1286,10 +1286,10 @@ export function FigmaInspector({
                             }`}
                           >
                             {preset.id === 'glow-blue'
-                              ? 'Xanh dương'
+                              ? t('glowBlue')
                               : preset.id === 'glow-violet'
-                                ? 'Tím'
-                                : 'Xanh lá'}
+                                ? t('glowPurple')
+                                : t('glowGreen')}
                           </button>
                         );
                       })}
@@ -1301,7 +1301,7 @@ export function FigmaInspector({
                   selectedEffectCat === 'hover-shimmer' ||
                   selectedEffectCat === 'hover-scale') && (
                   <div className="flex items-center justify-between gap-2 text-[10px] text-[#a1a1aa]">
-                    <span>Rê chuột lên phần tử trên web để xem.</span>
+                    <span>{t('hoverPreviewHint')}</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -1425,8 +1425,8 @@ export function FigmaInspector({
                   <div className="flex rounded-[6px] bg-[#222226] p-0.5">
                     {(
                       [
-                        { id: 'ease-out', label: 'Mượt' },
-                        { id: 'spring', label: 'Nảy' },
+                        { id: 'ease-out', label: t('easeSmooth') },
+                        { id: 'spring', label: t('easeSpring') },
                       ] as const
                     ).map((ea) => {
                       const active = motionEasing === ea.id;
@@ -1467,7 +1467,7 @@ export function FigmaInspector({
                       className="inline-flex items-center gap-1 rounded-md bg-[#222226] px-2.5 py-1 text-[10px] font-semibold text-[#e4e4e7] transition hover:bg-[#3b82f6] hover:text-white"
                     >
                       <Play className="h-2.5 w-2.5 fill-current" />
-                      <span>Chạy thử lại</span>
+                      <span>{t('replayLabel')}</span>
                     </button>
                   )}
                   <button
@@ -1514,7 +1514,7 @@ export function FigmaInspector({
                 onClick={() => setOpenPickerProp(null)}
                 className="text-[10px] text-[#71717a] hover:text-white"
               >
-                Đóng
+                {t('closeLabel')}
               </button>
             </div>
           </div>
@@ -1546,7 +1546,7 @@ export function FigmaInspector({
                     }}
                     className="h-7 rounded-[6px] bg-[#26262b] px-2 text-[10px] font-medium text-[#a1a1aa] hover:bg-white/10 hover:text-white"
                   >
-                    Trong suốt
+                    {t('transparentLabel')}
                   </button>
                 )}
               </div>

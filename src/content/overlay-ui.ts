@@ -349,8 +349,8 @@ export class PickerOverlayUI {
           handle.setAttribute('data-edge', edge);
           handle.title =
             edge === 's'
-              ? 'Kéo để chỉnh chiều cao (giữ Alt để chỉnh tự do)'
-              : 'Kéo để chỉnh chiều rộng (tự bắt nấc Tailwind · giữ Alt để chỉnh tự do)';
+              ? 'Drag to resize height (hold Alt for freeform)'
+              : 'Drag to resize width (snaps to Tailwind · hold Alt for freeform)';
           handle.addEventListener('mousedown', (e) => {
             if (e.button !== 0) return;
             e.preventDefault();
@@ -453,7 +453,7 @@ export class PickerOverlayUI {
     closeBtn.type = 'button';
     closeBtn.className = 'vucc-close-btn';
     closeBtn.textContent = '✕';
-    closeBtn.title = 'Bỏ chọn phần tử';
+    closeBtn.title = 'Deselect element';
     closeBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();

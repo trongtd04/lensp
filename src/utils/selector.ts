@@ -136,24 +136,26 @@ export function extractTextSnippet(el: Element, maxLen = 64): string {
   return `${normalized.slice(0, maxLen - 1)}…`;
 }
 
+import { tGlobal } from './i18n';
+
 export function buildFriendlyLabel(el: Element): string {
   const tag = el.tagName.toLowerCase();
   const role = el.getAttribute('role')?.toLowerCase();
 
-  let kind = `Thẻ <${tag}>`;
-  if (tag === 'button' || role === 'button') kind = 'Nút';
-  else if (tag === 'a' || role === 'link') kind = 'Liên kết';
-  else if (/^h[1-6]$/.test(tag)) kind = 'Tiêu đề';
-  else if (tag === 'img') kind = 'Hình ảnh';
-  else if (tag === 'svg' || tag === 'path') kind = 'Biểu tượng';
-  else if (tag === 'input' || tag === 'textarea' || tag === 'select') kind = 'Ô nhập';
-  else if (tag === 'nav') kind = 'Thanh điều hướng';
-  else if (tag === 'header') kind = 'Đầu trang';
-  else if (tag === 'footer') kind = 'Chân trang';
-  else if (tag === 'main' || tag === 'section' || tag === 'article') kind = 'Khối nội dung';
-  else if (tag === 'p' || tag === 'span' || tag === 'label') kind = 'Văn bản';
-  else if (tag === 'li') kind = 'Mục danh sách';
-  else if (tag === 'ul' || tag === 'ol') kind = 'Danh sách';
+  let kind = `<${tag}>`;
+  if (tag === 'button' || role === 'button') kind = tGlobal('elButton');
+  else if (tag === 'a' || role === 'link') kind = tGlobal('elLink');
+  else if (/^h[1-6]$/.test(tag)) kind = tGlobal('elHeading');
+  else if (tag === 'img') kind = tGlobal('elImage');
+  else if (tag === 'svg' || tag === 'path') kind = tGlobal('elIcon');
+  else if (tag === 'input' || tag === 'textarea' || tag === 'select') kind = tGlobal('elInput');
+  else if (tag === 'nav') kind = tGlobal('elNav');
+  else if (tag === 'header') kind = tGlobal('elHeader');
+  else if (tag === 'footer') kind = tGlobal('elFooter');
+  else if (tag === 'main' || tag === 'section' || tag === 'article') kind = tGlobal('elSection');
+  else if (tag === 'p' || tag === 'span' || tag === 'label') kind = tGlobal('elText');
+  else if (tag === 'li') kind = tGlobal('elListItem');
+  else if (tag === 'ul' || tag === 'ol') kind = tGlobal('elList');
 
   const snippet = extractTextSnippet(el, 32);
   if (snippet) {

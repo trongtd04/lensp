@@ -14,7 +14,7 @@ describe('selector utilities', () => {
     `;
     const btn = document.querySelector('button')!;
     expect(generateStableSelector(btn)).toBe('[data-testid="cv-cta"]');
-    expect(buildFriendlyLabel(btn)).toBe("Nút 'View my CV'");
+    expect(buildFriendlyLabel(btn)).toBe("Button 'View my CV'");
   });
 
   it('prefers stable id and skips random generated ids', () => {
@@ -27,7 +27,7 @@ describe('selector utilities', () => {
     const heading = document.querySelector('h1')!;
     expect(generateStableSelector(section)).toBe('#hero-section');
     expect(generateStableSelector(heading)).toBe('h1');
-    expect(buildFriendlyLabel(heading)).toBe("Tiêu đề 'Tran Duc Trong'");
+    expect(buildFriendlyLabel(heading)).toBe("Heading 'Tran Duc Trong'");
   });
 
   it('disambiguates identical sibling elements with nth-of-type', () => {

@@ -77,4 +77,30 @@ describe('patchTailwindClassesInSource', () => {
     expect(res.updated).toContain('border-radius: 16px;');
     expect(res.updated).not.toContain('font-size: 16px;');
   });
+
+  it('injects and merges <style id="lensp-overrides"> for JS-rendered bundled index.html SPAs', () => {
+    const spaHtml = `<!doctype html><html><head><title>Portfolio</title></head><body><div id="root"></div><script>/* compiled bundle */</script></body></html>`;
+    const first = patchSourceAuto('index.html', spaHtml, {
+      selector: 'section#about > article.portfolio-card',
+      tagName: 'article',
+      textSnippet: "Hi, I'm Trong",
+      existingClasses: ['portfolio-card'],
+      changes: [{ property: 'height', cssAfter: '835px' }],
+    });
+    expect(first.appliedCount).toBe(1);
+    expect(first.updated).toContain('<style id="lensp-overrides">');
+    expect(first.updated).toContain('section#about > article.portfolio-card { height: 835px !important; }');
+
+    const second = patchSourceAuto('index.html', first.updated, {
+      selector: 'section#about > article.portfolio-card',
+      tagName: 'article',
+      textSnippet: "Hi, I'm Trong",
+      existingClasses: ['portfolio-card'],
+      changes: [{ property: 'boxShadow', cssAfter: '0 20px 48px rgba(0, 0, 0, 0.38)' }],
+    });
+    expect(second.appliedCount).toBe(1);
+    expect(second.updated.match(/id="lensp-overrides"/g)?.length).toBe(1);
+    expect(second.updated).toContain('height: 835px !important;');
+    expect(second.updated).toContain('box-shadow: 0 20px 48px rgba(0, 0, 0, 0.38) !important;');
+  });
 });

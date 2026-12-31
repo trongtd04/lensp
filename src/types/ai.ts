@@ -68,7 +68,7 @@ const SOFT_5H_BUDGET = 50;
 const SOFT_WEEKLY_BUDGET = 300;
 
 function formatResetRemaining(msRemaining: number): string {
-  if (msRemaining <= 0) return 'Sẵn sàng';
+  if (msRemaining <= 0) return 'Ready';
   const totalMins = Math.max(1, Math.ceil(msRemaining / 60_000));
   const days = Math.floor(totalMins / (60 * 24));
   const hours = Math.floor((totalMins % (60 * 24)) / 60);
@@ -102,10 +102,10 @@ export function computeQuotaWindows(stats?: ProviderUsageStats): ProviderQuotaWi
   return {
     fiveHourPct,
     fiveHourUsed,
-    fiveHourResetLabel: oldest5h ? formatResetRemaining(oldest5h + FIVE_HOURS_MS - now) : 'Sẵn sàng',
+    fiveHourResetLabel: oldest5h ? formatResetRemaining(oldest5h + FIVE_HOURS_MS - now) : 'Ready',
     weeklyPct,
     weeklyUsed,
-    weeklyResetLabel: oldest7d ? formatResetRemaining(oldest7d + SEVEN_DAYS_MS - now) : 'Sẵn sàng',
+    weeklyResetLabel: oldest7d ? formatResetRemaining(oldest7d + SEVEN_DAYS_MS - now) : 'Ready',
     isHeaderBacked,
   };
 }
@@ -308,10 +308,10 @@ export const AI_PROVIDER_PRESETS: AiProviderPreset[] = [
       { id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash', badge: 'Fast' },
     ],
     webModels: [
-      { id: 'auto', label: 'Tự động' },
+      { id: 'auto', label: 'Auto' },
       { id: 'helium', label: 'Helium', badge: 'New' },
       { id: 'neon', label: 'Neon', badge: 'Pro' },
-      { id: 'carbon', label: 'Carbon', badge: 'Ultra', locked: true, lockReason: 'Cần nâng cấp gói Ultra' },
+      { id: 'carbon', label: 'Carbon', badge: 'Ultra', locked: true, lockReason: 'Requires Ultra plan' },
     ],
     endpoint: 'https://generativelanguage.googleapis.com/v1beta/models',
     keyPlaceholder: 'AIza...',
@@ -330,14 +330,14 @@ export const AI_PROVIDER_PRESETS: AiProviderPreset[] = [
       { id: 'gpt-6.3-astra', label: 'GPT-6.3 Astra', badge: 'Ultra' },
     ],
     webModels: [
-      { id: 'auto', label: 'Tự động' },
+      { id: 'auto', label: 'Auto' },
       { id: 'gpt-6-luna', label: 'GPT-6 Luna', badge: 'Fast' },
       { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', badge: 'New' },
-      { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', badge: 'Pro', locked: true, lockReason: 'Cần gói Plus / Team' },
-      { id: 'gpt-6.3-astra', label: 'GPT-6.3 Astra', badge: 'Ultra', locked: true, lockReason: 'Cần gói ChatGPT Pro' },
+      { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', badge: 'Pro', locked: true, lockReason: 'Requires Plus / Team' },
+      { id: 'gpt-6.3-astra', label: 'GPT-6.3 Astra', badge: 'Ultra', locked: true, lockReason: 'Requires ChatGPT Pro' },
     ],
     moreWebModels: [
-      { id: 'gpt-6.1-sol', label: 'GPT-6.1 Sol', badge: 'Pro', locked: true, lockReason: 'Cần gói Plus / Team' },
+      { id: 'gpt-6.1-sol', label: 'GPT-6.1 Sol', badge: 'Pro', locked: true, lockReason: 'Requires Plus / Team' },
       { id: 'gpt-4o', label: 'GPT-4o (Legacy)' },
     ],
     endpoint: 'https://api.openai.com/v1/chat/completions',
@@ -356,20 +356,20 @@ export const AI_PROVIDER_PRESETS: AiProviderPreset[] = [
       { id: 'claude-fable-5-2', label: 'Fable 5.2', badge: 'Ultra' },
     ],
     webModels: [
-      { id: 'fable-5.2', label: 'Fable 5.2', badge: 'Ultra', locked: true, lockReason: 'Pro, Max, hoặc Ultra' },
-      { id: 'opus-5.6', label: 'Opus 5.6', badge: 'Pro', locked: true, lockReason: 'Cần nâng cấp gói Pro' },
+      { id: 'fable-5.2', label: 'Fable 5.2', badge: 'Ultra', locked: true, lockReason: 'Pro, Max, or Ultra' },
+      { id: 'opus-5.6', label: 'Opus 5.6', badge: 'Pro', locked: true, lockReason: 'Requires Pro plan' },
       { id: 'sonnet-5.6', label: 'Sonnet 5.6' },
       { id: 'haiku-5.5', label: 'Haiku 5.5', badge: 'Fast' },
     ],
     moreWebModels: [
-      { id: 'fable-5.1', label: 'Fable 5.1', badge: 'Ultra', locked: true, lockReason: 'Pro, Max, hoặc Ultra' },
-      { id: 'fable-5', label: 'Fable 5', badge: 'Ultra', locked: true, lockReason: 'Pro, Max, hoặc Ultra' },
-      { id: 'opus-5.5', label: 'Opus 5.5', badge: 'Pro', locked: true, lockReason: 'Cần nâng cấp gói Pro' },
-      { id: 'opus-5', label: 'Opus 5', badge: 'Pro', locked: true, lockReason: 'Cần nâng cấp gói Pro' },
-      { id: 'opus-4.8', label: 'Opus 4.8', badge: 'Pro', locked: true, lockReason: 'Cần nâng cấp gói Pro' },
-      { id: 'opus-4.7', label: 'Opus 4.7', badge: 'Pro', locked: true, lockReason: 'Cần nâng cấp gói Pro' },
-      { id: 'opus-4.6', label: 'Opus 4.6', badge: 'Pro', locked: true, lockReason: 'Cần nâng cấp gói Pro' },
-      { id: 'opus-3', label: 'Opus 3', badge: 'Pro', locked: true, lockReason: 'Cần nâng cấp gói Pro' },
+      { id: 'fable-5.1', label: 'Fable 5.1', badge: 'Ultra', locked: true, lockReason: 'Pro, Max, or Ultra' },
+      { id: 'fable-5', label: 'Fable 5', badge: 'Ultra', locked: true, lockReason: 'Pro, Max, or Ultra' },
+      { id: 'opus-5.5', label: 'Opus 5.5', badge: 'Pro', locked: true, lockReason: 'Requires Pro plan' },
+      { id: 'opus-5', label: 'Opus 5', badge: 'Pro', locked: true, lockReason: 'Requires Pro plan' },
+      { id: 'opus-4.8', label: 'Opus 4.8', badge: 'Pro', locked: true, lockReason: 'Requires Pro plan' },
+      { id: 'opus-4.7', label: 'Opus 4.7', badge: 'Pro', locked: true, lockReason: 'Requires Pro plan' },
+      { id: 'opus-4.6', label: 'Opus 4.6', badge: 'Pro', locked: true, lockReason: 'Requires Pro plan' },
+      { id: 'opus-3', label: 'Opus 3', badge: 'Pro', locked: true, lockReason: 'Requires Pro plan' },
       { id: 'sonnet-5.5', label: 'Sonnet 5.5' },
       { id: 'sonnet-5', label: 'Sonnet 5' },
     ],
@@ -413,7 +413,7 @@ export const AI_PROVIDER_PRESETS: AiProviderPreset[] = [
     webModels: [
       { id: 'grok-4.3', label: 'Grok 4.3', badge: 'Fast' },
       { id: 'grok-4.7', label: 'Grok 4.7', badge: 'New' },
-      { id: 'grok-4.7-heavy', label: 'Grok 4.7 Heavy', badge: 'Ultra', locked: true, lockReason: 'Cần gói SuperGrok Heavy' },
+      { id: 'grok-4.7-heavy', label: 'Grok 4.7 Heavy', badge: 'Ultra', locked: true, lockReason: 'Requires SuperGrok Heavy' },
     ],
     moreWebModels: [
       { id: 'grok-4.6', label: 'Grok 4.6' },

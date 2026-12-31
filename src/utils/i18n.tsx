@@ -63,6 +63,83 @@ export interface TranslationDict {
   onboardingStep6Title: string;
   onboardingStep6Body: string;
   onboardingTryPlayground: string;
+
+  // Element Friendly Kinds
+  elButton: string;
+  elLink: string;
+  elHeading: string;
+  elImage: string;
+  elIcon: string;
+  elInput: string;
+  elNav: string;
+  elHeader: string;
+  elFooter: string;
+  elSection: string;
+  elText: string;
+  elListItem: string;
+  elList: string;
+
+  // PromptComposer & Mode Menu
+  previewDesc: string;
+  disableOnSite: string;
+  enableOnSite: string;
+  systemPageLocked: string;
+  selectAiProvider: string;
+  addCustomApi: string;
+  backLabel: string;
+  saveLabel: string;
+  createLabel: string;
+  useLabel: string;
+  lockedLabel: string;
+  readyLabel: string;
+  weeklyLabel: string;
+  deleteKeyLabel: string;
+  quickWebLabel: string;
+  savedLocallyHint: string;
+  manageApiKeys: string;
+  openKeyPage: string;
+  noProjectsHint: string;
+  fixedChatLinkOptional: string;
+
+  // ChatDrawer
+  chatEmptyPrompt: string;
+  chatApply: string;
+  chatHideCode: string;
+  chatViewCode: string;
+  chatCopied: string;
+  chatCopyCode: string;
+  chatUpdatedFile: string;
+  chatLines: string;
+  chatPreviewOnPage: string;
+  chatSaveToCode: string;
+  chatDownloadImage: string;
+  chatWaitingUi: string;
+  chatWaitingReply: string;
+  chatStop: string;
+  chatSyncReply: string;
+  chatOpenTab: string;
+  chatClose: string;
+
+  // Inspector extra labels
+  animNone: string;
+  animFadeUp: string;
+  animBlurIn: string;
+  animZoomIn: string;
+  animFloat: string;
+  animPulseGlow: string;
+  glassBlurLabel: string;
+  shadowLight: string;
+  shadowMedium: string;
+  shadowDeep: string;
+  glowBlue: string;
+  glowPurple: string;
+  glowGreen: string;
+  hoverPreviewHint: string;
+  easeSmooth: string;
+  easeSpring: string;
+  replayLabel: string;
+  closeLabel: string;
+  transparentLabel: string;
   siteDisabledTitle: string;
   siteDisabledHintBefore: string;
   siteDisabledHintAction: string;
@@ -236,6 +313,75 @@ const VI: TranslationDict = {
   onboardingStep6Title: '6. Phong cách toàn web:',
   onboardingStep6Body: 'Bấm icon bảng màu ở trên để quét màu cả trang và đồng bộ toàn dự án.',
   onboardingTryPlayground: 'Mở trang Playground để test ngay ↗',
+  elButton: 'Nút',
+  elLink: 'Liên kết',
+  elHeading: 'Tiêu đề',
+  elImage: 'Hình ảnh',
+  elIcon: 'Biểu tượng',
+  elInput: 'Ô nhập',
+  elNav: 'Thanh điều hướng',
+  elHeader: 'Đầu trang',
+  elFooter: 'Chân trang',
+  elSection: 'Khối nội dung',
+  elText: 'Văn bản',
+  elListItem: 'Mục danh sách',
+  elList: 'Danh sách',
+  previewDesc: 'Xem nháp trên trình duyệt (F5 về gốc)',
+  disableOnSite: 'Vô hiệu hóa trên trang này',
+  enableOnSite: 'Bật lại chỉnh sửa trang này',
+  systemPageLocked: 'Trang hệ thống / bảo mật tự động khóa chỉnh sửa.',
+  selectAiProvider: 'Chọn hãng AI',
+  addCustomApi: 'Tự thêm API (Key / OpenRouter)',
+  backLabel: 'Quay lại',
+  saveLabel: 'Lưu',
+  createLabel: 'Tạo',
+  useLabel: 'Dùng',
+  lockedLabel: 'Khóa',
+  readyLabel: 'Sẵn sàng',
+  weeklyLabel: 'Tuần',
+  deleteKeyLabel: 'Xóa key',
+  quickWebLabel: 'Dùng nhanh Web (0 Key)',
+  savedLocallyHint: 'Lưu cục bộ trên trình duyệt của bạn.',
+  manageApiKeys: 'Quản lý API Key (Setup 1 lần, chạy tại chỗ)',
+  openKeyPage: 'Mở trang lấy Key',
+  noProjectsHint: 'Chưa có dự án nào. Khi bạn chỉnh sửa, LensP sẽ tự tạo theo tên trang web.',
+  fixedChatLinkOptional: 'Link chat Web cố định (tùy chọn)',
+  chatEmptyPrompt: 'Nhập lệnh ở khung chat phía dưới để bắt đầu trò chuyện với {provider}.',
+  chatApply: 'Áp dụng',
+  chatHideCode: 'Ẩn code',
+  chatViewCode: 'Xem code',
+  chatCopied: 'Đã chép',
+  chatCopyCode: 'Copy code',
+  chatUpdatedFile: 'Đã cập nhật {file}',
+  chatLines: '{count} dòng',
+  chatPreviewOnPage: 'Chèn thử vào web',
+  chatSaveToCode: 'Lưu vào code',
+  chatDownloadImage: 'Tải ảnh về máy',
+  chatWaitingUi: 'Đang chờ {provider} xử lý & cập nhật UI...',
+  chatWaitingReply: 'Đang chờ {provider} trả lời...',
+  chatStop: 'Dừng',
+  chatSyncReply: 'Đồng bộ kết quả',
+  chatOpenTab: 'Mở tab {provider}',
+  chatClose: 'Đóng',
+  animNone: 'Không',
+  animFadeUp: 'Trượt lên',
+  animBlurIn: 'Rõ từ mờ',
+  animZoomIn: 'Phóng nhẹ',
+  animFloat: 'Lơ lửng',
+  animPulseGlow: 'Nhịp sáng',
+  glassBlurLabel: 'Độ nhòe kính',
+  shadowLight: 'Nhẹ',
+  shadowMedium: 'Vừa',
+  shadowDeep: 'Sâu',
+  glowBlue: 'Xanh dương',
+  glowPurple: 'Tím',
+  glowGreen: 'Xanh lá',
+  hoverPreviewHint: 'Rê chuột lên phần tử trên web để xem.',
+  easeSmooth: 'Mượt',
+  easeSpring: 'Nảy',
+  replayLabel: 'Chạy thử lại',
+  closeLabel: 'Đóng',
+  transparentLabel: 'Trong suốt',
   siteDisabledTitle: 'Chế độ chỉnh sửa đang tắt trên trang này',
   siteDisabledHintBefore: 'Mở menu ',
   siteDisabledHintAction: 'Vô hiệu hóa ▾',
@@ -401,6 +547,75 @@ const EN: TranslationDict = {
   onboardingStep6Title: '6. Whole-Site Brand Kit:',
   onboardingStep6Body: 'Click the Palette icon above to scan site colors and sync across the whole project.',
   onboardingTryPlayground: 'Try Live Playground ↗',
+  elButton: 'Button',
+  elLink: 'Link',
+  elHeading: 'Heading',
+  elImage: 'Image',
+  elIcon: 'Icon',
+  elInput: 'Input',
+  elNav: 'Navigation',
+  elHeader: 'Header',
+  elFooter: 'Footer',
+  elSection: 'Section',
+  elText: 'Text',
+  elListItem: 'List item',
+  elList: 'List',
+  previewDesc: 'Preview in browser only (F5 to reset)',
+  disableOnSite: 'Disable on this site',
+  enableOnSite: 'Re-enable on this site',
+  systemPageLocked: 'System or protected pages lock editing automatically.',
+  selectAiProvider: 'Select AI Provider',
+  addCustomApi: 'Add Custom API (Key / OpenRouter)',
+  backLabel: 'Back',
+  saveLabel: 'Save',
+  createLabel: 'Create',
+  useLabel: 'Use',
+  lockedLabel: 'Locked',
+  readyLabel: 'Ready',
+  weeklyLabel: 'Weekly',
+  deleteKeyLabel: 'Delete key',
+  quickWebLabel: 'Use Web (No Key)',
+  savedLocallyHint: 'Stored locally in your browser.',
+  manageApiKeys: 'Manage API Keys (1-time local setup)',
+  openKeyPage: 'Get API Key',
+  noProjectsHint: 'No projects yet. LensP auto-creates one when you edit.',
+  fixedChatLinkOptional: 'Pinned Web chat URL (optional)',
+  chatEmptyPrompt: 'Type a prompt below to start chatting with {provider}.',
+  chatApply: 'Apply',
+  chatHideCode: 'Hide code',
+  chatViewCode: 'View code',
+  chatCopied: 'Copied',
+  chatCopyCode: 'Copy code',
+  chatUpdatedFile: 'Updated {file}',
+  chatLines: '{count} lines',
+  chatPreviewOnPage: 'Preview on page',
+  chatSaveToCode: 'Save to code',
+  chatDownloadImage: 'Download image',
+  chatWaitingUi: 'Waiting for {provider} to update UI...',
+  chatWaitingReply: 'Waiting for {provider}...',
+  chatStop: 'Stop',
+  chatSyncReply: 'Sync reply',
+  chatOpenTab: 'Open {provider} tab',
+  chatClose: 'Close',
+  animNone: 'None',
+  animFadeUp: 'Fade Up',
+  animBlurIn: 'Blur In',
+  animZoomIn: 'Zoom In',
+  animFloat: 'Float',
+  animPulseGlow: 'Pulse Glow',
+  glassBlurLabel: 'Glass blur',
+  shadowLight: 'Light',
+  shadowMedium: 'Medium',
+  shadowDeep: 'Deep',
+  glowBlue: 'Blue',
+  glowPurple: 'Purple',
+  glowGreen: 'Green',
+  hoverPreviewHint: 'Hover the element on the page to preview.',
+  easeSmooth: 'Smooth',
+  easeSpring: 'Spring',
+  replayLabel: 'Replay',
+  closeLabel: 'Close',
+  transparentLabel: 'Transparent',
   siteDisabledTitle: 'Editing is paused on this site',
   siteDisabledHintBefore: 'Open the ',
   siteDisabledHintAction: 'Disabled ▾',
@@ -566,6 +781,75 @@ const JA: TranslationDict = {
   onboardingStep6Title: '6. ブランドキット:',
   onboardingStep6Body: '上部のパレットアイコンでサイト全体の配色をスキャンし、プロジェクト全体に同期します。',
   onboardingTryPlayground: 'ライブ Playground で今すぐ試す ↗',
+  elButton: 'ボタン',
+  elLink: 'リンク',
+  elHeading: '見出し',
+  elImage: '画像',
+  elIcon: 'アイコン',
+  elInput: '入力欄',
+  elNav: 'ナビゲーション',
+  elHeader: 'ヘッダー',
+  elFooter: 'フッター',
+  elSection: 'セクション',
+  elText: 'テキスト',
+  elListItem: 'リスト項目',
+  elList: 'リスト',
+  previewDesc: 'ブラウザ内でプレビュー（F5で元に戻す）',
+  disableOnSite: 'このサイトで無効化',
+  enableOnSite: 'このサイトで有効化',
+  systemPageLocked: 'システム/保護ページは編集が自動ロックされます。',
+  selectAiProvider: 'AIプロバイダーを選択',
+  addCustomApi: 'カスタムAPIを追加 (Key / OpenRouter)',
+  backLabel: '戻る',
+  saveLabel: '保存',
+  createLabel: '作成',
+  useLabel: '使用',
+  lockedLabel: 'ロック',
+  readyLabel: '準備完了',
+  weeklyLabel: '週間',
+  deleteKeyLabel: 'キーを削除',
+  quickWebLabel: 'Web版を使う (キー不要)',
+  savedLocallyHint: 'ブラウザ内にローカル保存されます。',
+  manageApiKeys: 'APIキー管理（初回設定のみ）',
+  openKeyPage: 'キー取得ページを開く',
+  noProjectsHint: 'プロジェクトはまだありません。編集時に自動作成されます。',
+  fixedChatLinkOptional: '固定WebチャットURL（任意）',
+  chatEmptyPrompt: '下のチャット欄に入力して {provider} と会話を始めましょう。',
+  chatApply: '適用',
+  chatHideCode: 'コードを隠す',
+  chatViewCode: 'コードを表示',
+  chatCopied: 'コピー済み',
+  chatCopyCode: 'コピー',
+  chatUpdatedFile: '{file} を更新しました',
+  chatLines: '{count} 行',
+  chatPreviewOnPage: 'ページで試す',
+  chatSaveToCode: 'コードに保存',
+  chatDownloadImage: '画像を保存',
+  chatWaitingUi: '{provider} のUI更新を待機中...',
+  chatWaitingReply: '{provider} の応答を待機中...',
+  chatStop: '停止',
+  chatSyncReply: '結果を同期',
+  chatOpenTab: '{provider} タブを開く',
+  chatClose: '閉じる',
+  animNone: 'なし',
+  animFadeUp: 'フェードアップ',
+  animBlurIn: 'ブラーイン',
+  animZoomIn: 'ズームイン',
+  animFloat: 'フロート',
+  animPulseGlow: 'パルスグロー',
+  glassBlurLabel: 'ガラスぼかし',
+  shadowLight: '弱',
+  shadowMedium: '中',
+  shadowDeep: '強',
+  glowBlue: 'ブルー',
+  glowPurple: 'パープル',
+  glowGreen: 'グリーン',
+  hoverPreviewHint: 'ページ上の要素にホバーして確認できます。',
+  easeSmooth: 'スムーズ',
+  easeSpring: 'スプリング',
+  replayLabel: '再生',
+  closeLabel: '閉じる',
+  transparentLabel: '透明',
   siteDisabledTitle: 'このサイトでは編集が一時停止中です',
   siteDisabledHintBefore: '下部バーの ',
   siteDisabledHintAction: '無効 ▾',
@@ -731,6 +1015,75 @@ const KO: TranslationDict = {
   onboardingStep6Title: '6. 브랜드 키트:',
   onboardingStep6Body: '상단 팔레트 아이콘으로 페이지 색상을 스캔하고 프로젝트 전체에 동기화합니다.',
   onboardingTryPlayground: '라이브 Playground에서 바로 체험하기 ↗',
+  elButton: '버튼',
+  elLink: '링크',
+  elHeading: '제목',
+  elImage: '이미지',
+  elIcon: '아이콘',
+  elInput: '입력란',
+  elNav: '내비게이션',
+  elHeader: '헤더',
+  elFooter: '푸터',
+  elSection: '섹션',
+  elText: '텍스트',
+  elListItem: '목록 항목',
+  elList: '목록',
+  previewDesc: '브라우저 미리보기 전용 (F5로 초기화)',
+  disableOnSite: '이 사이트에서 비활성화',
+  enableOnSite: '이 사이트에서 다시 활성화',
+  systemPageLocked: '시스템/보안 페이지는 편집이 자동 잠금됩니다.',
+  selectAiProvider: 'AI 제공자 선택',
+  addCustomApi: 'API 직접 추가 (Key / OpenRouter)',
+  backLabel: '뒤로',
+  saveLabel: '저장',
+  createLabel: '생성',
+  useLabel: '사용',
+  lockedLabel: '잠김',
+  readyLabel: '준비됨',
+  weeklyLabel: '주간',
+  deleteKeyLabel: '키 삭제',
+  quickWebLabel: '웹 바로 사용 (키 없음)',
+  savedLocallyHint: '브라우저에 로컬로 저장됩니다.',
+  manageApiKeys: 'API 키 관리 (최초 1회 설정)',
+  openKeyPage: 'API 키 발급 페이지',
+  noProjectsHint: '프로젝트가 없습니다. 편집 시 자동으로 생성됩니다.',
+  fixedChatLinkOptional: '고정 웹 채팅 링크 (선택)',
+  chatEmptyPrompt: '아래 입력창에 명령을 입력해 {provider}와 대화를 시작하세요.',
+  chatApply: '적용',
+  chatHideCode: '코드 숨기기',
+  chatViewCode: '코드 보기',
+  chatCopied: '복사됨',
+  chatCopyCode: '코드 복사',
+  chatUpdatedFile: '{file} 업데이트됨',
+  chatLines: '{count}줄',
+  chatPreviewOnPage: '페이지에 미리보기',
+  chatSaveToCode: '코드에 저장',
+  chatDownloadImage: '이미지 저장',
+  chatWaitingUi: '{provider} UI 업데이트 대기 중...',
+  chatWaitingReply: '{provider} 응답 대기 중...',
+  chatStop: '중지',
+  chatSyncReply: '결과 동기화',
+  chatOpenTab: '{provider} 탭 열기',
+  chatClose: '닫기',
+  animNone: '없음',
+  animFadeUp: '페이드 업',
+  animBlurIn: '블러 인',
+  animZoomIn: '줌 인',
+  animFloat: '플로트',
+  animPulseGlow: '펄스 글로우',
+  glassBlurLabel: '유리 블러',
+  shadowLight: '약하게',
+  shadowMedium: '보통',
+  shadowDeep: '강하게',
+  glowBlue: '블루',
+  glowPurple: '퍼플',
+  glowGreen: '그린',
+  hoverPreviewHint: '페이지의 요소에 마우스를 올려 미리보세요.',
+  easeSmooth: '부드럽게',
+  easeSpring: '스프링',
+  replayLabel: '다시 재생',
+  closeLabel: '닫기',
+  transparentLabel: '투명',
   siteDisabledTitle: '이 사이트에서 편집이 일시 중지됨',
   siteDisabledHintBefore: '하단 바의 ',
   siteDisabledHintAction: '비활성화 ▾',
@@ -896,6 +1249,75 @@ const ZH: TranslationDict = {
   onboardingStep6Title: '6. 全站品牌风格：',
   onboardingStep6Body: '点击上方调色板图标扫描全站配色，并同步到整个项目。',
   onboardingTryPlayground: '打开在线 Playground 立即体验 ↗',
+  elButton: '按钮',
+  elLink: '链接',
+  elHeading: '标题',
+  elImage: '图片',
+  elIcon: '图标',
+  elInput: '输入框',
+  elNav: '导航栏',
+  elHeader: '页眉',
+  elFooter: '页脚',
+  elSection: '区块',
+  elText: '文本',
+  elListItem: '列表项',
+  elList: '列表',
+  previewDesc: '仅在浏览器预览（刷新恢复原样）',
+  disableOnSite: '在此网站禁用',
+  enableOnSite: '在此网站重新启用',
+  systemPageLocked: '系统或受保护页面会自动锁定编辑。',
+  selectAiProvider: '选择 AI 服务商',
+  addCustomApi: '自定义 API（Key / OpenRouter）',
+  backLabel: '返回',
+  saveLabel: '保存',
+  createLabel: '创建',
+  useLabel: '使用',
+  lockedLabel: '已锁定',
+  readyLabel: '就绪',
+  weeklyLabel: '每周',
+  deleteKeyLabel: '删除 Key',
+  quickWebLabel: '网页版直连（免 Key）',
+  savedLocallyHint: '仅保存在你的本地浏览器中。',
+  manageApiKeys: '管理 API Key（本地一次配置）',
+  openKeyPage: '获取 API Key',
+  noProjectsHint: '暂无项目。开始编辑时将按网站自动创建。',
+  fixedChatLinkOptional: '固定网页对话链接（可选）',
+  chatEmptyPrompt: '在下方输入指令，开始与 {provider} 对话。',
+  chatApply: '应用',
+  chatHideCode: '隐藏代码',
+  chatViewCode: '查看代码',
+  chatCopied: '已复制',
+  chatCopyCode: '复制代码',
+  chatUpdatedFile: '已更新 {file}',
+  chatLines: '{count} 行',
+  chatPreviewOnPage: '页面预览',
+  chatSaveToCode: '保存到代码',
+  chatDownloadImage: '下载图片',
+  chatWaitingUi: '等待 {provider} 更新界面...',
+  chatWaitingReply: '等待 {provider} 回复...',
+  chatStop: '停止',
+  chatSyncReply: '同步结果',
+  chatOpenTab: '打开 {provider} 标签页',
+  chatClose: '关闭',
+  animNone: '无',
+  animFadeUp: '上浮淡入',
+  animBlurIn: '模糊渐清',
+  animZoomIn: '微缩放',
+  animFloat: '轻浮',
+  animPulseGlow: '呼吸光晕',
+  glassBlurLabel: '毛玻璃模糊',
+  shadowLight: '轻',
+  shadowMedium: '中',
+  shadowDeep: '深',
+  glowBlue: '蓝色',
+  glowPurple: '紫色',
+  glowGreen: '绿色',
+  hoverPreviewHint: '将鼠标悬停在网页元素上即可预览。',
+  easeSmooth: '平滑',
+  easeSpring: '弹性',
+  replayLabel: '重播',
+  closeLabel: '关闭',
+  transparentLabel: '透明',
   siteDisabledTitle: '当前站点已暂停编辑',
   siteDisabledHintBefore: '打开底部 ',
   siteDisabledHintAction: '已停用 ▾',
@@ -1061,6 +1483,75 @@ const ES: TranslationDict = {
   onboardingStep6Title: '6. Estilo global:',
   onboardingStep6Body: 'Pulsa el icono de paleta arriba para escanear los colores del sitio y sincronizar todo el proyecto.',
   onboardingTryPlayground: 'Probar en el Playground en vivo ↗',
+  elButton: 'Botón',
+  elLink: 'Enlace',
+  elHeading: 'Título',
+  elImage: 'Imagen',
+  elIcon: 'Icono',
+  elInput: 'Campo',
+  elNav: 'Navegación',
+  elHeader: 'Encabezado',
+  elFooter: 'Pie de página',
+  elSection: 'Sección',
+  elText: 'Texto',
+  elListItem: 'Elemento',
+  elList: 'Lista',
+  previewDesc: 'Vista previa en el navegador (F5 reinicia)',
+  disableOnSite: 'Desactivar en este sitio',
+  enableOnSite: 'Activar en este sitio',
+  systemPageLocked: 'Las páginas del sistema bloquean la edición.',
+  selectAiProvider: 'Elegir proveedor de IA',
+  addCustomApi: 'Añadir API propia (Key / OpenRouter)',
+  backLabel: 'Volver',
+  saveLabel: 'Guardar',
+  createLabel: 'Crear',
+  useLabel: 'Usar',
+  lockedLabel: 'Bloqueado',
+  readyLabel: 'Listo',
+  weeklyLabel: 'Semanal',
+  deleteKeyLabel: 'Borrar clave',
+  quickWebLabel: 'Usar Web (Sin Key)',
+  savedLocallyHint: 'Guardado localmente en tu navegador.',
+  manageApiKeys: 'Gestionar API Keys (configuración local)',
+  openKeyPage: 'Obtener API Key',
+  noProjectsHint: 'Sin proyectos aún. Se creará uno automáticamente al editar.',
+  fixedChatLinkOptional: 'URL de chat Web fija (opcional)',
+  chatEmptyPrompt: 'Escribe abajo para empezar a chatear con {provider}.',
+  chatApply: 'Aplicar',
+  chatHideCode: 'Ocultar código',
+  chatViewCode: 'Ver código',
+  chatCopied: 'Copiado',
+  chatCopyCode: 'Copiar código',
+  chatUpdatedFile: 'Actualizado {file}',
+  chatLines: '{count} líneas',
+  chatPreviewOnPage: 'Probar en la página',
+  chatSaveToCode: 'Guardar en código',
+  chatDownloadImage: 'Descargar imagen',
+  chatWaitingUi: 'Esperando a que {provider} actualice la UI...',
+  chatWaitingReply: 'Esperando respuesta de {provider}...',
+  chatStop: 'Detener',
+  chatSyncReply: 'Sincronizar',
+  chatOpenTab: 'Abrir pestaña de {provider}',
+  chatClose: 'Cerrar',
+  animNone: 'Ninguna',
+  animFadeUp: 'Subir',
+  animBlurIn: 'Desenfoque',
+  animZoomIn: 'Zoom',
+  animFloat: 'Flotar',
+  animPulseGlow: 'Pulso',
+  glassBlurLabel: 'Desenfoque cristal',
+  shadowLight: 'Suave',
+  shadowMedium: 'Media',
+  shadowDeep: 'Fuerte',
+  glowBlue: 'Azul',
+  glowPurple: 'Morado',
+  glowGreen: 'Verde',
+  hoverPreviewHint: 'Pasa el cursor sobre el elemento para previsualizar.',
+  easeSmooth: 'Suave',
+  easeSpring: 'Rebote',
+  replayLabel: 'Repetir',
+  closeLabel: 'Cerrar',
+  transparentLabel: 'Transparente',
   siteDisabledTitle: 'La edición está pausada en este sitio',
   siteDisabledHintBefore: 'Abre el menú ',
   siteDisabledHintAction: 'Desactivado ▾',
@@ -1234,13 +1725,28 @@ const I18nContext = createContext<I18nContextValue>({
   t: (key, vars) => translate('en', key, vars),
 });
 
+let activeLocaleRuntime: LensPLocale = 'en';
+
+export function getActiveLocale(): LensPLocale {
+  return activeLocaleRuntime;
+}
+
+export function tGlobal(
+  key: keyof TranslationDict,
+  vars?: Record<string, string | number>,
+): string {
+  return translate(activeLocaleRuntime, key, vars);
+}
+
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<LensPLocale>(() => detectDefaultLocale());
+  activeLocaleRuntime = locale;
 
   useEffect(() => {
     let active = true;
     void loadLocale().then((saved) => {
       if (active && saved && VALID_LOCALE_CODES.has(saved as LensPLocale)) {
+        activeLocaleRuntime = saved as LensPLocale;
         setLocaleState(saved as LensPLocale);
       }
     });
@@ -1250,6 +1756,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setLocale = (next: LensPLocale) => {
+    activeLocaleRuntime = next;
     setLocaleState(next);
     void saveLocale(next);
   };

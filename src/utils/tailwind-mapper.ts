@@ -433,13 +433,14 @@ const CSS_PROP_KEBAB: Partial<Record<SupportedCssProperty, string>> = {
 export function patchHtmlInlineStylesInSource(
   source: string,
   opts: {
+    selector?: string;
     tagName: string;
     textSnippet: string;
     existingClasses: string[];
     changes: { property: SupportedCssProperty; cssAfter: string }[];
   },
 ): { updated: string; appliedCount: number } {
-  const { tagName, textSnippet, existingClasses, changes } = opts;
+  const { selector = '', tagName, textSnippet, existingClasses, changes } = opts;
   const styleOps = changes
     .map((c) => {
       const kebab = CSS_PROP_KEBAB[c.property];
@@ -484,7 +485,58 @@ export function patchHtmlInlineStylesInSource(
   }
 
   if (!bestMatch || bestMatch.score < 12) {
-    return { updated: source, appliedCount: 0 };
+    // Fallback for JS-rendered / bundled SPAs (e.g. compiled Vite/React index.html):
+    // Inject or update a clean <style id="lensp-overrides"> block before </head> using the exact selector.
+    const safeSelector = selector.trim();
+    if (!safeSelector || /<\/style/i.test(safeSelector)) {
+      return { updated: source, appliedCount: 0 };
+    }
+    const decls = styleOps.map((op) => `${op.kebab}: ${op.value} !important;`).join(' ');
+    const ruleLine = `  ${safeSelector} { ${decls} }`;
+    const styleBlockRe = /(<style\b[^>]*\bid=["']lensp-overrides["'][^>]*>)([\s\S]*?)(<\/style>)/i;
+    const blockMatch = source.match(styleBlockRe);
+
+    if (blockMatch) {
+      const escapedSel = safeSelector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const existingRuleRe = new RegExp(`^\\s*${escapedSel}\\s*\\{([^}]*)\\}`, 'm');
+      let body = blockMatch[2];
+      const existingRule = body.match(existingRuleRe);
+      if (existingRule) {
+        const merged = new Map<string, string>();
+        for (const part of existingRule[1].split(';')) {
+          const idx = part.indexOf(':');
+          if (idx > 0) {
+            merged.set(part.slice(0, idx).trim().toLowerCase(), part.slice(idx + 1).trim());
+          }
+        }
+        for (const op of styleOps) {
+          merged.set(op.kebab, `${op.value} !important`);
+        }
+        const nextDecls = Array.from(merged.entries())
+          .map(([k, v]) => `${k}: ${v};`)
+          .join(' ');
+        body = body.replace(existingRuleRe, `  ${safeSelector} { ${nextDecls} }`);
+      } else {
+        body = `${body.trimEnd()}\n${ruleLine}\n`;
+      }
+      const updated = source.replace(styleBlockRe, `$1${body}$3`);
+      return { updated, appliedCount: styleOps.length };
+    }
+
+    const newBlock = `<style id="lensp-overrides">\n${ruleLine}\n</style>`;
+    if (/<\/head>/i.test(source)) {
+      return {
+        updated: source.replace(/<\/head>/i, `${newBlock}\n</head>`),
+        appliedCount: styleOps.length,
+      };
+    }
+    if (/<\/body>/i.test(source)) {
+      return {
+        updated: source.replace(/<\/body>/i, `${newBlock}\n</body>`),
+        appliedCount: styleOps.length,
+      };
+    }
+    return { updated: `${source}\n${newBlock}\n`, appliedCount: styleOps.length };
   }
 
   const { start, end, tag } = bestMatch;

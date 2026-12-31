@@ -321,13 +321,13 @@ export function BrandKitDrawer({
                   className="group flex h-8 items-center justify-between gap-2 rounded-[7px] bg-[#222226] px-2 transition hover:bg-[#2a2a2f]"
                 >
                   <label
-                    title={`Đổi màu ${c.label} (tự cập nhật toàn trang ngay)`}
+                    title={`Change ${c.label} color`}
                     className="relative h-4 w-4 shrink-0 cursor-pointer overflow-hidden rounded-[4px] border border-white/25"
                     style={{ backgroundColor: c.value }}
                   >
                     <input
                       type="color"
-                      aria-label={`Đổi ${c.label}`}
+                      aria-label={`Change ${c.label}`}
                       value={/^#[0-9a-f]{6}$/i.test(c.value) ? c.value : '#3B82F6'}
                       onChange={(e) => updateColor(c.id, { value: e.target.value.toUpperCase() })}
                       className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
@@ -336,7 +336,7 @@ export function BrandKitDrawer({
 
                   <input
                     type="text"
-                    aria-label={`Tên ${c.label}`}
+                    aria-label={`${c.label} name`}
                     value={c.label}
                     onChange={(e) => updateColor(c.id, { label: e.target.value })}
                     className="min-w-0 flex-1 bg-transparent text-[11px] font-medium text-[#f4f4f5] focus:outline-none"
@@ -347,7 +347,7 @@ export function BrandKitDrawer({
                   ) : (
                     <input
                       type="text"
-                      aria-label={`Mã màu ${c.label}`}
+                      aria-label={`${c.label} hex color`}
                       data-lensp-input={`brand-hex-${c.id}`}
                       value={hexDrafts[c.id] ?? c.value}
                       onChange={(e) =>
@@ -368,7 +368,7 @@ export function BrandKitDrawer({
                     <button
                       type="button"
                       onClick={() => removeColor(c.id)}
-                      aria-label={`Xóa ${c.label}`}
+                      aria-label={`Remove ${c.label}`}
                       className="shrink-0 rounded p-0.5 text-[#71717a] opacity-0 transition group-hover:opacity-100 hover:text-[#f87171]"
                     >
                       <Trash2 className="h-3 w-3" />
@@ -388,7 +388,7 @@ export function BrandKitDrawer({
                   <div className="text-[9px] text-[#a1a1aa]">{r.label}</div>
                   <input
                     type="text"
-                    aria-label={`Bo góc ${r.label}`}
+                    aria-label={`${r.label} corner radius`}
                     data-lensp-input={`brand-radius-${r.id}`}
                     value={scaleDrafts[`radii:${r.id}`] ?? r.value}
                     onChange={(e) =>
@@ -417,7 +417,7 @@ export function BrandKitDrawer({
                   <div className="truncate text-[9px] text-[#a1a1aa]">{f.label}</div>
                   <input
                     type="text"
-                    aria-label={`Cỡ chữ ${f.label}`}
+                    aria-label={`${f.label} font size`}
                     data-lensp-input={`brand-font-${f.id}`}
                     value={scaleDrafts[`fontSizes:${f.id}`] ?? f.value}
                     onChange={(e) =>

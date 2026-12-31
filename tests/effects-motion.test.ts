@@ -55,11 +55,11 @@ describe('Effects, Hover & Motion Presets Engine', () => {
 
   it('returns contextual Vietnamese Canva-style suggestions and cleanly clears temporary hover preview', () => {
     const btnSugs = getQuickEffectSuggestions('button');
-    expect(btnSugs.some((s) => s.label === 'Nổi nhẹ khi rê')).toBe(true);
+    expect(btnSugs.some((s) => s.label === 'Hover Lift')).toBe(true);
     const textSugs = getQuickEffectSuggestions('h1');
-    expect(textSugs.some((s) => s.label === 'Rõ dần từ mờ')).toBe(true);
+    expect(textSugs.some((s) => s.label === 'Blur In')).toBe(true);
     const cardSugs = getQuickEffectSuggestions('div');
-    expect(cardSugs.some((s) => s.label === 'Kính mờ sang trọng')).toBe(true);
+    expect(cardSugs.some((s) => s.label === 'Frosted Glass')).toBe(true);
 
     document.body.innerHTML = '<div id="box">Card</div>';
     const engine = new DomPreviewEngine();

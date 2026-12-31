@@ -383,7 +383,7 @@ async function readLatestWebAiReply(
   const sessions = await loadWebSessions();
   const tabId = projectWebTabMap.get(mapKey) ?? sessions[mapKey]?.tabId;
   if (tabId === undefined) {
-    return { ok: false, error: 'Chưa có tab AI nào đang mở cho dự án này.' };
+    return { ok: false, error: 'No open AI tab found for this project.' };
   }
   try {
     const tab = await chrome.tabs.get(tabId);
@@ -414,7 +414,7 @@ async function readLatestWebAiReply(
       tabUrl: tab.url,
     };
   } catch {
-    return { ok: false, error: 'Không đọc được nội dung từ tab AI.' };
+    return { ok: false, error: 'Could not read content from AI tab.' };
   }
 }
 
@@ -600,7 +600,7 @@ async function openOrFocusWebAiTab(
     } catch (err) {
       return {
         ok: false,
-        error: err instanceof Error ? err.message : 'Không thể mở tab AI.',
+        error: err instanceof Error ? err.message : 'Could not open AI tab.',
       };
     }
   }
@@ -650,7 +650,7 @@ async function handleBridgeRequest(req: LocalBridgeRequest): Promise<LocalBridge
   try {
     if (req.type === 'BRIDGE_HEALTH') {
       const res = await fetch(`${LOCAL_BRIDGE_URL}/health`);
-      if (!res.ok) return { ok: false, error: `Bridge lỗi (${res.status})` };
+      if (!res.ok) return { ok: false, error: `Bridge error (${res.status})` };
       return (await res.json()) as LocalBridgeResponse;
     }
     if (req.type === 'BRIDGE_READ_FILE') {
@@ -695,7 +695,7 @@ async function handleBridgeRequest(req: LocalBridgeRequest): Promise<LocalBridge
   } catch {
     return {
       ok: false,
-      error: 'LensP Local Bridge chưa chạy trên cổng 4173.',
+      error: 'LensP Local Bridge is not running on port 4173.',
     };
   }
 }
@@ -723,7 +723,7 @@ async function callAiProvider(req: AiCallRequest): Promise<AiCallResponse> {
   const effort = config.thinkingEffort || 'medium';
 
   if (!apiKey) {
-    return { ok: false, error: 'Chưa nhập API Key cho nhà cung cấp AI.' };
+    return { ok: false, error: 'Missing API Key for AI provider.' };
   }
 
   const recentHistory = history.slice(-12);
@@ -759,14 +759,14 @@ async function callAiProvider(req: AiCallRequest): Promise<AiCallResponse> {
         error?: { message?: string };
       };
       if (!res.ok) {
-        return { ok: false, error: data.error?.message || `Gemini API lỗi (${res.status})` };
+        return { ok: false, error: data.error?.message || `Gemini API error (${res.status})` };
       }
       const text =
         data.candidates?.[0]?.content?.parts
           ?.map((p) => p.text ?? '')
           .join('')
           .trim() || '';
-      return { ok: true, text: text || '(AI không trả về nội dung)', model, remainingPct };
+      return { ok: true, text: text || '(No content returned from AI)', model, remainingPct };
     }
 
     // 2. Anthropic Claude API (supports multi-turn messages)
@@ -796,7 +796,7 @@ async function callAiProvider(req: AiCallRequest): Promise<AiCallResponse> {
         error?: { message?: string };
       };
       if (!res.ok) {
-        return { ok: false, error: data.error?.message || `Claude API lỗi (${res.status})` };
+        return { ok: false, error: data.error?.message || `Claude API error (${res.status})` };
       }
       const text =
         data.content
@@ -804,7 +804,7 @@ async function callAiProvider(req: AiCallRequest): Promise<AiCallResponse> {
           .map((b) => b.text ?? '')
           .join('\n')
           .trim() || '';
-      return { ok: true, text: text || '(AI không trả về nội dung)', model, remainingPct };
+      return { ok: true, text: text || '(No content returned from AI)', model, remainingPct };
     }
 
     // 3. OpenAI-Compatible APIs (OpenAI, DeepSeek, Grok, Qwen, OpenRouter, Custom)
@@ -840,13 +840,13 @@ async function callAiProvider(req: AiCallRequest): Promise<AiCallResponse> {
     if (!res.ok) {
       return {
         ok: false,
-        error: data.error?.message || `${preset.name} API lỗi (${res.status})`,
+        error: data.error?.message || `${preset.name} API error (${res.status})`,
       };
     }
     const text = data.choices?.[0]?.message?.content?.trim() || '';
-    return { ok: true, text: text || '(AI không trả về nội dung)', model, remainingPct };
+    return { ok: true, text: text || '(No content returned from AI)', model, remainingPct };
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Lỗi kết nối mạng tới nhà cung cấp AI.';
+    const message = err instanceof Error ? err.message : 'Network error connecting to AI provider.';
     return { ok: false, error: message };
   }
 }
@@ -863,7 +863,7 @@ async function fetchProviderModels(
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
       );
-      if (!res.ok) return { ok: false, error: `Gemini models lỗi (${res.status})` };
+      if (!res.ok) return { ok: false, error: `Gemini models error (${res.status})` };
       const data = (await res.json()) as {
         models?: { name?: string; displayName?: string; supportedGenerationMethods?: string[] }[];
       };
@@ -887,7 +887,7 @@ async function fetchProviderModels(
           'anthropic-dangerous-direct-browser-access': 'true',
         },
       });
-      if (!res.ok) return { ok: false, error: `Claude models lỗi (${res.status})` };
+      if (!res.ok) return { ok: false, error: `Claude models error (${res.status})` };
       const data = (await res.json()) as {
         data?: { id: string; display_name?: string }[];
       };
@@ -901,7 +901,7 @@ async function fetchProviderModels(
     // 3. OpenRouter public /api/v1/models (works even with 0 key)
     if (req.provider === 'openrouter') {
       const res = await fetch('https://openrouter.ai/api/v1/models');
-      if (!res.ok) return { ok: false, error: `OpenRouter lỗi (${res.status})` };
+      if (!res.ok) return { ok: false, error: `OpenRouter error (${res.status})` };
       const data = (await res.json()) as { data?: { id: string; name?: string }[] };
       const models: AiModelOption[] = [
         { id: 'openrouter/free', label: 'Auto Free Router', badge: 'Free' },
@@ -923,7 +923,7 @@ async function fetchProviderModels(
       const res = await fetch(`${base}/models`, {
         headers: { Authorization: `Bearer ${apiKey}` },
       });
-      if (!res.ok) return { ok: false, error: `${preset.shortName} models lỗi (${res.status})` };
+      if (!res.ok) return { ok: false, error: `${preset.shortName} models error (${res.status})` };
       const data = (await res.json()) as { data?: { id: string }[] };
       const models: AiModelOption[] = (data.data ?? []).slice(0, 20).map((m) => ({
         id: m.id,
@@ -934,12 +934,12 @@ async function fetchProviderModels(
 
     return {
       ok: false,
-      error: 'Chế độ Web dùng danh sách chuẩn mới nhất; thêm API Key để đồng bộ trực tiếp từ server hãng.',
+      error: 'Web mode uses the latest built-in list; add an API Key to sync directly from the provider.',
     };
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : 'Không thể đồng bộ danh sách model.',
+      error: err instanceof Error ? err.message : 'Could not sync model list.',
     };
   }
 }

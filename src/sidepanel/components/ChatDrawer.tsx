@@ -18,6 +18,7 @@ import {
 import type { AiProviderId } from '../../types/ai';
 import type { ProjectChatMessage } from '../../types/project';
 import { AiBrandIcon } from './AiBrandIcon';
+import { useI18n } from '../../utils/i18n';
 
 interface ChatDrawerProps {
   open: boolean;
@@ -61,6 +62,7 @@ function CollapsibleCodeCard({
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [applying, setApplying] = useState(false);
+  const { t } = useI18n();
   const lineCount = code.split('\n').length;
 
   return (
@@ -80,12 +82,12 @@ function CollapsibleCodeCard({
             <span className="inline-flex min-w-0 items-center gap-1.5">
               <Check className="h-3.5 w-3.5 shrink-0 text-[#22c55e]" />
               <span className="truncate font-medium text-[#4ade80]">
-                Đã cập nhật {appliedFile}
+                {t('chatUpdatedFile', { file: appliedFile })}
               </span>
             </span>
           ) : (
             <span className="truncate text-[#a1a1aa]">
-              Code {(lang || 'tsx').toUpperCase()} · {lineCount} dòng
+              Code {(lang || 'tsx').toUpperCase()} · {t('chatLines', { count: lineCount })}
             </span>
           )}
         </button>
@@ -110,7 +112,7 @@ function CollapsibleCodeCard({
               ) : (
                 <FileCode2 className="h-3 w-3" />
               )}
-              <span>Áp dụng</span>
+              <span>{t('chatApply')}</span>
             </button>
           )}
           <button
@@ -118,7 +120,7 @@ function CollapsibleCodeCard({
             onClick={() => setExpanded((prev) => !prev)}
             className="rounded px-1.5 py-0.5 text-[10px] text-[#71717a] hover:bg-white/[0.08] hover:text-white"
           >
-            {expanded ? 'Ẩn code' : 'Xem code'}
+            {expanded ? t('chatHideCode') : t('chatViewCode')}
           </button>
         </div>
       </div>
@@ -140,7 +142,7 @@ function CollapsibleCodeCard({
               ) : (
                 <Copy className="h-3 w-3" />
               )}
-              <span>{copied ? 'Đã chép' : 'Copy code'}</span>
+              <span>{copied ? t('chatCopied') : t('chatCopyCode')}</span>
             </button>
           </div>
           <pre className="max-h-56 overflow-auto px-2.5 pb-2.5 font-mono text-[11px] leading-relaxed text-[#d4d4d8]">
@@ -279,6 +281,7 @@ export function ChatDrawer({
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [savingImgKey, setSavingImgKey] = useState<string | null>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (open && scrollRef.current) {
@@ -292,9 +295,9 @@ export function ChatDrawer({
         type="button"
         data-lensp-ui="true"
         onClick={onOpen}
-        aria-label="Mở cột trò chuyện AI"
+        aria-label="Open AI chat drawer"
         data-lensp-action="open-chat-drawer"
-        title="Mở cột trò chuyện AI"
+        title="Open AI chat drawer"
         className="pointer-events-auto fixed bottom-4 left-4 inline-flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-[#e4e4e7] transition hover:text-white lp-glass-card"
       >
         <PanelLeftOpen className="h-4 w-4 text-[#a1a1aa]" />
@@ -316,7 +319,7 @@ export function ChatDrawer({
     <aside
       data-lensp-ui="true"
       role="complementary"
-      aria-label="Cột trò chuyện AI LensP"
+      aria-label="LensP AI Chat Drawer"
       className="pointer-events-auto fixed top-4 bottom-28 left-4 flex w-[min(344px,calc(100vw-376px))] min-w-[260px] flex-col overflow-hidden lp-glass-card"
       style={{ borderRadius: '18px' }}
     >
@@ -344,9 +347,9 @@ export function ChatDrawer({
             <button
               type="button"
               onClick={() => void onUndoLocalCode()}
-              aria-label="Hoàn tác file code gần nhất"
+              aria-label="Undo last code edit"
               data-lensp-action="undo-local-code"
-              title="Hoàn tác lần sửa file code gần nhất"
+              title="Undo last local code edit"
               className="rounded-lg p-1.5 text-[#a1a1aa] transition hover:bg-white/[0.08] hover:text-white"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -356,9 +359,9 @@ export function ChatDrawer({
             <button
               type="button"
               onClick={onOpenWebTab}
-              aria-label={`Mở tab ${providerName} gốc`}
+              aria-label={t('chatOpenTab', { provider: providerName })}
               data-lensp-action="open-web-ai-tab"
-              title={`Mở tab ${providerName} gốc`}
+              title={t('chatOpenTab', { provider: providerName })}
               className="rounded-lg p-1.5 text-[#a1a1aa] transition hover:bg-white/[0.08] hover:text-white"
             >
               <ExternalLink className="h-3.5 w-3.5" />
@@ -368,9 +371,9 @@ export function ChatDrawer({
             <button
               type="button"
               onClick={() => void onClearChat()}
-              aria-label="Tạo cuộc trò chuyện mới"
+              aria-label="New conversation"
               data-lensp-action="clear-chat"
-              title="Tạo cuộc trò chuyện mới cho dự án này"
+              title="Start a new conversation for this project"
               className="rounded-lg p-1.5 text-[#71717a] transition hover:bg-white/[0.08] hover:text-[#f87171]"
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -379,9 +382,9 @@ export function ChatDrawer({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Thu gọn cột trò chuyện AI"
+            aria-label="Collapse AI chat drawer"
             data-lensp-action="close-chat-drawer"
-            title="Thu gọn cột trò chuyện"
+            title="Collapse chat drawer"
             className="rounded-lg p-1.5 text-[#a1a1aa] transition hover:bg-white/[0.08] hover:text-white"
           >
             <PanelLeftClose className="h-4 w-4" />
@@ -393,7 +396,7 @@ export function ChatDrawer({
       <div ref={scrollRef} className="flex-1 space-y-3.5 overflow-y-auto px-3.5 py-3">
         {messages.length === 0 && !loading && !error && (
           <div className="py-10 text-center text-xs text-[#71717a]">
-            Nhập lệnh ở khung chat phía dưới để bắt đầu trò chuyện với {providerName}.
+            {t('chatEmptyPrompt', { provider: providerName })}
           </div>
         )}
 
@@ -429,7 +432,7 @@ export function ChatDrawer({
                   ) : (
                     <Copy className="h-3 w-3" />
                   )}
-                  <span>{copiedId === msg.id ? 'Đã chép' : 'Copy'}</span>
+                  <span>{copiedId === msg.id ? t('chatCopied') : 'Copy'}</span>
                 </button>
               </div>
 
@@ -478,10 +481,10 @@ export function ChatDrawer({
                               type="button"
                               onClick={() => onPreviewImageOnPage(src)}
                               className="inline-flex items-center gap-1 rounded-md bg-[#3b82f6]/18 px-2 py-1 text-[10px] font-medium text-[#93c5fd] transition hover:bg-[#3b82f6] hover:text-white"
-                              title="Chèn xem thử ngay vào khối đang chọn trên trang web"
+                              title={t('chatPreviewOnPage')}
                             >
                               <ImagePlus className="h-3 w-3" />
-                              <span>Chèn thử vào web</span>
+                              <span>{t('chatPreviewOnPage')}</span>
                             </button>
                             {isLocalCodeMode && onSaveImageToLocalCode && (
                               <button
@@ -496,21 +499,21 @@ export function ChatDrawer({
                                   }
                                 }}
                                 className="inline-flex items-center gap-1 rounded-md bg-[#22c55e]/18 px-2 py-1 text-[10px] font-medium text-[#4ade80] transition hover:bg-[#22c55e] hover:text-black disabled:opacity-50"
-                                title="Lưu ảnh vào public/lensp-assets và cập nhật file code"
+                                title={t('chatSaveToCode')}
                               >
                                 {savingImgKey === imgKey ? (
                                   <Loader2 className="h-3 w-3 animate-spin" />
                                 ) : (
                                   <FileCode2 className="h-3 w-3" />
                                 )}
-                                <span>Lưu vào code</span>
+                                <span>{t('chatSaveToCode')}</span>
                               </button>
                             )}
                           </div>
                           <a
                             href={src}
                             download={`lensp-ai-${Date.now()}.jpg`}
-                            title="Tải ảnh về máy"
+                            title={t('chatDownloadImage')}
                             className="rounded-md p-1 text-[#a1a1aa] hover:bg-white/[0.08] hover:text-white"
                           >
                             <Download className="h-3.5 w-3.5" />
@@ -531,8 +534,8 @@ export function ChatDrawer({
               <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#60a5fa]" />
               <span className="truncate">
                 {isLocalCodeMode
-                  ? `Đang chờ ${providerName} xử lý & cập nhật UI...`
-                  : `Đang chờ ${providerName} trả lời...`}
+                  ? t('chatWaitingUi', { provider: providerName })
+                  : t('chatWaitingReply', { provider: providerName })}
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-2">
@@ -545,11 +548,11 @@ export function ChatDrawer({
                 <button
                   type="button"
                   onClick={onStopWaiting}
-                  title="Dừng chờ (bạn vẫn có thể bấm Đồng bộ sau)"
+                  title={t('chatStop')}
                   className="inline-flex items-center gap-1 rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-medium text-[#d4d4d8] hover:bg-white/15 hover:text-white"
                 >
                   <Square className="h-2.5 w-2.5 fill-current" />
-                  <span>Dừng</span>
+                  <span>{t('chatStop')}</span>
                 </button>
               )}
             </div>
@@ -567,7 +570,7 @@ export function ChatDrawer({
                   className="inline-flex items-center gap-1 rounded-md bg-[#3b82f6] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#2563eb]"
                 >
                   <RotateCcw className="h-3 w-3" />
-                  <span>Đồng bộ kết quả</span>
+                  <span>{t('chatSyncReply')}</span>
                 </button>
               )}
               {isWebMode && onOpenWebTab && (
@@ -577,7 +580,7 @@ export function ChatDrawer({
                   className="inline-flex items-center gap-1 rounded-md bg-white/10 px-2 py-1 text-[11px] font-medium text-white hover:bg-white/20"
                 >
                   <ExternalLink className="h-3 w-3" />
-                  <span>Mở tab {providerName}</span>
+                  <span>{t('chatOpenTab', { provider: providerName })}</span>
                 </button>
               )}
               <button
@@ -585,7 +588,7 @@ export function ChatDrawer({
                 onClick={onClearError}
                 className="text-[11px] text-[#a1a1aa] hover:text-white"
               >
-                Đóng
+                {t('chatClose')}
               </button>
             </div>
           </div>
