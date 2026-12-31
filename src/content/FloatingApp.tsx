@@ -97,14 +97,12 @@ import {
   loadChangeQueue,
   loadGitHubConfig,
   loadProjectRegistry,
-  loadPublishedOverrides,
   saveAiVault,
   saveBrandKit,
   saveChangeQueue,
   saveGitHubConfig,
   saveProjectRegistry,
   savePublishedOverrides,
-  type SitePublishedOverrides,
 } from '../utils/storage';
 import {
   injectRawCssIntoHtmlOverrides,
@@ -180,7 +178,6 @@ type HistoryAction =
       repo: string;
       branch: string;
       files: { filePath: string; prevContent: string }[];
-      prevPublishedOverrides?: SitePublishedOverrides | null;
       label: string;
     }
   | {
@@ -234,17 +231,62 @@ type RedoAction =
       label: string;
     };
 
+function canonicalizeBoxShorthand(raw: string): string {
+  const parts = raw
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((p) => {
+      if (/^0(?:px|rem|em|%)?$/.test(p)) return '0px';
+      const m = p.match(/^(-?\d+(?:\.\d+)?)px$/);
+      return m ? `${Math.round(Number(m[1]))}px` : p;
+    });
+  if (parts.length === 0) return '0px 0px 0px 0px';
+  if (parts.length === 1) return `${parts[0]} ${parts[0]} ${parts[0]} ${parts[0]}`;
+  if (parts.length === 2) return `${parts[0]} ${parts[1]} ${parts[0]} ${parts[1]}`;
+  if (parts.length === 3) return `${parts[0]} ${parts[1]} ${parts[2]} ${parts[1]}`;
+  return parts.slice(0, 4).join(' ');
+}
+
+function canonicalizeShadow(raw: string): string {
+  const v = raw.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!v || v === 'none') return 'none';
+  // Normalize rgb/rgba spacing and extract color token so Chrome's color-first matches CSS color-last
+  const colorMatch = v.match(/rgba?\([^)]+\)|#[0-9a-f]{3,8}/i);
+  const colorNorm = colorMatch ? colorMatch[0].replace(/\s*,\s*/g, ', ') : '';
+  const withoutColor = v.replace(/rgba?\([^)]+\)|#[0-9a-f]{3,8}/gi, '').trim();
+  const lengths = withoutColor
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((tok) => {
+      if (/^0(?:px)?$/.test(tok)) return '0';
+      return tok;
+    });
+  // Drop trailing 0px spread if 4 lengths where 4th is 0
+  if (lengths.length === 4 && lengths[3] === '0') {
+    lengths.pop();
+  }
+  return `${lengths.join(' ')} ${colorNorm}`.trim();
+}
+
 function normalizeCssValueForCompare(property: SupportedCssProperty, raw: string): string {
   const v = (raw || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (property === 'textContent') {
+    return (raw || '').trim();
+  }
   if (property === 'textAlign') {
     if (v === 'start' || v === '-webkit-auto' || v === '') return 'left';
     if (v === 'end') return 'right';
     return v;
   }
   if (property === 'fontWeight') {
-    if (v === 'normal') return '400';
+    if (v === 'normal' || v === '') return '400';
     if (v === 'bold') return '700';
     return v;
+  }
+  if (property === 'fontStyle') {
+    return v || 'normal';
   }
   if (property === 'color' || property === 'backgroundColor') {
     if (v === '' || v === 'transparent' || v === 'rgba(0, 0, 0, 0)' || v === 'rgba(0,0,0,0)') {
@@ -253,33 +295,57 @@ function normalizeCssValueForCompare(property: SupportedCssProperty, raw: string
     const hex = rgbToHex(v);
     return (hex || v).toLowerCase();
   }
-  if (
-    property === 'boxShadow' ||
-    property === 'backdropFilter' ||
-    property === 'border' ||
-    property === 'transition' ||
-    property === 'animation' ||
-    property === 'hoverEffect' ||
-    property === 'maxWidth'
-  ) {
-    if (!v || v === 'none' || v.startsWith('0px none') || v === '0s') return 'none';
+  if (property === 'animation') {
+    if (!v || v === 'none' || v.startsWith('none ')) return 'none';
+    return v;
+  }
+  if (property === 'transition') {
+    if (!v || v === 'none' || /^(?:all\s+)?0s(?:\s|$)/.test(v)) return 'none';
+    return v;
+  }
+  if (property === 'backdropFilter') {
+    if (!v || v === 'none' || v === 'blur(0px)' || v === 'blur(0)') return 'none';
+    return v;
+  }
+  if (property === 'border') {
+    if (!v || v === 'none' || /^0(?:px)?(?:\s|$)/.test(v)) return 'none';
+    return v.replace(/rgba?\([^)]+\)/g, (m) => (rgbToHex(m) || m).toLowerCase());
+  }
+  if (property === 'boxShadow') {
+    return canonicalizeShadow(v);
+  }
+  if (property === 'hoverEffect' || property === 'maxWidth') {
+    if (!v || v === 'none') return 'none';
+    return v;
+  }
+  if (property === 'display') {
+    return v || 'block';
+  }
+  if (property === 'flexDirection') {
+    return v || 'row';
+  }
+  if (property === 'justifyContent') {
+    if (!v || v === 'normal' || v === 'start') return 'flex-start';
+    if (v === 'end') return 'flex-end';
+    return v;
+  }
+  if (property === 'alignItems') {
+    if (!v || v === 'normal') return 'stretch';
+    if (v === 'start') return 'flex-start';
+    if (v === 'end') return 'flex-end';
     return v;
   }
   if (property === 'opacity') {
     const n = Number.parseFloat(v);
     return Number.isNaN(n) ? v : String(Math.round(n * 100) / 100);
   }
-  if (
-    property === 'padding' ||
-    property === 'gap' ||
-    property === 'borderRadius' ||
-    property === 'width' ||
-    property === 'height' ||
-    property === 'fontSize'
-  ) {
-    if (/^(0(?:px|rem|em)?\s*)+$/.test(v)) return '0px';
-    const m = v.match(/^(\d+(?:\.\d+)?)px$/);
-    if (m) return `${Math.round(Number(m[1]) * 10) / 10}px`;
+  if (property === 'padding' || property === 'borderRadius') {
+    return canonicalizeBoxShorthand(v);
+  }
+  if (property === 'gap' || property === 'width' || property === 'height' || property === 'fontSize') {
+    if (!v || v === 'normal' || /^0(?:px|rem|em)?$/.test(v)) return '0px';
+    const m = v.match(/^(-?\d+(?:\.\d+)?)px$/);
+    if (m) return `${Math.round(Number(m[1]))}px`;
     return v;
   }
   return v;
@@ -290,6 +356,20 @@ export function isEquivalentCssValue(
   before: string,
   after: string,
 ): boolean {
+  // Handle sub-pixel computed floats (e.g. Chrome reports 357.328px while Inspector displays 357px)
+  if (
+    property === 'width' ||
+    property === 'height' ||
+    property === 'maxWidth' ||
+    property === 'fontSize' ||
+    property === 'gap'
+  ) {
+    const mb = (before || '').trim().match(/^(-?\d+(?:\.\d+)?)px$/i);
+    const ma = (after || '').trim().match(/^(-?\d+(?:\.\d+)?)px$/i);
+    if (mb && ma) {
+      return Math.abs(Number(mb[1]) - Number(ma[1])) <= 0.6;
+    }
+  }
   return (
     normalizeCssValueForCompare(property, before) ===
     normalizeCssValueForCompare(property, after)
@@ -362,7 +442,6 @@ export function FloatingApp({
   const undoStackRef = useRef<HistoryAction[]>([]);
   const redoStackRef = useRef<RedoAction[]>([]);
   const activeAiPreviewsRef = useRef<AiLivePreviewHandle[]>([]);
-  const publishedOverridesRef = useRef<SitePublishedOverrides | null>(null);
   const lastBrandUndoPushRef = useRef<number>(0);
   const toastTimerRef = useRef<number | null>(null);
   const promptBoxRef = useRef<HTMLDivElement | null>(null);
@@ -1192,46 +1271,10 @@ export function FloatingApp({
     return () => window.clearInterval(timer);
   }, [syncingCode]);
 
-  // Auto-reapply Persisted Live Overrides on page load so F5 never loses published edits
+  // Clear any legacy browser-only local overrides on load so F5 ALWAYS reflects the real deployed site
   useEffect(() => {
-    const isLocalhost = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(siteKey);
-    if (isLocalhost) return;
-    let cancelled = false;
-    const timers: number[] = [];
-
-    void loadPublishedOverrides(siteKey).then((saved) => {
-      if (cancelled || !saved) return;
-      publishedOverridesRef.current = saved;
-
-      const applySavedPass = () => {
-        if (cancelled) return;
-        for (const st of saved.styles) {
-          previewEngine.apply(st.selector, st.property, st.value, document);
-        }
-        for (const ai of saved.aiPreviews) {
-          if (!document.querySelector(`style[data-lensp-ai-preview="${ai.id}"]`)) {
-            applyAiLivePreview({
-              id: ai.id,
-              cssBlocks: ai.cssText ? [ai.cssText] : [],
-              htmlBlocks: ai.htmlSnippet ? [ai.htmlSnippet] : [],
-              targetSelector: ai.targetSelector,
-              doc: document,
-            });
-          }
-        }
-      };
-
-      // Immediate + settle passes for async-hydrated React/Vite SPAs
-      applySavedPass();
-      timers.push(window.setTimeout(applySavedPass, 450));
-      timers.push(window.setTimeout(applySavedPass, 1300));
-    });
-
-    return () => {
-      cancelled = true;
-      timers.forEach((id) => window.clearTimeout(id));
-    };
-  }, [previewEngine, siteKey]);
+    void savePublishedOverrides(siteKey, null);
+  }, [siteKey]);
 
   const handleSaveGitHubConfig = useCallback(async (next: GitHubConfig, toast?: string) => {
     setGithubConfig(next);
@@ -1470,44 +1513,6 @@ export function FloatingApp({
           return;
         }
 
-        const prevPublishedSnapshot = publishedOverridesRef.current
-          ? structuredClone(publishedOverridesRef.current)
-          : null;
-
-        // Merge newly published edits into Persisted Live Overrides so F5 keeps them immediately
-        const mergedStyles = [...(prevPublishedSnapshot?.styles ?? [])];
-        for (const spec of queue) {
-          for (const chg of spec.changes) {
-            if (chg.property === 'aiPreview') continue;
-            const prop = chg.property as SupportedCssProperty;
-            const idx = mergedStyles.findIndex(
-              (s) => s.selector === spec.element.selector && s.property === prop,
-            );
-            const record = { selector: spec.element.selector, property: prop, value: chg.cssAfter };
-            if (idx >= 0) mergedStyles[idx] = record;
-            else mergedStyles.push(record);
-          }
-        }
-        const mergedAi = [...(prevPublishedSnapshot?.aiPreviews ?? [])];
-        for (const ai of activeAiPreviewsRef.current) {
-          if (!mergedAi.some((x) => x.id === ai.id)) {
-            mergedAi.push({
-              id: ai.id,
-              cssText: ai.cssText,
-              htmlSnippet: ai.htmlSnippet,
-              targetSelector: ai.targetSelector,
-            });
-          }
-        }
-        const nextPublished: SitePublishedOverrides = {
-          siteKey,
-          styles: mergedStyles,
-          aiPreviews: mergedAi,
-          updatedAt: new Date().toISOString(),
-        };
-        publishedOverridesRef.current = nextPublished;
-        await savePublishedOverrides(siteKey, nextPublished);
-
         pushHistory({
           kind: 'github_sync',
           prevQueue: queue,
@@ -1516,7 +1521,6 @@ export function FloatingApp({
           repo,
           branch: targetBranch,
           files: revertedFiles,
-          prevPublishedOverrides: prevPublishedSnapshot,
           label: 'GitHub Live Publish',
         });
 
@@ -1703,10 +1707,6 @@ export function FloatingApp({
     if (entry.kind === 'github_sync') {
       undoInFlightRef.current = true;
       try {
-        if (entry.prevPublishedOverrides !== undefined) {
-          publishedOverridesRef.current = entry.prevPublishedOverrides;
-          await savePublishedOverrides(siteKey, entry.prevPublishedOverrides);
-        }
         persistQueue(() => entry.prevQueue);
         setAttachedChips(entry.prevChips);
         let reverted = 0;

@@ -45,12 +45,32 @@ describe('SDET QA Regression Suite', () => {
     expect(qUsed.fiveHourResetLabel).not.toBe('Sẵn sàng');
   });
 
-  it('treats reverted/equivalent CSS values (e.g. textAlign start vs left) as no-op so Pending clears', () => {
+  it('treats reverted/equivalent CSS values across all 24 properties as no-op so Pending clears', () => {
     expect(isEquivalentCssValue('textAlign', 'start', 'left')).toBe(true);
     expect(isEquivalentCssValue('textAlign', 'start', 'center')).toBe(false);
     expect(isEquivalentCssValue('fontWeight', 'normal', '400')).toBe(true);
+    expect(isEquivalentCssValue('fontWeight', 'bold', '700')).toBe(true);
     expect(isEquivalentCssValue('color', 'rgb(29, 29, 31)', '#1D1D1F')).toBe(true);
     expect(isEquivalentCssValue('backgroundColor', 'rgba(0, 0, 0, 0)', 'transparent')).toBe(true);
     expect(isEquivalentCssValue('padding', '0px 0px 0px 0px', '0px')).toBe(true);
+    expect(isEquivalentCssValue('padding', '7px 12px 7px 12px', '7px 12px')).toBe(true);
+    expect(isEquivalentCssValue('borderRadius', '10px 10px 10px 10px', '10px')).toBe(true);
+    expect(isEquivalentCssValue('width', '357.328px', '357px')).toBe(true);
+    expect(isEquivalentCssValue('height', '41.4px', '41px')).toBe(true);
+    expect(isEquivalentCssValue('animation', 'none 0s ease 0s 1 normal none running', 'none')).toBe(true);
+    expect(isEquivalentCssValue('transition', 'all 0s ease 0s', 'none')).toBe(true);
+    expect(isEquivalentCssValue('backdropFilter', 'blur(0px)', 'none')).toBe(true);
+    expect(isEquivalentCssValue('border', '0px none rgb(29, 29, 31)', 'none')).toBe(true);
+    expect(
+      isEquivalentCssValue(
+        'boxShadow',
+        'rgba(0, 0, 0, 0.26) 0px 10px 28px 0px',
+        '0 10px 28px rgba(0, 0, 0, 0.26)',
+      ),
+    ).toBe(true);
+    expect(isEquivalentCssValue('justifyContent', 'normal', 'flex-start')).toBe(true);
+    expect(isEquivalentCssValue('alignItems', 'normal', 'stretch')).toBe(true);
+    expect(isEquivalentCssValue('opacity', '1.0', '1')).toBe(true);
+    expect(isEquivalentCssValue('textContent', 'Hello ', 'Hello')).toBe(true);
   });
 });
