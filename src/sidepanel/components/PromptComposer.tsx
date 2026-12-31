@@ -80,7 +80,6 @@ interface PromptComposerProps {
   siteKey: string;
   autoRestricted: boolean;
   isSiteDisabled: boolean;
-  onToggleSiteDisabled: () => Promise<void>;
   envMode: 'preview' | 'local' | 'github' | 'live_cloud';
   onEnvModeChange: (mode: 'preview' | 'local' | 'github' | 'live_cloud') => void;
   bridgeHealth: LocalBridgeHealth;
@@ -309,7 +308,6 @@ export function PromptComposer({
   siteKey,
   autoRestricted,
   isSiteDisabled,
-  onToggleSiteDisabled,
   envMode,
   onEnvModeChange,
   bridgeHealth,
@@ -2244,30 +2242,13 @@ export function PromptComposer({
             )}
           </div>
 
-          <div className="border-t border-white/[0.08] p-1.5">
-            {autoRestricted ? (
+          {autoRestricted && (
+            <div className="border-t border-white/[0.08] p-1.5">
               <div className="px-2.5 py-1.5 text-[10px] text-[#f87171]">
                 {t('systemPageLocked')}
               </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  void onToggleSiteDisabled();
-                  setPopoverMode('closed');
-                }}
-                className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition hover:bg-white/[0.06]"
-              >
-                <span className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#ef4444]" />
-                  <span className={isSiteDisabled ? 'font-medium text-[#60a5fa]' : 'text-[#f87171]'}>
-                    {isSiteDisabled ? t('enableOnSite') : t('disableOnSite')}
-                  </span>
-                </span>
-                {isSiteDisabled && <Check className="h-3.5 w-3.5 text-white" />}
-              </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       )}
 

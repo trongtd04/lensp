@@ -468,7 +468,7 @@ export function FloatingApp({
   const promptBoxRef = useRef<HTMLDivElement | null>(null);
   const siteKey = getSiteKey(window.location.href);
   const autoRestricted = isAutoRestrictedSite(window.location.href);
-  const isSiteDisabled = autoRestricted || Boolean(registry.disabledSites[siteKey]);
+  const isSiteDisabled = autoRestricted;
   const activeProjectId = registry.siteBindings[siteKey];
   const activeProject: LensPProject | null = activeProjectId
     ? (registry.projects[activeProjectId] ?? null)
@@ -1158,22 +1158,6 @@ export function FloatingApp({
   const handleTogglePointerMode = () => {
     if (isSiteDisabled) return;
     picker.setEnabled(!pickerSnapshot.enabled, 'click');
-  };
-
-  const handleToggleSiteDisabled = async () => {
-    if (autoRestricted) return;
-    const nextDisabled = !Boolean(registry.disabledSites[siteKey]);
-    if (nextDisabled) {
-      picker.setEnabled(false);
-      picker.clearSelection(false);
-    }
-    await commitRegistry(
-      {
-        ...registry,
-        disabledSites: { ...registry.disabledSites, [siteKey]: nextDisabled },
-      },
-      nextDisabled ? 'Editing disabled on this site' : 'Editing re-enabled on this site',
-    );
   };
 
   const handleHideCompletely = () => {
@@ -3859,7 +3843,6 @@ export function FloatingApp({
             siteKey={siteKey}
             autoRestricted={autoRestricted}
             isSiteDisabled={isSiteDisabled}
-            onToggleSiteDisabled={handleToggleSiteDisabled}
             envMode={envMode}
             onEnvModeChange={setEnvMode}
             bridgeHealth={bridgeHealth}
