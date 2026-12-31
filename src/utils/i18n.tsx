@@ -402,6 +402,9 @@ export interface TranslationDict {
   copilotAutoFill: string;
   copilotAutoFilled: string;
   copilotDone: string;
+  copilotMinimize: string;
+  copilotExpand: string;
+  copilotDragHint: string;
   copilotReturnHint: string;
   copilotStepsCloudflare: string; // 3 steps separated by ||
   copilotStepsWordpress: string;
@@ -813,6 +816,9 @@ const VI: TranslationDict = {
   copilotAutoFill: 'Tự điền vào ô dán',
   copilotAutoFilled: 'Đã điền vào ô',
   copilotDone: 'Xong',
+  copilotMinimize: 'Thu gọn',
+  copilotExpand: 'Mở hướng dẫn',
+  copilotDragHint: 'Kéo để di chuyển',
   copilotReturnHint: 'Lưu xong, chuyển lại tab {site} để tự động xác nhận.',
   copilotStepsCloudflare: 'Nhấn vào dự án {project} ở danh sách bên trái → chọn Create deployment.||Mở mục Downloads, copy tệp index.html vừa tải rồi dán đè (chọn Thay thế) vào thư mục chứa web trên máy để giữ nguyên toàn bộ ảnh và trang con.||Kéo cả thư mục web đó thả vào ô tải lên trên màn hình này rồi nhấn Save and Deploy.',
   copilotStepsWordpress: 'Nhấn Install Now rồi Activate ở plugin WPCode.||Ở menu bên trái, mở Code Snippets → Header & Footer.||Dán vào ô Header (hoặc nhấn Tự điền) rồi nhấn Save Changes.',
@@ -1224,6 +1230,9 @@ const EN: TranslationDict = {
   copilotAutoFill: 'Auto-fill box',
   copilotAutoFilled: 'Filled',
   copilotDone: 'Done',
+  copilotMinimize: 'Minimize',
+  copilotExpand: 'Show guide',
+  copilotDragHint: 'Drag to move',
   copilotReturnHint: 'Once saved, switch back to {site} to verify automatically.',
   copilotStepsCloudflare: 'Click your {project} project in the list → click Create deployment.||Open Downloads, copy the new index.html, and paste it into your website folder (choose Replace) so all images and subpages stay intact.||Drag that entire website folder into the upload box here and click Save and Deploy.',
   copilotStepsWordpress: 'Click Install Now, then Activate on WPCode.||In the left sidebar, open Code Snippets → Header & Footer.||Paste in the Header box (or click Auto-fill), then click Save Changes.',
@@ -1635,6 +1644,9 @@ const JA: TranslationDict = {
   copilotAutoFill: '入力欄へ自動入力',
   copilotAutoFilled: '入力済み',
   copilotDone: '完了',
+  copilotMinimize: '最小化',
+  copilotExpand: 'ガイドを開く',
+  copilotDragHint: 'ドラッグして移動',
   copilotReturnHint: '保存後、{site} タブへ戻ると自動で認証されます。',
   copilotStepsCloudflare: '一覧から {project} をクリック → Create deployment を押します。||Downloads の新しい index.html をコピーし、サイトフォルダ内へ上書き貼り付けして画像や他ページを保持します。||そのサイトフォルダごとここへドラッグし、Save and Deploy を押します。',
   copilotStepsWordpress: 'WPCode の Install Now → Activate を押します。||左メニューの Code Snippets → Header & Footer を開きます。||Header欄に貼り付け（または自動入力）して Save Changes を押します。',
@@ -2046,6 +2058,9 @@ const KO: TranslationDict = {
   copilotAutoFill: '입력란에 자동 입력',
   copilotAutoFilled: '입력됨',
   copilotDone: '완료',
+  copilotMinimize: '접기',
+  copilotExpand: '안내 펼치기',
+  copilotDragHint: '드래그하여 이동',
   copilotReturnHint: '저장 후 {site} 탭으로 돌아오면 자동으로 확인됩니다.',
   copilotStepsCloudflare: '목록에서 {project} 클릭 → Create deployment를 누르세요.||Downloads의 새 index.html을 복사해 웹사이트 폴더에 덮어쓰기(바꾸기 선택)하여 이미지와 다른 페이지를 그대로 유지하세요.||웹사이트 폴더 전체를 업로드 영역에 끌어다 놓고 Save and Deploy를 누르세요.',
   copilotStepsWordpress: 'WPCode 플러그인에서 Install Now → Activate를 누르세요.||왼쪽 메뉴의 Code Snippets → Header & Footer를 여세요.||Header 입력란에 붙여넣고(또는 자동 입력) Save Changes를 누르세요.',
@@ -2457,6 +2472,9 @@ const ZH: TranslationDict = {
   copilotAutoFill: '自动填入输入框',
   copilotAutoFilled: '已填入',
   copilotDone: '完成',
+  copilotMinimize: '收起',
+  copilotExpand: '展开指引',
+  copilotDragHint: '拖动移动',
   copilotReturnHint: '保存后切回 {site} 标签页即可自动验证。',
   copilotStepsCloudflare: '在列表中点击 {project} → 点击 Create deployment。||打开 Downloads，复制刚下载的 index.html 并粘贴替换到电脑上的网站文件夹中，保留所有图片和子页面。||将整个网站文件夹拖到这里的上传区，点击 Save and Deploy。',
   copilotStepsWordpress: '点击 WPCode 的 Install Now，然后点击 Activate。||在左侧菜单打开 Code Snippets → Header & Footer。||粘贴到 Header 框（或点自动填入），点击 Save Changes。',
@@ -2868,6 +2886,9 @@ const ES: TranslationDict = {
   copilotAutoFill: 'Rellenar campo',
   copilotAutoFilled: 'Rellenado',
   copilotDone: 'Listo',
+  copilotMinimize: 'Minimizar',
+  copilotExpand: 'Ver guía',
+  copilotDragHint: 'Arrastra para mover',
   copilotReturnHint: 'Al guardar, vuelve a la pestaña de {site} para verificar automáticamente.',
   copilotStepsCloudflare: 'Haz clic en {project} en la lista → pulsa Create deployment.||Abre Descargas, copia el nuevo index.html y pégalo en la carpeta de tu sitio (elige Reemplazar) para conservar todas las imágenes y subpáginas.||Arrastra toda esa carpeta al área de subida y pulsa Save and Deploy.',
   copilotStepsWordpress: 'Pulsa Install Now y luego Activate en WPCode.||En el menú izquierdo abre Code Snippets → Header & Footer.||Pega en el cuadro Header (o pulsa Rellenar) y guarda cambios.',
