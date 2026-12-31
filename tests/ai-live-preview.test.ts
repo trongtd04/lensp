@@ -69,4 +69,16 @@ describe('AI Live Preview (HTML/CSS on Live Sites + Ctrl+Z Revert + Publish Live
     const twice = injectRawCssIntoHtmlOverrides(once, css);
     expect(twice).toBe(once);
   });
+
+  it('returns null instead of creating empty AI Style Update when HTML block only contains <script>', () => {
+    document.body.innerHTML = `<div id="app">Hello</div>`;
+    const handle = applyAiLivePreview({
+      id: 'script_only',
+      cssBlocks: [],
+      htmlBlocks: ['<script src="https://lensp-live.trantrong.workers.dev/s/lp_abc.js" defer></script>'],
+      targetSelector: '#app',
+      doc: document,
+    });
+    expect(handle).toBeNull();
+  });
 });

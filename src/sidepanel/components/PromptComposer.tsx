@@ -2900,17 +2900,19 @@ export function PromptComposer({
           )}
         </div>
 
-        {/* Inner Prompt Box (Disabled cleanly on read-only/restricted sites) */}
+        {/* Inner Prompt Box (Disabled cleanly on read-only sites or while Publish setup wizard is open) */}
         <div
-          onDragOver={isSiteDisabled ? undefined : handleDragOver}
-          onDragLeave={isSiteDisabled ? undefined : handleDragLeave}
-          onDrop={isSiteDisabled ? undefined : handleDrop}
+          onDragOver={isSiteDisabled || popoverMode === 'github' ? undefined : handleDragOver}
+          onDragLeave={isSiteDisabled || popoverMode === 'github' ? undefined : handleDragLeave}
+          onDrop={isSiteDisabled || popoverMode === 'github' ? undefined : handleDrop}
           className={`mx-1.5 mb-1.5 flex flex-col gap-2 rounded-[15px] border bg-[#111113] px-3.5 pt-2.5 pb-2 transition ${
-            isSiteDisabled
-              ? 'border-white/[0.06] opacity-60'
-              : activeDropHover
-                ? 'border-[#3b82f6] ring-1 ring-[#3b82f6]/45'
-                : 'border-white/[0.09] focus-within:border-white/22'
+            popoverMode === 'github'
+              ? 'pointer-events-none select-none border-white/[0.05] opacity-30'
+              : isSiteDisabled
+                ? 'border-white/[0.06] opacity-60'
+                : activeDropHover
+                  ? 'border-[#3b82f6] ring-1 ring-[#3b82f6]/45'
+                  : 'border-white/[0.09] focus-within:border-white/22'
           }`}
         >
           {isSiteDisabled ? (

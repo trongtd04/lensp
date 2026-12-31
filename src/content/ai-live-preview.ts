@@ -65,7 +65,18 @@ export function applyAiLivePreview(opts: {
 }): AiLivePreviewHandle | null {
   const doc = opts.doc ?? document;
   const cssText = opts.cssBlocks.map((s) => s.trim()).filter(Boolean).join('\n\n');
-  const htmlSnippet = opts.htmlBlocks.map((s) => s.trim()).filter(Boolean).join('\n');
+  const rawHtmlSnippet = opts.htmlBlocks.map((s) => s.trim()).filter(Boolean).join('\n');
+
+  // Verify sanitized HTML actually contains visible elements or text (skip <script>-only snippets!)
+  let htmlSnippet = '';
+  if (rawHtmlSnippet) {
+    const checkFrag = sanitizeHtmlToFragment(rawHtmlSnippet, doc);
+    const hasVisibleDom =
+      checkFrag.children.length > 0 || (checkFrag.textContent ?? '').trim().length > 0;
+    if (hasVisibleDom) {
+      htmlSnippet = rawHtmlSnippet;
+    }
+  }
   if (!cssText && !htmlSnippet) return null;
 
   let targetEl: HTMLElement | null = null;
@@ -77,6 +88,8 @@ export function applyAiLivePreview(opts: {
       targetEl = null;
     }
   }
+  // If only HTML was provided but no target element exists on the page, don't enqueue a no-op entry
+  if (!cssText && !targetEl) return null;
 
   const beforeInnerHTML = targetEl ? targetEl.innerHTML : '';
   const insertedNodes: Node[] = [];
