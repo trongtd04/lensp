@@ -342,8 +342,10 @@ export function PromptComposer({
   const [ghLoadingRepos, setGhLoadingRepos] = useState(false);
   const [ghError, setGhError] = useState<string | null>(null);
   const [showManualGhToken, setShowManualGhToken] = useState(false);
+  const [showGhAdvanced, setShowGhAdvanced] = useState(false);
   const activeGitHubBinding = githubConfig.siteRepos[siteKey] ?? null;
   const isLocalhostSite = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(siteKey);
+  const isDemoPlayground = siteKey === 'lensp-playground.trantrong.workers.dev';
   const oauthBaseUrl =
     (githubConfig.oauthWorkerUrl || 'https://lensp-github-oauth.trantrong.workers.dev').replace(
       /\/+$/,
@@ -1881,13 +1883,34 @@ export function PromptComposer({
           </div>
 
           <div className="flex flex-col gap-2.5 text-[11px]">
+            {isDemoPlayground ? (
+              <div className="flex flex-col gap-2.5 py-1 text-center">
+                <div className="rounded-lg border border-white/10 bg-[#18181b] px-3 py-2.5 text-[11px] leading-relaxed text-[#d4d4d8]">
+                  <div className="font-semibold text-white">Public Demo Playground</div>
+                  <div className="mt-1 text-[10.5px] text-[#a1a1aa]">
+                    This demo runs safely in Preview mode (F5 resets). Open your own website to connect GitHub and Publish Live.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onEnvModeChange('preview');
+                    setPopoverMode('closed');
+                  }}
+                  className="w-full rounded-lg bg-[#2563eb] py-1.5 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+                >
+                  Continue in Preview
+                </button>
+              </div>
+            ) : (
+              <>
             {/* 1-Time Site Ownership & Deploy Permission Notice (iOS-style clarity) */}
             <div className="rounded-lg border border-[#7c3aed]/30 bg-[#7c3aed]/10 px-2.5 py-2 text-[10px] leading-relaxed text-[#ddd6fe]">
               <div className="font-semibold text-white">
                 Allow Publish Live on {siteKey}?
               </div>
               <div className="mt-0.5 text-[#c4b5fd]">
-                Asked once on this device. Verifies your GitHub write access so only the site owner can save live edits.
+                Asked once on this device. Sign in and click your website below so only the site owner can save live.
               </div>
             </div>
 
@@ -1965,7 +1988,9 @@ export function PromptComposer({
 
             {ghRepos.length > 0 && (
               <div>
-                <div className="mb-1 text-[10px] text-[#a1a1aa]">Pick your website repo</div>
+                <div className="mb-1 text-[10px] font-medium text-[#d4d4d8]">
+                  Click your website repo to connect:
+                </div>
                 <div className="max-h-36 overflow-y-auto rounded-lg border border-white/10 bg-[#0c0c0e] p-1">
                   {ghRepos.map((r) => {
                     const readOnly = r.canPush === false;
@@ -1975,15 +2000,15 @@ export function PromptComposer({
                         type="button"
                         disabled={readOnly}
                         onClick={() => void handleQuickSelectRepo(r)}
-                        className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[11px] transition ${
+                        className={`group flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[11px] transition ${
                           readOnly
                             ? 'cursor-not-allowed text-[#52525b]'
                             : 'text-[#e4e4e7] hover:bg-[#7c3aed]/25 hover:text-white'
                         }`}
                       >
                         <span className="truncate font-medium">{r.fullName}</span>
-                        <span className="ml-2 shrink-0 text-[9px] text-[#71717a]">
-                          {readOnly ? 'Read-only' : r.defaultBranch}
+                        <span className="ml-2 shrink-0 rounded bg-white/[0.06] px-1.5 py-0.5 text-[9px] font-medium text-[#a1a1aa] group-hover:bg-[#7c3aed] group-hover:text-white">
+                          {readOnly ? 'Read-only' : 'Select →'}
                         </span>
                       </button>
                     );
@@ -2011,85 +2036,111 @@ export function PromptComposer({
               </div>
             )}
 
-            {/* Optional 1-Time Deploy Hook URL (triggers Cloudflare/Vercel/Netlify build directly on Publish) */}
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center justify-between text-[10px] text-[#a1a1aa]">
-                <span>Deploy Hook URL (optional · Cloudflare / Vercel / Netlify)</span>
-                {activeGitHubBinding?.deployHookUrl && (
-                  <span className="text-[9px] font-medium text-[#4ade80]">✓ Active</span>
-                )}
-              </div>
-              <div className="flex gap-1.5">
-                <input
-                  type="url"
-                  value={ghDeployHookInput}
-                  onChange={(e) => setGhDeployHookInput(e.target.value)}
-                  placeholder="https://api.cloudflare.com/client/v4/pages/webhooks/..."
-                  className="min-w-0 flex-1 rounded-md border border-white/12 bg-[#0c0c0e] px-2.5 py-1.5 font-mono text-[10px] text-white placeholder:text-[#52525b] focus:border-[#7c3aed] focus:outline-none"
-                />
-                {activeGitHubBinding && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const hook = ghDeployHookInput.trim();
-                      if (hook && !hook.startsWith('https://')) {
-                        setGhError('Deploy Hook URL must start with https://');
-                        return;
-                      }
-                      setGhError(null);
-                      void onSaveGitHubConfig(
-                        {
-                          ...githubConfig,
-                          siteRepos: {
-                            ...githubConfig.siteRepos,
-                            [siteKey]: {
-                              ...activeGitHubBinding,
-                              publishMode: ghPublishMode,
-                              deployHookUrl: hook || undefined,
-                            },
-                          },
-                        },
-                        hook ? 'Saved Deploy Hook URL' : 'Removed Deploy Hook URL',
-                      );
-                      setPopoverMode('closed');
-                    }}
-                    className="shrink-0 rounded-md bg-[#222226] px-2.5 py-1.5 text-[10px] font-medium text-[#e4e4e7] transition hover:bg-[#7c3aed] hover:text-white"
-                  >
-                    Save
-                  </button>
-                )}
-              </div>
+            {/* Bottom Footer: Stay in Preview + Collapsible Advanced Options */}
+            <div className="flex items-center justify-between pt-0.5 text-[10px]">
+              <button
+                type="button"
+                onClick={() => {
+                  onEnvModeChange('preview');
+                  setPopoverMode('closed');
+                }}
+                className="text-[#a1a1aa] hover:text-white hover:underline"
+              >
+                Not your site? Stay in Preview
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowGhAdvanced((prev) => !prev)}
+                className="text-[#71717a] hover:text-[#d4d4d8]"
+              >
+                {showGhAdvanced ? '▾ Advanced' : '▸ Advanced'}
+              </button>
             </div>
 
-            <label className="flex cursor-pointer items-center justify-between text-[10px] text-[#a1a1aa]">
-              <span className="flex items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  checked={ghPublishMode === 'pr'}
-                  onChange={(e) => setGhPublishMode(e.target.checked ? 'pr' : 'direct')}
-                  className="accent-[#7c3aed]"
-                />
-                <span>Safe mode: open Pull Request instead of pushing live</span>
-              </span>
-              {activeGitHubBinding && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const nextRepos = { ...githubConfig.siteRepos };
-                    delete nextRepos[siteKey];
-                    void onSaveGitHubConfig(
-                      { ...githubConfig, siteRepos: nextRepos },
-                      `Disconnected ${siteKey}`,
-                    );
-                    onEnvModeChange('preview');
-                    setPopoverMode('closed');
-                  }}
-                  className="text-[#f87171] hover:underline"
-                >
-                  Disconnect
-                </button>
-              )}
-            </label>
+            {showGhAdvanced && (
+              <div className="flex flex-col gap-2 rounded-lg border border-white/[0.08] bg-[#0e0e11] p-2">
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center justify-between text-[10px] text-[#a1a1aa]">
+                    <span>Deploy Hook URL (Cloudflare / Vercel / Netlify)</span>
+                    {activeGitHubBinding?.deployHookUrl && (
+                      <span className="text-[9px] font-medium text-[#4ade80]">✓ Active</span>
+                    )}
+                  </div>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="url"
+                      value={ghDeployHookInput}
+                      onChange={(e) => setGhDeployHookInput(e.target.value)}
+                      placeholder="https://api.cloudflare.com/client/v4/pages/webhooks/..."
+                      className="min-w-0 flex-1 rounded-md border border-white/12 bg-[#0c0c0e] px-2.5 py-1.5 font-mono text-[10px] text-white placeholder:text-[#52525b] focus:border-[#7c3aed] focus:outline-none"
+                    />
+                    {activeGitHubBinding && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const hook = ghDeployHookInput.trim();
+                          if (hook && !hook.startsWith('https://')) {
+                            setGhError('Deploy Hook URL must start with https://');
+                            return;
+                          }
+                          setGhError(null);
+                          void onSaveGitHubConfig(
+                            {
+                              ...githubConfig,
+                              siteRepos: {
+                                ...githubConfig.siteRepos,
+                                [siteKey]: {
+                                  ...activeGitHubBinding,
+                                  publishMode: ghPublishMode,
+                                  deployHookUrl: hook || undefined,
+                                },
+                              },
+                            },
+                            hook ? 'Saved Deploy Hook URL' : 'Removed Deploy Hook URL',
+                          );
+                          setPopoverMode('closed');
+                        }}
+                        className="shrink-0 rounded-md bg-[#222226] px-2.5 py-1.5 text-[10px] font-medium text-[#e4e4e7] transition hover:bg-[#7c3aed] hover:text-white"
+                      >
+                        Save
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <label className="flex cursor-pointer items-center justify-between text-[10px] text-[#a1a1aa]">
+                  <span className="flex items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={ghPublishMode === 'pr'}
+                      onChange={(e) => setGhPublishMode(e.target.checked ? 'pr' : 'direct')}
+                      className="accent-[#7c3aed]"
+                    />
+                    <span>Safe mode: open Pull Request instead of pushing live</span>
+                  </span>
+                  {activeGitHubBinding && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextRepos = { ...githubConfig.siteRepos };
+                        delete nextRepos[siteKey];
+                        void onSaveGitHubConfig(
+                          { ...githubConfig, siteRepos: nextRepos },
+                          `Disconnected ${siteKey}`,
+                        );
+                        onEnvModeChange('preview');
+                        setPopoverMode('closed');
+                      }}
+                      className="text-[#f87171] hover:underline"
+                    >
+                      Disconnect
+                    </button>
+                  )}
+                </label>
+              </div>
+            )}
+              </>
+            )}
 
             {ghError && <div className="text-[10px] text-[#f87171]">{ghError}</div>}
           </div>
