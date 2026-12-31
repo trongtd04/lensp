@@ -58,12 +58,12 @@ import { saveActiveSetupGuide } from '../../utils/storage';
 import { AiBrandIcon } from './AiBrandIcon';
 import type { AttachedPromptChip } from './FigmaInspector';
 import {
-  HOST_PLATFORMS,
   HostBrandIcon,
   detectSiteHostPlatform,
   detectSiteHostPlatformAsync,
   getHostDashboardUrl,
   getHostPlatformMeta,
+  getOrderedHostPlatforms,
   injectLiveScriptIntoHtml,
   type DetectedHostResult,
   type HostPlatformId,
@@ -367,12 +367,15 @@ export function PromptComposer({
   const [showGhAdvanced, setShowGhAdvanced] = useState(false);
   const [ghVerifyingRepo, setGhVerifyingRepo] = useState<string | null>(null);
   const [publishSetupTab, setPublishSetupTab] = useState<'live_cloud' | 'github'>('live_cloud');
-  const [liveWizardStep, setLiveWizardStep] = useState<1 | 2>(1);
+  const [liveWizardStep, setLiveWizardStep] = useState<1 | 2 | 3>(1);
   const [liveShowConnectedCode, setLiveShowConnectedCode] = useState(false);
   const [detectedHost, setDetectedHost] = useState<DetectedHostResult | null>(() =>
     detectSiteHostPlatform({ hostname: window.location.hostname, doc: document }),
   );
   const [selectedHost, setSelectedHost] = useState<HostPlatformId | null>(null);
+  const isThreeStepHost = selectedHost === 'cloudflare' || selectedHost === 'custom';
+  const liveTotalSteps: 2 | 3 = isThreeStepHost ? 3 : 2;
+  const liveVerifyStep: 2 | 3 = liveTotalSteps;
   const [showMoreHosts, setShowMoreHosts] = useState(false);
   const [showRawCode, setShowRawCode] = useState(false);
   const [liveRegistering, setLiveRegistering] = useState(false);
@@ -581,7 +584,7 @@ export function PromptComposer({
     if (
       popoverMode !== 'github' ||
       publishSetupTab !== 'live_cloud' ||
-      liveWizardStep !== 2 ||
+      liveWizardStep !== liveVerifyStep ||
       !rawLiveCloudBinding ||
       Boolean(activeLiveCloudBinding)
     ) {
@@ -598,7 +601,14 @@ export function PromptComposer({
       window.removeEventListener('focus', onTabReturn);
       document.removeEventListener('visibilitychange', onTabReturn);
     };
-  }, [popoverMode, publishSetupTab, liveWizardStep, rawLiveCloudBinding, activeLiveCloudBinding]);
+  }, [
+    popoverMode,
+    publishSetupTab,
+    liveWizardStep,
+    liveVerifyStep,
+    rawLiveCloudBinding,
+    activeLiveCloudBinding,
+  ]);
 
   const openPublishSetup = (preferEditTab?: 'live_cloud' | 'github') => {
     setGhError(null);
@@ -626,20 +636,9 @@ export function PromptComposer({
       return;
     }
 
-    if (detectedHost) {
-      setSelectedHost(detectedHost.id);
-      if (detectedHost.id === 'github' || detectedHost.id === 'vercel') {
-        setPublishSetupTab('github');
-        if (githubConfig.token && ghRepos.length === 0) {
-          void handleLoadGitHubReposWithToken(githubConfig.token);
-        }
-      } else {
-        setPublishSetupTab('live_cloud');
-      }
-    } else {
-      setSelectedHost(null);
-      setPublishSetupTab('live_cloud');
-    }
+    // Always open the Host Picker first on unconnected sites, with the detected host promoted to slot #1 (top-left)
+    setSelectedHost(null);
+    setPublishSetupTab('live_cloud');
     setPopoverMode('github');
   };
 
@@ -714,6 +713,8 @@ export function PromptComposer({
       a.click();
       URL.revokeObjectURL(url);
       setLiveHtmlDownloaded(true);
+      setGhError(null);
+      setLiveWizardStep(2);
     } catch {
       void navigator.clipboard.writeText(rawLiveCloudBinding.scriptTag);
       setLiveScriptCopied(true);
@@ -739,7 +740,7 @@ export function PromptComposer({
     });
     window.open(dashboardUrl, '_blank', 'noopener,noreferrer');
     setGhError(null);
-    setLiveWizardStep(2);
+    setLiveWizardStep(platform === 'cloudflare' || platform === 'custom' ? 3 : 2);
   };
 
   const collectPageFingerprints = (): { pageTitle: string; pageSnippets: string[] } => {
@@ -2283,8 +2284,8 @@ export function PromptComposer({
                   setGhError(null);
                   if (publishSetupTab === 'live_cloud' && liveShowConnectedCode) {
                     setLiveShowConnectedCode(false);
-                  } else if (publishSetupTab === 'live_cloud' && selectedHost && liveWizardStep === 2) {
-                    setLiveWizardStep(1);
+                  } else if (publishSetupTab === 'live_cloud' && selectedHost && liveWizardStep > 1) {
+                    setLiveWizardStep((liveWizardStep - 1) as 1 | 2);
                   } else if (selectedHost && !activeLiveCloudBinding) {
                     setSelectedHost(null);
                     setPublishSetupTab('live_cloud');
@@ -2376,7 +2377,7 @@ export function PromptComposer({
                   </div>
 
                   <div className="grid grid-cols-2 gap-1.5">
-                    {HOST_PLATFORMS.filter((p) => p.primary || showMoreHosts).map((p) => {
+                    {getOrderedHostPlatforms(detectedHost?.id ?? null, showMoreHosts).map((p) => {
                       const isDetected = detectedHost?.id === p.id;
                       return (
                         <button
@@ -2460,20 +2461,26 @@ export function PromptComposer({
                     </button>
                   </div>
 
-                  {/* Clean 2-Step Apple Progress Bar */}
+                  {/* Clean Honest Progress Bar: 3 steps for Download -> Upload -> Verify, 2 steps for 1-click Copy & Open */}
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center justify-between text-[10.5px]">
                       <span className="font-semibold text-[#60a5fa]">
-                        {t('liveWizardStepOf', { step: liveWizardStep, total: 2 })}
+                        {t('liveWizardStepOf', { step: liveWizardStep, total: liveTotalSteps })}
                       </span>
                       <span className="font-medium text-[#e4e4e7]">
-                        {liveWizardStep === 1
-                          ? t('hostStep1GrantTitle', { platform: activeHostLabel })
-                          : t('liveWizardStep3Title')}
+                        {liveWizardStep === liveVerifyStep
+                          ? t('liveWizardStep3Title')
+                          : isThreeStepHost
+                            ? liveWizardStep === 1
+                              ? t('hostStep1DownloadTitle')
+                              : t('hostStep2UploadTitle', { platform: activeHostLabel })
+                            : t('hostStep1GrantTitle', { platform: activeHostLabel })}
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {[1, 2].map((step) => (
+                    <div
+                      className={`grid gap-1.5 ${liveTotalSteps === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}
+                    >
+                      {(liveTotalSteps === 3 ? [1, 2, 3] : [1, 2]).map((step) => (
                         <div
                           key={step}
                           className={`h-1 rounded-full transition-colors ${
@@ -2484,7 +2491,7 @@ export function PromptComposer({
                     </div>
                   </div>
 
-                  {/* STEP 1 OF 2: Copy & Open Platform Directly */}
+                  {/* STEP 1: Download ready index.html (3-step hosts) OR Copy & Open Platform (2-step hosts) */}
                   {liveWizardStep === 1 && (
                     <div className="flex flex-col gap-2.5">
                       {!rawLiveCloudBinding ? (
@@ -2505,68 +2512,25 @@ export function PromptComposer({
                       ) : (
                         <>
                           <p className="text-[11px] leading-relaxed text-[#d4d4d8]">
-                            {getHostGuideText(selectedHost)}
+                            {isThreeStepHost
+                              ? t('hostStep1DownloadBody')
+                              : getHostGuideText(selectedHost)}
                           </p>
 
                           {(() => {
                             const dashboardUrl = getHostDashboardUrl(selectedHost, siteKey);
                             const isLovable = selectedHost === 'lovable';
-                            const isStaticHtmlHost =
-                              selectedHost === 'cloudflare' || selectedHost === 'custom';
 
-                            if (isStaticHtmlHost) {
+                            if (isThreeStepHost) {
                               return (
-                                <div className="flex flex-col gap-2">
-                                  {liveHtmlDownloaded && (
-                                    <div className="flex items-center justify-between rounded-xl border border-[#22c55e]/25 bg-[#22c55e]/10 px-2.5 py-1.5 text-[10.5px]">
-                                      <span className="inline-flex items-center gap-1.5 font-medium text-[#86efac]">
-                                        <Check className="h-3.5 w-3.5 shrink-0 text-[#4ade80]" />
-                                        <span>{t('hostDownloadedHtmlBtn')}</span>
-                                      </span>
-                                      <button
-                                        type="button"
-                                        onClick={() => void handleDownloadPatchedHtml()}
-                                        className="shrink-0 font-medium text-[#a1a1aa] transition hover:text-white"
-                                      >
-                                        {t('hostRedownloadBtn')}
-                                      </button>
-                                    </div>
-                                  )}
-
-                                  {!liveHtmlDownloaded ? (
-                                    <button
-                                      type="button"
-                                      onClick={() => void handleDownloadPatchedHtml()}
-                                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0a84ff] px-3 py-2.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#0071e3]"
-                                    >
-                                      <Download className="h-3.5 w-3.5" />
-                                      <span>{t('hostDownloadHtmlBtn')}</span>
-                                    </button>
-                                  ) : dashboardUrl ? (
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        launchHostDashboardWithCopilot(selectedHost, dashboardUrl)
-                                      }
-                                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] px-3 py-2.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#0071e3]"
-                                    >
-                                      <ExternalLink className="h-3.5 w-3.5" />
-                                      <span>{t('hostOpenCloudflareBtn')}</span>
-                                    </button>
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setGhError(null);
-                                        setLiveWizardStep(2);
-                                      }}
-                                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] py-2.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#0071e3]"
-                                    >
-                                      <span>{t('liveWizardContinue')}</span>
-                                      <ArrowRight className="h-3.5 w-3.5" />
-                                    </button>
-                                  )}
-                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => void handleDownloadPatchedHtml()}
+                                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0a84ff] px-3 py-2.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#0071e3]"
+                                >
+                                  <Download className="h-3.5 w-3.5" />
+                                  <span>{t('hostDownloadHtmlBtn')}</span>
+                                </button>
                               );
                             }
 
@@ -2616,7 +2580,7 @@ export function PromptComposer({
                                 type="button"
                                 onClick={() => {
                                   setGhError(null);
-                                  setLiveWizardStep(2);
+                                  setLiveWizardStep(liveVerifyStep);
                                 }}
                                 className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] py-2.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#0071e3]"
                               >
@@ -2629,9 +2593,9 @@ export function PromptComposer({
                           {/* Secondary options tucked cleanly behind a single quiet toggle so Primary CTA owns focus */}
                           {showRawCode && (
                             <div className="flex flex-col gap-2 rounded-xl border border-white/[0.08] bg-[#141417] p-2.5">
-                              {(selectedHost === 'cloudflare' || selectedHost === 'custom') && (
+                              {isThreeStepHost && (
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  {selectedHost === 'cloudflare' && !liveHtmlDownloaded && (
+                                  {selectedHost === 'cloudflare' && (
                                     <button
                                       type="button"
                                       onClick={() => {
@@ -2708,7 +2672,7 @@ export function PromptComposer({
                               type="button"
                               onClick={() => {
                                 setGhError(null);
-                                setLiveWizardStep(2);
+                                setLiveWizardStep(liveVerifyStep);
                               }}
                               className="text-[#a1a1aa] transition hover:text-white"
                             >
@@ -2720,8 +2684,84 @@ export function PromptComposer({
                     </div>
                   )}
 
-                  {/* STEP 2 OF 2: Auto-Verify on Tab Return + Manual Verify */}
-                  {liveWizardStep === 2 && (
+                  {/* STEP 2 OF 3 (Cloudflare / Custom HTML only): Replace & Upload to Host */}
+                  {isThreeStepHost && liveWizardStep === 2 && rawLiveCloudBinding && (
+                    <div className="flex flex-col gap-2.5">
+                      {liveHtmlDownloaded && (
+                        <div className="flex items-center justify-between rounded-xl border border-[#22c55e]/25 bg-[#22c55e]/10 px-2.5 py-1.5 text-[10.5px]">
+                          <span className="inline-flex items-center gap-1.5 font-medium text-[#86efac]">
+                            <Check className="h-3.5 w-3.5 shrink-0 text-[#4ade80]" />
+                            <span>{t('hostDownloadedHtmlBtn')}</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void handleDownloadPatchedHtml()}
+                            className="shrink-0 font-medium text-[#a1a1aa] transition hover:text-white"
+                          >
+                            {t('hostRedownloadBtn')}
+                          </button>
+                        </div>
+                      )}
+
+                      <p className="text-[11px] leading-relaxed text-[#d4d4d8]">
+                        {selectedHost === 'cloudflare'
+                          ? t('hostStep2CloudflareBody')
+                          : t('hostStep2CustomBody')}
+                      </p>
+
+                      {(() => {
+                        const dashboardUrl = getHostDashboardUrl(selectedHost, siteKey);
+                        return dashboardUrl ? (
+                          <button
+                            type="button"
+                            onClick={() => launchHostDashboardWithCopilot(selectedHost, dashboardUrl)}
+                            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] px-3 py-2.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#0071e3]"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            <span>{t('hostOpenCloudflareBtn')}</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setGhError(null);
+                              setLiveWizardStep(3);
+                            }}
+                            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] py-2.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#0071e3]"
+                          >
+                            <span>{t('liveWizardContinue')}</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                        );
+                      })()}
+
+                      <div className="flex items-center justify-between pt-0.5 text-[10.5px]">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGhError(null);
+                            setLiveWizardStep(1);
+                          }}
+                          className="text-[#71717a] transition hover:text-[#d4d4d8]"
+                        >
+                          {t('liveWizardBack')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGhError(null);
+                            setLiveWizardStep(3);
+                          }}
+                          className="text-[#a1a1aa] transition hover:text-white"
+                        >
+                          {t('hostVerifyNowBtn')} ›
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* FINAL STEP (Step 2/2 or Step 3/3): Auto-Verify on Tab Return + Manual Verify */}
+                  {liveWizardStep === liveVerifyStep && (
                     <div className="flex flex-col gap-2.5">
                       <p className="text-[11px] leading-relaxed text-[#d4d4d8]">
                         {t('hostAutoVerifyHint')}
@@ -2748,11 +2788,15 @@ export function PromptComposer({
                             type="button"
                             onClick={() => {
                               setGhError(null);
-                              setLiveWizardStep(1);
+                              setLiveWizardStep(isThreeStepHost ? 2 : 1);
                             }}
                             className="mt-1.5 font-semibold text-white underline"
                           >
-                            {t('liveWizardBack')} · {t('liveWizardStepOf', { step: 1, total: 2 })}
+                            {t('liveWizardBack')} ·{' '}
+                            {t('liveWizardStepOf', {
+                              step: isThreeStepHost ? 2 : 1,
+                              total: liveTotalSteps,
+                            })}
                           </button>
                         </div>
                       )}
@@ -2762,7 +2806,7 @@ export function PromptComposer({
                           type="button"
                           onClick={() => {
                             setGhError(null);
-                            setLiveWizardStep(1);
+                            setLiveWizardStep(isThreeStepHost ? 2 : 1);
                           }}
                           className="text-[#a1a1aa] hover:text-white"
                         >
@@ -3078,7 +3122,7 @@ export function PromptComposer({
               </>
             )}
 
-            {(publishSetupTab !== 'live_cloud' || liveWizardStep !== 2) && ghError && (
+            {(publishSetupTab !== 'live_cloud' || liveWizardStep !== liveVerifyStep) && ghError && (
               <div className="text-[10px] text-[#f87171]">{ghError}</div>
             )}
           </div>

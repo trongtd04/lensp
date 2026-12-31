@@ -397,6 +397,11 @@ export interface TranslationDict {
   hostDownloadedHtmlBtn: string;
   hostRedownloadBtn: string;
   hostMoreOptionsToggle: string;
+  hostStep1DownloadTitle: string;
+  hostStep1DownloadBody: string;
+  hostStep2UploadTitle: string; // "Upload to {platform}"
+  hostStep2CloudflareBody: string;
+  hostStep2CustomBody: string;
   hostOpenCloudflareBtn: string;
   copilotTitle: string; // "Connecting {site}"
   copilotCopyCode: string;
@@ -813,6 +818,11 @@ const VI: TranslationDict = {
   hostDownloadedHtmlBtn: 'Đã lưu index.html vào Downloads',
   hostRedownloadBtn: 'Tải lại',
   hostMoreOptionsToggle: 'Cách khác',
+  hostStep1DownloadTitle: 'Tải tệp kết nối',
+  hostStep1DownloadBody: 'Tải tệp index.html đã gắn sẵn mã kết nối về máy (tự lưu trong mục Downloads).',
+  hostStep2UploadTitle: 'Tải lên {platform}',
+  hostStep2CloudflareBody: 'Copy index.html từ Downloads dán đè (chọn Thay thế) vào thư mục chứa web trên máy để giữ nguyên ảnh và trang con, rồi mở Cloudflare để kéo cả thư mục lên.',
+  hostStep2CustomBody: 'Copy index.html từ Downloads dán đè (chọn Thay thế) vào thư mục chứa web trên máy, rồi tải cả thư mục đó lên máy chủ của bạn.',
   hostOpenCloudflareBtn: 'Mở Cloudflare Pages để tải lên',
   copilotTitle: 'Đang kết nối {site}',
   copilotCopyCode: 'Sao chép mã',
@@ -1229,6 +1239,11 @@ const EN: TranslationDict = {
   hostDownloadedHtmlBtn: 'Saved index.html to Downloads',
   hostRedownloadBtn: 'Download again',
   hostMoreOptionsToggle: 'Other options',
+  hostStep1DownloadTitle: 'Download ready file',
+  hostStep1DownloadBody: 'Download the ready index.html file with the connection code already added (saved to Downloads).',
+  hostStep2UploadTitle: 'Upload to {platform}',
+  hostStep2CloudflareBody: 'Copy index.html from Downloads and paste it into your website folder (choose Replace) so images and subpages stay intact, then open Cloudflare to drag the whole folder.',
+  hostStep2CustomBody: 'Copy index.html from Downloads and paste it into your website folder (choose Replace), then upload the entire folder to your host.',
   hostOpenCloudflareBtn: 'Open Cloudflare Pages to upload',
   copilotTitle: 'Connecting {site}',
   copilotCopyCode: 'Copy code',
@@ -1645,6 +1660,11 @@ const JA: TranslationDict = {
   hostDownloadedHtmlBtn: 'Downloads に index.html を保存しました',
   hostRedownloadBtn: '再保存',
   hostMoreOptionsToggle: 'その他の方法',
+  hostStep1DownloadTitle: '接続ファイルを保存',
+  hostStep1DownloadBody: '接続コードを追加済みの index.html をパソコンの Downloads フォルダへ保存します。',
+  hostStep2UploadTitle: '{platform} へアップロード',
+  hostStep2CloudflareBody: 'Downloads の index.html をコピーし、サイトフォルダ内に上書きして画像や他ページを保持したあと、Cloudflare を開いてフォルダごとアップロードします。',
+  hostStep2CustomBody: 'Downloads の index.html をサイトフォルダ内の古いファイルに上書きし、フォルダごとサーバーへアップロードします。',
   hostOpenCloudflareBtn: 'Cloudflare Pages を開く',
   copilotTitle: '{site} を接続中',
   copilotCopyCode: 'コードをコピー',
@@ -2061,6 +2081,11 @@ const KO: TranslationDict = {
   hostDownloadedHtmlBtn: 'Downloads에 index.html 저장됨',
   hostRedownloadBtn: '다시 다운로드',
   hostMoreOptionsToggle: '다른 방법',
+  hostStep1DownloadTitle: '연결 파일 다운로드',
+  hostStep1DownloadBody: '연결 코드가 포함된 index.html 파일을 Downloads 폴더에 다운로드합니다.',
+  hostStep2UploadTitle: '{platform}에 업로드',
+  hostStep2CloudflareBody: 'Downloads의 index.html을 복사해 웹사이트 폴더에 덮어쓴 뒤(이미지·하위 페이지 유지), Cloudflare를 열어 폴더 전체를 끌어다 올리세요.',
+  hostStep2CustomBody: 'Downloads의 index.html을 웹사이트 폴더에 덮어쓴 뒤, 폴더 전체를 서버에 업로드하세요.',
   hostOpenCloudflareBtn: 'Cloudflare Pages 열기',
   copilotTitle: '{site} 연결 중',
   copilotCopyCode: '코드 복사',
@@ -2477,6 +2502,11 @@ const ZH: TranslationDict = {
   hostDownloadedHtmlBtn: '已保存 index.html 到 Downloads',
   hostRedownloadBtn: '重新下载',
   hostMoreOptionsToggle: '其他方式',
+  hostStep1DownloadTitle: '下载连接文件',
+  hostStep1DownloadBody: '将已嵌入连接代码的 index.html 下载到电脑的 Downloads 文件夹。',
+  hostStep2UploadTitle: '上传到 {platform}',
+  hostStep2CloudflareBody: '从 Downloads 复制 index.html 覆盖到电脑的网站文件夹中（保留图片和子页面），然后打开 Cloudflare 将整个文件夹拖入上传。',
+  hostStep2CustomBody: '从 Downloads 复制 index.html 覆盖网站文件夹中的旧文件，再将整个文件夹上传到服务器。',
   hostOpenCloudflareBtn: '打开 Cloudflare Pages 上传',
   copilotTitle: '正在连接 {site}',
   copilotCopyCode: '复制代码',
@@ -2893,6 +2923,11 @@ const ES: TranslationDict = {
   hostDownloadedHtmlBtn: 'index.html guardado en Descargas',
   hostRedownloadBtn: 'Descargar de nuevo',
   hostMoreOptionsToggle: 'Otras opciones',
+  hostStep1DownloadTitle: 'Descargar archivo',
+  hostStep1DownloadBody: 'Descarga el archivo index.html ya listo con el código incluido (se guarda en Descargas).',
+  hostStep2UploadTitle: 'Subir a {platform}',
+  hostStep2CloudflareBody: 'Copia index.html desde Descargas y pégalo en la carpeta de tu sitio (elige Reemplazar) para conservar imágenes y subpáginas; luego abre Cloudflare y arrastra toda la carpeta.',
+  hostStep2CustomBody: 'Copia index.html desde Descargas, reemplaza el archivo en la carpeta de tu sitio y sube toda la carpeta a tu servidor.',
   hostOpenCloudflareBtn: 'Abrir Cloudflare Pages',
   copilotTitle: 'Conectando {site}',
   copilotCopyCode: 'Copiar código',

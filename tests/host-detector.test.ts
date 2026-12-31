@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   detectSiteHostPlatform,
   getHostDashboardUrl,
+  getOrderedHostPlatforms,
   injectLiveScriptIntoHtml,
   isMatchingHostDashboard,
 } from '../src/sidepanel/components/HostBrandIcon';
@@ -132,5 +133,26 @@ describe('Website Host Auto-Detector & Direct Dashboard Deep-Links', () => {
     expect(once).toContain(`<head>\n${tag}`);
     const twice = injectLiveScriptIntoHtml(once, tag);
     expect(twice).toBe(once);
+  });
+
+  it('always places the detected (suggested) platform first at top-left in the host picker', () => {
+    const cf = getOrderedHostPlatforms('cloudflare', false);
+    expect(cf.length).toBe(6);
+    expect(cf[0].id).toBe('cloudflare');
+    expect(cf[1].id).toBe('github');
+
+    // Secondary platform (e.g. Webflow) is also promoted to slot #0 without needing "Show more"
+    const wf = getOrderedHostPlatforms('webflow', false);
+    expect(wf.length).toBe(6);
+    expect(wf[0].id).toBe('webflow');
+
+    // Expanded view shows all 10 platforms with detected host at slot #0
+    const all = getOrderedHostPlatforms('lovable', true);
+    expect(all.length).toBe(10);
+    expect(all[0].id).toBe('lovable');
+
+    // Without detection, natural default order is preserved
+    const none = getOrderedHostPlatforms(null, false);
+    expect(none[0].id).toBe('github');
   });
 });

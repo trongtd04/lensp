@@ -48,6 +48,27 @@ export function getHostPlatformMeta(id: HostPlatformId): HostPlatformMeta {
 }
 
 /**
+ * Orders the host picker list so an auto-detected ("Suggested") platform ALWAYS sits at slot #0 (top-left),
+ * even if it is normally tucked under "Show more platforms".
+ */
+export function getOrderedHostPlatforms(
+  detectedHostId: HostPlatformId | null,
+  showAll: boolean,
+): HostPlatformMeta[] {
+  const ordered = [...HOST_PLATFORMS];
+  if (detectedHostId) {
+    const idx = ordered.findIndex((p) => p.id === detectedHostId);
+    if (idx > 0) {
+      const [detected] = ordered.splice(idx, 1);
+      ordered.unshift(detected);
+    }
+  }
+  if (showAll) return ordered;
+  const primaryLimit = HOST_PLATFORMS.filter((p) => p.primary).length;
+  return ordered.filter((p) => p.id === detectedHostId || p.primary).slice(0, primaryLimit);
+}
+
+/**
  * Returns the direct settings/dashboard deep-link for a hosting platform.
  * If the user is not signed in, the platform prompts sign-in and redirects back to the target page.
  */
