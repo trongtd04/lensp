@@ -1,7 +1,7 @@
 # LensP (v0.1.1)
 
 > **Canva-simple Visual UI & Design System Editor directly on live websites & `localhost`, built for humans and Computer-Use AI Agents.**
-> Pick any element on a real webpage, visually style, edit text inline, animate, or re-theme the whole site with **0 AI tokens**. Publish live worldwide in **1 second on ANY website** via a 1-line `<script>` tag (WordPress, Shopify, Webflow, Wix, Cloudflare, static HTML, React), sync straight to `localhost` code, or **Publish Live via 1-Click GitHub (Direct Commit or Safe PR)** with a confirmation modal and **2-level `Ctrl+Z` / `Ctrl+Y`**.
+> Pick any element on a real webpage, visually style, edit text inline, animate, or re-theme the whole site with **0 AI tokens**. Publish live worldwide on **ANY website** via a 1-line `<script>` tag (WordPress, Shopify, Webflow, Wix, Cloudflare, static HTML, React), sync straight to `localhost` code, or **Publish Live via 1-Click GitHub (Direct Commit or Safe PR)** with a confirmation modal and **2-level `Ctrl+Z` / `Ctrl+Y`**.
 
 > **Live Interactive Playground (No login required):** https://lensp-playground.trantrong.workers.dev  
 > **Launch Demo Video:** [lensp-launch-demo.mp4](./lensp-launch-demo.mp4) (`852 KB`)
@@ -19,13 +19,13 @@ When building web apps with AI (Antigravity, Claude Code, Cursor, Lovable…), w
 - **Brand Kit (Whole-Site Design System Library):**
   - **1-click Whole-Site Scan (0 tokens):** Reads modern `oklch()`, `color(srgb ...)`, SVG logo fills, and up to 6 same-origin subpages automatically.
   - **Import, Sync & Export:** Load `.css` (`:root` / Tailwind `@theme`), `.json` (Figma Variables / W3C Tokens), or `.md` (`DESIGN.md`), live-preview changes across the whole site, sync straight to local code or GitHub, or export `.css`.
-- **Universal 1-Line `<script>` `Publish Live` (ANY Website · 1s Global Deploy):**
+- **Universal 1-Line `<script>` `Publish Live` (ANY Website · Direct Global Publish):**
   - Works on **WordPress, Shopify, Webflow, Wix, Framer, Squarespace, Cloudflare Pages Direct Upload, static HTML, React**, or any custom `.com` / `.vn` domain without needing GitHub or Auto-Deploy.
-  - Paste 1 unique `<script>` tag into your site's `<head>` once to prove site ownership. Click **`Publish Live`** to update CSS, Motion `@keyframes`, inline text, Brand Kit, and AI HTML/CSS previews across all devices worldwide in **~1 second** via Cloudflare Edge (`live-worker/`), with instant **`Ctrl+Z`** global rollback.
+  - Connect your site once to verify ownership. Click **`Publish Live`** to update CSS, Motion `@keyframes`, inline text, Brand Kit, and AI HTML/CSS previews directly across all devices worldwide via Cloudflare Edge (`live-worker/`), with **`Ctrl+Z`** global rollback.
 - **1-Click `Publish Live` via GitHub (Direct Commit or Safe PR):**
   - Connect GitHub in 1 click (`Continue with GitHub`) via the included hardened Cloudflare OAuth Worker (`oauth-worker/`), pick your website repo, and edit your deployed Cloudflare Pages / Vercel / Netlify site directly.
   - Supports **React/Tailwind (`.tsx`/`.jsx`)**, **static HTML (`index.html`)**, and **external CSS (`.css`)** at **0 AI tokens**, plus **AI Smart Patch Fallback** for complex dynamic components, **Safe PR mode** (opens a Pull Request for preview deploys), **Save Confirmation Modal**, and **`Ctrl+Z` commit rollback**.
-- **Multi-file Local `Sync Code` + 2-level `Ctrl+Z` / `Ctrl+Y`:** Writes visual & Brand Kit edits directly across your local project files via Local Bridge in under 1 second. Press `Ctrl+Z` to roll back synced code first, then step backward through each UI edit — or `Ctrl+Shift+Z` / `Ctrl+Y` to Redo.
+- **Multi-file Local `Sync Code` + 2-level `Ctrl+Z` / `Ctrl+Y`:** Writes visual & Brand Kit edits directly across your local project files via Local Bridge. Press `Ctrl+Z` to roll back synced code first, then step backward through each UI edit, or `Ctrl+Shift+Z` / `Ctrl+Y` to Redo.
 - **6 Built-in Languages + Multi-language Voice Mic:** Switch seamlessly between **English (default), Tiếng Việt, 日本語, 한국어, 简体中文, and Español** from the top Globe menu — automatically syncing the **Voice Mic** speech-recognition language (`en-US`, `vi-VN`, `ja-JP`, `ko-KR`, `zh-CN`, `es-ES`).
 - **Model-Agnostic AI Chat:** Switch between **Gemini, ChatGPT, Claude, DeepSeek, Grok, Qwen, and OpenRouter** (via Web AI sessions or API keys) and drag components/tokens straight into the prompt bar.
 - **Computer-Use Agent Ready:** Every control exposes unique semantic `role`, `aria-label`, and `data-lensp-action` hooks so autonomous AI agents can operate LensP cleanly via the Accessibility Tree.

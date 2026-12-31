@@ -2196,7 +2196,7 @@ export function PromptComposer({
                     <div className="flex items-center gap-1.5 font-medium text-white">
                       <span>{t('envPublishLiveLabel')}</span>
                       {activeLiveCloudBinding ? (
-                        <span className="truncate rounded bg-[#06b6d4]/20 px-1.5 py-0.2 font-mono text-[9px] text-[#67e8f9]">
+                        <span className="truncate rounded bg-[#06b6d4]/20 px-1.5 py-0.2 text-[9px] font-medium text-[#67e8f9]">
                           {t('envInstantBadge')}
                         </span>
                       ) : (

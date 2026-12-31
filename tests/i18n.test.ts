@@ -96,6 +96,12 @@ describe('i18n multi-language system (6 languages)', () => {
       }
       for (const [key, val] of Object.entries(TRANSLATIONS[locale])) {
         expect(val.includes('—'), `Em-dash found in ${locale}.${key}`).toBe(false);
+        expect(
+          /(1\s*giây|một giây|1\s*sec\b|1\s*second|one second|\b1s\b|1\s*秒|一秒|1\s*초|1\s*seg\b|1\s*segundo|un segundo)/i.test(
+            val,
+          ),
+          `Exaggerated 1-second timing claim found in ${locale}.${key}: ${val}`,
+        ).toBe(false);
       }
     }
     for (const [key, val] of Object.entries(TRANSLATIONS.vi)) {
