@@ -343,14 +343,10 @@ export function PromptComposer({
   const [ghError, setGhError] = useState<string | null>(null);
   const [showManualGhToken, setShowManualGhToken] = useState(false);
   const [showGhAdvanced, setShowGhAdvanced] = useState(false);
-  const activeGitHubBinding = githubConfig.siteRepos[siteKey] ?? null;
+  const [ghVerifyingRepo, setGhVerifyingRepo] = useState<string | null>(null);
+  const rawGitHubBinding = githubConfig.siteRepos[siteKey] ?? null;
+  const activeGitHubBinding = rawGitHubBinding?.verifiedAt ? rawGitHubBinding : null;
   const isLocalhostSite = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(siteKey);
-  const isDemoPlayground = siteKey === 'lensp-playground.trantrong.workers.dev';
-  const isPreviewOnlySite =
-    isDemoPlayground ||
-    /(?:^|\.)(youtube\.com|google\.com|facebook\.com|x\.com|twitter\.com|instagram\.com|tiktok\.com|reddit\.com|github\.com|linkedin\.com|netflix\.com|amazon\.com|wikipedia\.org|figma\.com|notion\.so|chatgpt\.com|claude\.ai)$/i.test(
-      siteKey,
-    );
   const oauthBaseUrl =
     (githubConfig.oauthWorkerUrl || 'https://lensp-github-oauth.trantrong.workers.dev').replace(
       /\/+$/,
@@ -421,10 +417,37 @@ export function PromptComposer({
 
   const handleLoadGitHubRepos = () => handleLoadGitHubReposWithToken(ghTokenDraft);
 
+  const collectPageFingerprints = (): { pageTitle: string; pageSnippets: string[] } => {
+    const pageTitle = (document.title || '').trim();
+    const snippets: string[] = [];
+    const nodes = document.querySelectorAll('h1, h2, h3, p, a, button');
+    for (const el of Array.from(nodes)) {
+      if (el.closest('[data-lensp-ui="true"], #lensp-floating-ui-root, #vucc-overlay-root')) {
+        continue;
+      }
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (txt.length >= 8 && txt.length <= 90 && !snippets.includes(txt)) {
+        snippets.push(txt);
+        if (snippets.length >= 8) break;
+      }
+    }
+    return { pageTitle, pageSnippets: snippets };
+  };
+
+  const clearSiteBindingOnMismatch = async () => {
+    if (githubConfig.siteRepos[siteKey]) {
+      const nextRepos = { ...githubConfig.siteRepos };
+      delete nextRepos[siteKey];
+      await onSaveGitHubConfig({ ...githubConfig, siteRepos: nextRepos });
+    }
+    onEnvModeChange('preview');
+  };
+
   const handleQuickSelectRepo = async (repoItem: GitHubRepoSummary) => {
     const tok = ghTokenDraft.trim();
-    if (!tok) return;
+    if (!tok || ghVerifyingRepo) return;
     if (repoItem.canPush === false) {
+      await clearSiteBindingOnMismatch();
       setGhError(
         `No write permission on ${repoItem.fullName}. Only the site owner can enable Publish Live.`,
       );
@@ -436,6 +459,31 @@ export function PromptComposer({
       return;
     }
     setGhError(null);
+    setGhVerifyingRepo(repoItem.fullName);
+    try {
+      const { pageTitle, pageSnippets } = collectPageFingerprints();
+      const verifyRes = await chrome.runtime.sendMessage<GitHubRequest, GitHubResponse>({
+        type: 'GITHUB_VERIFY_REPO_MATCH',
+        token: tok,
+        owner: repoItem.owner,
+        repo: repoItem.repo,
+        branch: repoItem.defaultBranch || 'main',
+        siteHost: siteKey,
+        pageTitle,
+        pageSnippets,
+      });
+      if (!verifyRes?.ok || !verifyRes.matched) {
+        await clearSiteBindingOnMismatch();
+        setGhError(
+          `${repoItem.fullName} does not match ${siteKey}. Staying in Preview mode.`,
+        );
+        return;
+      }
+    } finally {
+      setGhVerifyingRepo(null);
+    }
+
+    const verifiedAt = new Date().toISOString();
     await onSaveGitHubConfig(
       {
         ...githubConfig,
@@ -448,11 +496,12 @@ export function PromptComposer({
             branch: repoItem.defaultBranch || 'main',
             publishMode: ghPublishMode,
             deployHookUrl: hook || undefined,
-            authorizedAt: new Date().toISOString(),
+            authorizedAt: verifiedAt,
+            verifiedAt,
           },
         },
       },
-      `Authorized Publish Live for ${siteKey} → ${repoItem.fullName}`,
+      `Verified & enabled Publish Live for ${siteKey} → ${repoItem.fullName}`,
     );
     onEnvModeChange('github');
     setPopoverMode('closed');
@@ -475,9 +524,34 @@ export function PromptComposer({
       setGhError('Deploy Hook URL must start with https://');
       return;
     }
-    setGhError(null);
     const [owner, repo] = parts;
     const branch = ghBranchInput.trim() || 'main';
+    setGhError(null);
+    setGhVerifyingRepo(`${owner}/${repo}`);
+    try {
+      const { pageTitle, pageSnippets } = collectPageFingerprints();
+      const verifyRes = await chrome.runtime.sendMessage<GitHubRequest, GitHubResponse>({
+        type: 'GITHUB_VERIFY_REPO_MATCH',
+        token: tok,
+        owner,
+        repo,
+        branch,
+        siteHost: siteKey,
+        pageTitle,
+        pageSnippets,
+      });
+      if (!verifyRes?.ok || !verifyRes.matched) {
+        await clearSiteBindingOnMismatch();
+        setGhError(
+          `${owner}/${repo} does not match ${siteKey}. Staying in Preview mode.`,
+        );
+        return;
+      }
+    } finally {
+      setGhVerifyingRepo(null);
+    }
+
+    const verifiedAt = new Date().toISOString();
     await onSaveGitHubConfig(
       {
         ...githubConfig,
@@ -490,11 +564,12 @@ export function PromptComposer({
             branch,
             publishMode: ghPublishMode,
             deployHookUrl: hook || undefined,
-            authorizedAt: new Date().toISOString(),
+            authorizedAt: verifiedAt,
+            verifiedAt,
           },
         },
       },
-      `Authorized Publish Live for ${siteKey} → ${owner}/${repo}`,
+      `Verified & enabled Publish Live for ${siteKey} → ${owner}/${repo}`,
     );
     onEnvModeChange('github');
     setPopoverMode('closed');
@@ -1763,12 +1838,6 @@ export function PromptComposer({
                   </span>
                 )}
               </button>
-            ) : isPreviewOnlySite ? (
-              <div className="mt-0.5 rounded-lg border border-white/[0.06] bg-white/[0.02] px-2.5 py-2 text-[10px] leading-relaxed text-[#71717a]">
-                {isDemoPlayground
-                  ? 'Demo Playground runs in Preview mode. Open your own website to Publish Live.'
-                  : 'Preview-only site. Open your own website or localhost to save code.'}
-              </div>
             ) : (
               <button
                 type="button"
@@ -1894,34 +1963,13 @@ export function PromptComposer({
           </div>
 
           <div className="flex flex-col gap-2.5 text-[11px]">
-            {isDemoPlayground ? (
-              <div className="flex flex-col gap-2.5 py-1 text-center">
-                <div className="rounded-lg border border-white/10 bg-[#18181b] px-3 py-2.5 text-[11px] leading-relaxed text-[#d4d4d8]">
-                  <div className="font-semibold text-white">Public Demo Playground</div>
-                  <div className="mt-1 text-[10.5px] text-[#a1a1aa]">
-                    This demo runs safely in Preview mode (F5 resets). Open your own website to connect GitHub and Publish Live.
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onEnvModeChange('preview');
-                    setPopoverMode('closed');
-                  }}
-                  className="w-full rounded-lg bg-[#2563eb] py-1.5 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
-                >
-                  Continue in Preview
-                </button>
-              </div>
-            ) : (
-              <>
             {/* 1-Time Site Ownership & Deploy Permission Notice (iOS-style clarity) */}
             <div className="rounded-lg border border-[#7c3aed]/30 bg-[#7c3aed]/10 px-2.5 py-2 text-[10px] leading-relaxed text-[#ddd6fe]">
               <div className="font-semibold text-white">
-                Allow Publish Live on {siteKey}?
+                Verify ownership of {siteKey}
               </div>
               <div className="mt-0.5 text-[#c4b5fd]">
-                Asked once on this device. Sign in and click your website below so only the site owner can save live.
+                Asked once on this device. Sign in and pick the repo that matches this website to enable Publish Live.
               </div>
             </div>
 
@@ -2005,21 +2053,22 @@ export function PromptComposer({
                 <div className="max-h-36 overflow-y-auto rounded-lg border border-white/10 bg-[#0c0c0e] p-1">
                   {ghRepos.map((r) => {
                     const readOnly = r.canPush === false;
+                    const isVerifying = ghVerifyingRepo === r.fullName;
                     return (
                       <button
                         key={r.fullName}
                         type="button"
-                        disabled={readOnly}
+                        disabled={readOnly || Boolean(ghVerifyingRepo)}
                         onClick={() => void handleQuickSelectRepo(r)}
                         className={`group flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[11px] transition ${
                           readOnly
                             ? 'cursor-not-allowed text-[#52525b]'
-                            : 'text-[#e4e4e7] hover:bg-[#7c3aed]/25 hover:text-white'
+                            : 'text-[#e4e4e7] hover:bg-[#7c3aed]/25 hover:text-white disabled:opacity-60'
                         }`}
                       >
                         <span className="truncate font-medium">{r.fullName}</span>
                         <span className="ml-2 shrink-0 rounded bg-white/[0.06] px-1.5 py-0.5 text-[9px] font-medium text-[#a1a1aa] group-hover:bg-[#7c3aed] group-hover:text-white">
-                          {readOnly ? 'Read-only' : 'Select →'}
+                          {readOnly ? 'Read-only' : isVerifying ? 'Verifying...' : 'Select →'}
                         </span>
                       </button>
                     );
@@ -2149,8 +2198,6 @@ export function PromptComposer({
                   )}
                 </label>
               </div>
-            )}
-              </>
             )}
 
             {ghError && <div className="text-[10px] text-[#f87171]">{ghError}</div>}

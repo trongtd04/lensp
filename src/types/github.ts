@@ -7,6 +7,7 @@ export interface GitHubRepoBinding {
   publishMode?: GitHubPublishMode;
   deployHookUrl?: string;
   authorizedAt?: string;
+  verifiedAt?: string;
 }
 
 export interface GitHubConfig {
@@ -91,6 +92,16 @@ export type GitHubRequest =
       owner: string;
       repo: string;
       branch: string;
+    }
+  | {
+      type: 'GITHUB_VERIFY_REPO_MATCH';
+      token: string;
+      owner: string;
+      repo: string;
+      branch: string;
+      siteHost: string;
+      pageTitle: string;
+      pageSnippets: string[];
     };
 
 export interface GitHubResponse {
@@ -106,4 +117,6 @@ export interface GitHubResponse {
   prNumber?: number;
   deployActive?: boolean;
   deployProvider?: string;
+  matched?: boolean;
+  matchReason?: string;
 }

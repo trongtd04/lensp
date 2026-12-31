@@ -1078,7 +1078,8 @@ export function FloatingApp({
     };
   }, [applyStyleChange, picker, showToast]);
 
-  const activeGitHubBinding = githubConfig.siteRepos[siteKey] ?? null;
+  const rawGitHubBinding = githubConfig.siteRepos[siteKey] ?? null;
+  const activeGitHubBinding = rawGitHubBinding?.verifiedAt ? rawGitHubBinding : null;
   const activeSyncMode: 'none' | 'local' | 'github' =
     envMode === 'local' && bridgeHealth.online
       ? 'local'
@@ -1090,7 +1091,7 @@ export function FloatingApp({
     void loadGitHubConfig().then((cfg) => {
       setGithubConfig(cfg);
       const isLocalhost = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(siteKey);
-      if (!isLocalhost && cfg.token && cfg.siteRepos[siteKey]) {
+      if (!isLocalhost && cfg.token && cfg.siteRepos[siteKey]?.verifiedAt) {
         setEnvMode('github');
       }
     });

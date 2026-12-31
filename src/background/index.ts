@@ -1313,6 +1313,95 @@ async function handleGitHubRequest(req: GitHubRequest): Promise<GitHubResponse> 
       return { ok: true, deployActive: false };
     }
 
+    if (req.type === 'GITHUB_VERIFY_REPO_MATCH') {
+      const cleanHost = req.siteHost.toLowerCase().replace(/^www\./, '');
+      const cleanTitle = req.pageTitle.replace(/^\(\d+\)\s*/, '').trim().toLowerCase();
+      const snippets = req.pageSnippets
+        .map((s) => s.replace(/\s+/g, ' ').trim().toLowerCase())
+        .filter((s) => s.length >= 6);
+
+      // 1. Check repo metadata (permissions.push + homepage URL)
+      const repoRes = await fetch(
+        `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}?_t=${Date.now()}`,
+        { headers, cache: 'no-store' },
+      );
+      if (!repoRes.ok) {
+        return { ok: false, matched: false, error: `Cannot verify ${req.owner}/${req.repo} (HTTP ${repoRes.status})` };
+      }
+      const repoMeta = (await repoRes.json()) as {
+        homepage?: string | null;
+        permissions?: { push?: boolean; admin?: boolean };
+      };
+      if (repoMeta.permissions && !repoMeta.permissions.push && !repoMeta.permissions.admin) {
+        return {
+          ok: true,
+          matched: false,
+          matchReason: `No write permission on ${req.owner}/${req.repo}.`,
+        };
+      }
+      if (repoMeta.homepage) {
+        try {
+          const homeHost = new URL(
+            /^https?:\/\//i.test(repoMeta.homepage)
+              ? repoMeta.homepage
+              : `https://${repoMeta.homepage}`,
+          ).hostname
+            .toLowerCase()
+            .replace(/^www\./, '');
+          if (homeHost === cleanHost) {
+            return { ok: true, matched: true, matchReason: 'Matched repository homepage URL' };
+          }
+        } catch {
+          // Ignore malformed homepage URL
+        }
+      }
+
+      // 2. Inspect primary source files (index.html, public/index.html, src/App.tsx, app/layout.tsx)
+      const probeFiles = ['index.html', 'public/index.html', 'src/App.tsx', 'src/App.jsx', 'app/layout.tsx'];
+      let matchedSnippets = 0;
+      let matchedTitle = false;
+
+      for (const filePath of probeFiles) {
+        const readRes = await handleGitHubRequest({
+          type: 'GITHUB_READ_FILE',
+          token: req.token,
+          owner: req.owner,
+          repo: req.repo,
+          branch: req.branch,
+          filePath,
+        });
+        if (!readRes.ok || !readRes.content) continue;
+        const lowerContent = readRes.content.toLowerCase();
+
+        if (cleanHost.length >= 4 && lowerContent.includes(cleanHost)) {
+          return { ok: true, matched: true, matchReason: `Matched domain in ${filePath}` };
+        }
+        if (cleanTitle.length >= 4 && lowerContent.includes(cleanTitle)) {
+          matchedTitle = true;
+        }
+        for (const snip of snippets) {
+          if (lowerContent.includes(snip)) {
+            matchedSnippets += 1;
+          }
+        }
+        if (matchedTitle || matchedSnippets >= 2) {
+          return {
+            ok: true,
+            matched: true,
+            matchReason: matchedTitle
+              ? `Matched page title in ${filePath}`
+              : `Matched ${matchedSnippets} content blocks in ${filePath}`,
+          };
+        }
+      }
+
+      return {
+        ok: true,
+        matched: false,
+        matchReason: `${req.owner}/${req.repo} does not match ${req.siteHost}.`,
+      };
+    }
+
     return { ok: false, error: 'Unsupported GitHub request' };
   } catch (err) {
     return {
