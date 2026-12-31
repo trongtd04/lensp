@@ -371,8 +371,10 @@ export function SetupGuideOverlay() {
             <div className="truncate text-[12px] font-semibold text-white">
               {t('copilotTitle', { site: guide.siteKey })}
             </div>
-            <div className="flex items-center gap-1 text-[10px] text-[#a1a1aa]">
-              <HostBrandIcon platform={platformId} size={11} />
+            <div className="flex items-center gap-1.5 text-[10px] text-[#a1a1aa]">
+              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] bg-white shadow-xs">
+                <HostBrandIcon platform={platformId} size={11} />
+              </span>
               <span className="truncate">{guide.platformLabel}</span>
             </div>
           </div>

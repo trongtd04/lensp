@@ -2386,8 +2386,8 @@ export function PromptComposer({
                               : 'border-white/[0.09] bg-[#1e1e22] hover:border-white/25 hover:bg-[#26262b]'
                           }`}
                         >
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
-                            <HostBrandIcon platform={p.id} size={17} />
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.3)] ring-1 ring-black/5">
+                            <HostBrandIcon platform={p.id} size={18} />
                           </span>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-1">
@@ -2435,8 +2435,8 @@ export function PromptComposer({
                   {/* Detected / Selected Host Identity Bar + Change Button */}
                   <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#1e1e22] px-2.5 py-2">
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/[0.07]">
-                        <HostBrandIcon platform={selectedHost} size={15} />
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-white shadow-sm ring-1 ring-black/5">
+                        <HostBrandIcon platform={selectedHost} size={14} />
                       </span>
                       <span className="truncate text-[11.5px] font-semibold text-white">
                         {detectedHost?.id === selectedHost
@@ -2650,7 +2650,7 @@ export function PromptComposer({
                                 onClick={() => selectHostPlatform('github')}
                                 className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-[10px] font-medium text-[#d4d4d8] transition hover:bg-white/[0.09] hover:text-white"
                               >
-                                <HostBrandIcon platform="github" size={12} />
+                                <HostBrandIcon platform="github" size={12} tone="light" />
                                 <span className="truncate">{t('hostAltUseGithub')}</span>
                               </button>
                             </div>
@@ -2776,8 +2776,8 @@ export function PromptComposer({
             {/* Detected / Selected Host Bar for GitHub / Vercel OAuth */}
             <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#1e1e22] px-2.5 py-2">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/[0.07]">
-                  <HostBrandIcon platform={selectedHost || 'github'} size={15} />
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-white shadow-sm ring-1 ring-black/5">
+                  <HostBrandIcon platform={selectedHost || 'github'} size={14} />
                 </span>
                 <span className="truncate text-[11.5px] font-semibold text-white">
                   {detectedHost && selectedHost && detectedHost.id === selectedHost
@@ -2816,9 +2816,7 @@ export function PromptComposer({
                   onClick={handleStartGitHubOAuth}
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-white py-2.5 text-xs font-semibold text-[#09090b] transition hover:bg-[#e4e4e7]"
                 >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#09090b] p-0.5">
-                    <HostBrandIcon platform="github" size={12} />
-                  </span>
+                  <HostBrandIcon platform="github" size={16} />
                   <span>{t('ghContinueBtn')}</span>
                 </button>
                 <div className="text-center text-[10px] text-[#71717a]">

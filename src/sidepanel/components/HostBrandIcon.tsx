@@ -1,4 +1,13 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
+import cloudflareColorSvg from '@lobehub/icons-static-svg/icons/cloudflare-color.svg?raw';
+import githubSvg from '@lobehub/icons-static-svg/icons/github.svg?raw';
+import lovableColorSvg from '@lobehub/icons-static-svg/icons/lovable-color.svg?raw';
+import vercelSvg from '@lobehub/icons-static-svg/icons/vercel.svg?raw';
+import framerSvg from 'simple-icons/icons/framer.svg?raw';
+import shopifySvg from 'simple-icons/icons/shopify.svg?raw';
+import webflowSvg from 'simple-icons/icons/webflow.svg?raw';
+import wixSvg from 'simple-icons/icons/wix.svg?raw';
+import wordpressSvg from 'simple-icons/icons/wordpress.svg?raw';
 
 export type HostPlatformId =
   | 'github'
@@ -277,103 +286,86 @@ export async function detectSiteHostPlatformAsync(): Promise<DetectedHostResult 
   }
 }
 
+interface BrandSvgSpec {
+  raw: string;
+  /** Official brand hex color on a white background; omit for native multi-color SVGs. */
+  color?: string;
+}
+
+const HOST_BRAND_SVGS: Partial<Record<HostPlatformId, BrandSvgSpec>> = {
+  github: { raw: githubSvg, color: '#181717' },
+  cloudflare: { raw: cloudflareColorSvg },
+  vercel: { raw: vercelSvg, color: '#000000' },
+  wordpress: { raw: wordpressSvg, color: '#21759B' },
+  shopify: { raw: shopifySvg, color: '#7AB55C' },
+  framer: { raw: framerSvg, color: '#0055FF' },
+  webflow: { raw: webflowSvg, color: '#146EF5' },
+  wix: { raw: wixSvg, color: '#000000' },
+  lovable: { raw: lovableColorSvg },
+};
+
+function normalizeBrandSvg(raw: string, uid: string, fillColor?: string): string {
+  // Scope internal gradient/clipPath IDs so multiple icons in the same Shadow DOM never collide
+  let svg = raw
+    .replace(/id="([^"]+)"/g, `id="$1_${uid}"`)
+    .replace(/url\(#([^)]+)\)/g, `url(#$1_${uid})`);
+
+  // Ensure crisp 100% sizing inside the icon container and apply official fill color for monochrome SVGs
+  svg = svg.replace(/<svg\b([^>]*)>/i, (_match, attrs: string) => {
+    let cleaned = attrs
+      .replace(/\swidth="[^"]*"/gi, '')
+      .replace(/\sheight="[^"]*"/gi, '');
+    if (fillColor) {
+      cleaned = cleaned.replace(/\sfill="[^"]*"/gi, '');
+      return `<svg${cleaned} width="100%" height="100%" fill="${fillColor}">`;
+    }
+    return `<svg${cleaned} width="100%" height="100%">`;
+  });
+
+  return svg;
+}
+
 export function HostBrandIcon({
   platform,
   size = 18,
+  tone = 'brand',
 }: {
   platform: HostPlatformId;
   size?: number;
+  /** 'brand' uses official brand colors (designed for crisp white tiles); 'light' renders white for dark inline buttons. */
+  tone?: 'brand' | 'light';
 }): ReactNode {
-  const s = size;
-  switch (platform) {
-    case 'github':
-      return (
-        <svg width={s} height={s} viewBox="0 0 24 24" fill="currentColor" className="shrink-0 text-white">
-          <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-        </svg>
-      );
-    case 'cloudflare':
-      return (
-        <svg width={s} height={s} viewBox="0 0 24 24" fill="none" className="shrink-0">
-          <path
-            d="M16.9 16.5H6.2a3.7 3.7 0 0 1-.4-7.38 5.2 5.2 0 0 1 10-1.1 3.4 3.4 0 0 1 2.9 1.65 3.1 3.1 0 0 1 1.9 2.88c0 2.18-1.66 3.95-3.7 3.95Z"
-            fill="#F38020"
-          />
-          <path
-            d="M18.6 16.5h2.3a1.9 1.9 0 0 0 .2-3.78 2.6 2.6 0 0 0-4.6-.9c1.3.4 2.1 1.6 2.1 3.03v1.65Z"
-            fill="#FAAE40"
-          />
-        </svg>
-      );
-    case 'vercel':
-      return (
-        <svg width={s} height={s} viewBox="0 0 24 24" fill="none" className="shrink-0">
-          <path d="M12 4L21.5 20H2.5L12 4Z" fill="#FFFFFF" />
-        </svg>
-      );
-    case 'wordpress':
-      return (
-        <svg width={s} height={s} viewBox="0 0 24 24" fill="none" className="shrink-0">
-          <circle cx="12" cy="12" r="10" fill="#3858E9" />
-          <path
-            d="M6.2 8.5h2.1l2.2 6.8 1.5-4.6-.9-2.2h2.2l2.1 6.8 1.8-5.5c.2-.6.1-1.3-.3-1.8h1.5c.5.8.6 1.9.2 3.1l-2.3 6.9h-1.8l-2-6.1-2 6.1H8.7L6.2 8.5Z"
-            fill="#FFFFFF"
-          />
-        </svg>
-      );
-    case 'shopify':
-      return (
-        <svg width={s} height={s} viewBox="0 0 24 24" fill="none" className="shrink-0">
-          <path d="M17.8 6.4c-.02-.14-.14-.22-.26-.22-.12 0-2.1-.14-2.1-.14s-1.4-1.38-1.56-1.54c-.16-.16-.46-.1-.58-.06l-.8.25c-.48-1.36-1.32-2.6-2.8-2.6h-.12C9.14 1.54 8.56 1.3 8.08 1.3c-1.88 0-2.78 2.34-3.06 3.54l-2.1.65c-.66.2-.68.22-.76.84L.5 19.2 14.3 21.8l7.2-1.6-3.7-13.8Z" fill="#95BF47" />
-          <path d="M14.3 21.8l7.2-1.6-3.7-13.8c-.02-.14-.14-.22-.26-.22l-3.24-.22v15.84Z" fill="#5E8E3E" />
-          <path d="M11.6 9.8l-.6 1.9s-.56-.3-1.24-.3c-1 0-1.06.62-1.06.78 0 .86 2.24 1.18 2.24 3.2 0 1.58-1 2.6-2.36 2.6-1.62 0-2.46-1.02-2.46-1.02l.44-1.44s.86.74 1.58.74c.48 0 .68-.38.68-.66 0-1.12-1.84-1.18-1.84-3.02 0-1.54 1.1-3.04 3.34-3.04.86 0 1.28.26 1.28.26Z" fill="#FFFFFF" />
-        </svg>
-      );
-    case 'framer':
-      return (
-        <svg width={s} height={s} viewBox="0 0 24 24" fill="none" className="shrink-0">
-          <path d="M5 3h14v6.5h-7L5 3Z" fill="#67E8F9" />
-          <path d="M5 9.5h7l7 6.5H5V9.5Z" fill="#0099FF" />
-          <path d="M5 16h7v6l-7-6Z" fill="#0055FF" />
-        </svg>
-      );
-    case 'webflow':
-      return (
-        <svg width={s} height={s} viewBox="0 0 24 24" fill="none" className="shrink-0">
-          <rect x="2" y="2" width="20" height="20" rx="5" fill="#146EF5" />
-          <path d="M17.8 8.2l-2.3 7.6h-2.1l-1-4.1-1.3 4.1H9L6.5 8.2h2.1l1.2 4.7 1.4-4.7h2l1.1 4.7 1.4-4.7h2.1Z" fill="#FFFFFF" />
-        </svg>
-      );
-    case 'wix':
-      return (
-        <svg width={s} height={s} viewBox="0 0 24 24" fill="none" className="shrink-0">
-          <rect x="2" y="4" width="20" height="16" rx="4" fill="#FFFFFF" />
-          <path d="M4.8 9h1.6l1.1 4.2L8.6 9h1.4l1.1 4.2L12.2 9h1.6l-1.9 6.2h-1.4L9.3 11l-1.2 4.2H6.7L4.8 9Zm9.8 0h1.5v6.2h-1.5V9Zm2.5 0h1.7l1.1 2 1.1-2h1.6l-1.9 3.1 2 3.1H21l-1.1-2-1.2 2h-1.6l2-3.1L17.1 9Z" fill="#09090B" />
-        </svg>
-      );
-    case 'lovable':
-      return (
-        <svg width={s} height={s} viewBox="0 0 24 24" fill="none" className="shrink-0">
-          <defs>
-            <linearGradient id="lpLovableGrad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#FF6B4A" />
-              <stop offset="0.5" stopColor="#FF3D8B" />
-              <stop offset="1" stopColor="#6366F1" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M12 20.5s-7.5-4.7-7.5-10.2C4.5 7.2 6.8 5 9.6 5c1.5 0 2.8.8 3.4 2 .6-1.2 1.9-2 3.4-2 2.8 0 5.1 2.2 5.1 5.3 0 5.5-7.5 10.2-9.5 10.2Z"
-            fill="url(#lpLovableGrad)"
-          />
-        </svg>
-      );
-    case 'custom':
-    default:
-      return (
-        <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#d4d4d8]">
-          <polyline points="16 18 22 12 16 6" />
-          <polyline points="8 6 2 12 8 18" />
-        </svg>
-      );
+  const uid = useId().replace(/:/g, '');
+  const spec = HOST_BRAND_SVGS[platform];
+
+  if (!spec) {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke={tone === 'light' ? '#FFFFFF' : '#18181B'}
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="shrink-0"
+      >
+        <polyline points="16 18 22 12 16 6" />
+        <polyline points="8 6 2 12 8 18" />
+      </svg>
+    );
   }
+
+  const fillColor = tone === 'light' ? '#FFFFFF' : spec.color;
+  const html = normalizeBrandSvg(spec.raw, uid, fillColor);
+
+  return (
+    <span
+      aria-hidden="true"
+      style={{ width: size, height: size }}
+      className="inline-flex shrink-0 items-center justify-center leading-none"
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
 }
