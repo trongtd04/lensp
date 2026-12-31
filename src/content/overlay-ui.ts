@@ -107,6 +107,83 @@ const OVERLAY_STYLES = `
     z-index: 2147483645;
   }
 
+  .vucc-guide-line-v {
+    position: fixed;
+    pointer-events: none;
+    width: 1px;
+    background: #f43f5e;
+    box-shadow: 0 0 6px rgba(244, 63, 94, 0.55);
+    z-index: 2147483643;
+  }
+
+  .vucc-guide-line-h {
+    position: fixed;
+    pointer-events: none;
+    height: 1px;
+    background: #f43f5e;
+    box-shadow: 0 0 6px rgba(244, 63, 94, 0.55);
+    z-index: 2147483643;
+  }
+
+  .vucc-guide-ruler-w {
+    position: fixed;
+    pointer-events: none;
+    height: 1px;
+    background: #f43f5e;
+    z-index: 2147483644;
+  }
+
+  .vucc-guide-ruler-w::before,
+  .vucc-guide-ruler-w::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    width: 1px;
+    height: 9px;
+    background: #f43f5e;
+  }
+
+  .vucc-guide-ruler-w::before { left: 0; }
+  .vucc-guide-ruler-w::after { right: 0; }
+
+  .vucc-guide-ruler-h {
+    position: fixed;
+    pointer-events: none;
+    width: 1px;
+    background: #f43f5e;
+    z-index: 2147483644;
+  }
+
+  .vucc-guide-ruler-h::before,
+  .vucc-guide-ruler-h::after {
+    content: "";
+    position: absolute;
+    left: -4px;
+    width: 9px;
+    height: 1px;
+    background: #f43f5e;
+  }
+
+  .vucc-guide-ruler-h::before { top: 0; }
+  .vucc-guide-ruler-h::after { bottom: 0; }
+
+  .vucc-guide-pill {
+    position: fixed;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    background: #f43f5e;
+    color: #ffffff;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(244, 63, 94, 0.45);
+    z-index: 2147483644;
+  }
+
   .vucc-selected-secondary {
     border: 1.5px solid rgba(79, 140, 255, 0.8);
     background: rgba(79, 140, 255, 0.06);
@@ -200,6 +277,24 @@ const OVERLAY_STYLES = `
 
 export type ResizeEdge = 'e' | 'w' | 's';
 
+export type AlignmentGuide =
+  | {
+      kind: 'line';
+      orientation: 'v' | 'h';
+      pos: number;
+      start: number;
+      end: number;
+      label?: string;
+    }
+  | {
+      kind: 'ruler';
+      orientation: 'w' | 'h';
+      left: number;
+      top: number;
+      length: number;
+      label: string;
+    };
+
 export interface OverlayCallbacks {
   onSelectAncestor: (depthFromTarget: number) => void;
   onClearSelection: () => void;
@@ -213,6 +308,7 @@ export class PickerOverlayUI {
   private hoverTag: HTMLDivElement;
   private resizeBadge: HTMLDivElement;
   private selectedLayer: HTMLDivElement;
+  private guidesLayer: HTMLDivElement;
   private selectedBoxes: HTMLDivElement[] = [];
   private marqueeBox: HTMLDivElement;
   private breadcrumbBar: HTMLDivElement;
@@ -241,6 +337,7 @@ export class PickerOverlayUI {
     this.resizeBadge.className = 'vucc-resize-badge';
 
     this.selectedLayer = document.createElement('div');
+    this.guidesLayer = document.createElement('div');
 
     this.marqueeBox = document.createElement('div');
     this.marqueeBox.className = 'vucc-marquee-box';
@@ -253,6 +350,7 @@ export class PickerOverlayUI {
       this.hoverBox,
       this.hoverTag,
       this.selectedLayer,
+      this.guidesLayer,
       this.marqueeBox,
       this.breadcrumbBar,
       this.resizeBadge,
@@ -403,8 +501,77 @@ export class PickerOverlayUI {
     this.resizeBadge.style.display = 'none';
   }
 
+  public showAlignmentGuides(guides: AlignmentGuide[]): void {
+    this.guidesLayer.replaceChildren();
+    for (const g of guides) {
+      if (g.kind === 'line') {
+        const line = document.createElement('div');
+        if (g.orientation === 'v') {
+          line.className = 'vucc-guide-line-v';
+          line.style.left = `${Math.round(g.pos)}px`;
+          line.style.top = `${Math.round(Math.min(g.start, g.end))}px`;
+          line.style.height = `${Math.max(4, Math.round(Math.abs(g.end - g.start)))}px`;
+        } else {
+          line.className = 'vucc-guide-line-h';
+          line.style.top = `${Math.round(g.pos)}px`;
+          line.style.left = `${Math.round(Math.min(g.start, g.end))}px`;
+          line.style.width = `${Math.max(4, Math.round(Math.abs(g.end - g.start)))}px`;
+        }
+        this.guidesLayer.appendChild(line);
+
+        if (g.label) {
+          const pill = document.createElement('div');
+          pill.className = 'vucc-guide-pill';
+          pill.textContent = g.label;
+          if (g.orientation === 'v') {
+            pill.style.left = `${Math.round(g.pos)}px`;
+            pill.style.top = `${Math.round((g.start + g.end) / 2)}px`;
+          } else {
+            pill.style.left = `${Math.round((g.start + g.end) / 2)}px`;
+            pill.style.top = `${Math.round(g.pos)}px`;
+          }
+          this.guidesLayer.appendChild(pill);
+        }
+      } else {
+        const ruler = document.createElement('div');
+        if (g.orientation === 'w') {
+          ruler.className = 'vucc-guide-ruler-w';
+          ruler.style.left = `${Math.round(g.left)}px`;
+          ruler.style.top = `${Math.round(g.top)}px`;
+          ruler.style.width = `${Math.max(4, Math.round(g.length))}px`;
+          this.guidesLayer.appendChild(ruler);
+
+          const pill = document.createElement('div');
+          pill.className = 'vucc-guide-pill';
+          pill.textContent = g.label;
+          pill.style.left = `${Math.round(g.left + g.length / 2)}px`;
+          pill.style.top = `${Math.round(g.top)}px`;
+          this.guidesLayer.appendChild(pill);
+        } else {
+          ruler.className = 'vucc-guide-ruler-h';
+          ruler.style.left = `${Math.round(g.left)}px`;
+          ruler.style.top = `${Math.round(g.top)}px`;
+          ruler.style.height = `${Math.max(4, Math.round(g.length))}px`;
+          this.guidesLayer.appendChild(ruler);
+
+          const pill = document.createElement('div');
+          pill.className = 'vucc-guide-pill';
+          pill.textContent = g.label;
+          pill.style.left = `${Math.round(g.left)}px`;
+          pill.style.top = `${Math.round(g.top + g.length / 2)}px`;
+          this.guidesLayer.appendChild(pill);
+        }
+      }
+    }
+  }
+
+  public hideAlignmentGuides(): void {
+    this.guidesLayer.replaceChildren();
+  }
+
   public hideSelected(): void {
     this.selectedLayer.replaceChildren();
+    this.guidesLayer.replaceChildren();
     this.selectedBoxes = [];
     this.breadcrumbBar.style.display = 'none';
     this.resizeBadge.style.display = 'none';

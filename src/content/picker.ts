@@ -12,7 +12,7 @@ import {
   generateStableSelector,
 } from '../utils/selector';
 import { snapPxToTailwindMaxWidth } from '../utils/tailwind-mapper';
-import { PickerOverlayUI, type ResizeEdge } from './overlay-ui';
+import { PickerOverlayUI, type AlignmentGuide, type ResizeEdge } from './overlay-ui';
 
 export interface CanvasResizeCommitPayload {
   selector: string;
@@ -70,6 +70,9 @@ interface ActiveResizeSession {
   edge: ResizeEdge;
   startX: number;
   startY: number;
+  startLeft: number;
+  startRight: number;
+  startTop: number;
   startWidth: number;
   startHeight: number;
   targetEl: HTMLElement;
@@ -79,6 +82,7 @@ interface ActiveResizeSession {
   prevInlinePrio: string;
   lastValue: string;
   lastTokenName?: string;
+  peerRects: DOMRect[];
 }
 
 export class ElementPickerController {
@@ -299,10 +303,51 @@ export class ElementPickerController {
     const kebabProp =
       property === 'maxWidth' ? 'max-width' : property === 'height' ? 'height' : 'width';
 
+    // Collect nearby visible sibling & peer rects for Figma-style Smart Alignment Guides
+    const peerCandidates = new Set<Element>();
+    const parent = targetEl.parentElement;
+    if (parent) {
+      Array.from(parent.children).forEach((child) => peerCandidates.add(child));
+      const grandParent = parent.parentElement;
+      if (grandParent && grandParent.tagName.toLowerCase() !== 'html') {
+        Array.from(grandParent.children).forEach((uncle) => {
+          peerCandidates.add(uncle);
+          Array.from(uncle.children).slice(0, 6).forEach((cousin) => peerCandidates.add(cousin));
+        });
+      }
+    }
+    const peerRects: DOMRect[] = [];
+    for (const peer of peerCandidates) {
+      if (
+        peer === targetEl ||
+        targetEl.contains(peer) ||
+        peer.contains(targetEl) ||
+        this.overlay.isOwnElement(peer)
+      ) {
+        continue;
+      }
+      const pr = peer.getBoundingClientRect();
+      if (
+        pr.width < 20 ||
+        pr.height < 14 ||
+        pr.bottom < -120 ||
+        pr.top > window.innerHeight + 120 ||
+        pr.right < -120 ||
+        pr.left > window.innerWidth + 120
+      ) {
+        continue;
+      }
+      peerRects.push(pr);
+      if (peerRects.length >= 24) break;
+    }
+
     this.activeResize = {
       edge,
       startX: event.clientX,
       startY: event.clientY,
+      startLeft: targetRect.left,
+      startRight: targetRect.right,
+      startTop: targetRect.top,
       startWidth: targetRect.width,
       startHeight: targetRect.height,
       targetEl,
@@ -311,6 +356,7 @@ export class ElementPickerController {
       prevInlineVal: targetEl.style.getPropertyValue(kebabProp),
       prevInlinePrio: targetEl.style.getPropertyPriority(kebabProp),
       lastValue: '',
+      peerRects,
     };
 
     document.documentElement.style.userSelect = 'none';
@@ -318,22 +364,163 @@ export class ElementPickerController {
     window.addEventListener('mouseup', this.handleResizeUp, true);
   }
 
+  private computeResizeGuides(session: ActiveResizeSession, cur: DOMRect): AlignmentGuide[] {
+    const guides: AlignmentGuide[] = [];
+    const seenLineKeys = new Set<string>();
+    const EDGE_TOL = 2.5;
+    const DIM_TOL = 2.5;
+
+    if (session.edge === 's') {
+      const curBottom = cur.bottom;
+      let matchedHeightPeer: DOMRect | null = null;
+      for (const pr of session.peerRects) {
+        for (const peerY of [pr.bottom, pr.top]) {
+          if (Math.abs(curBottom - peerY) <= EDGE_TOL) {
+            const key = `h:${Math.round(peerY)}`;
+            if (!seenLineKeys.has(key)) {
+              seenLineKeys.add(key);
+              guides.push({
+                kind: 'line',
+                orientation: 'h',
+                pos: peerY,
+                start: Math.min(cur.left, pr.left) - 10,
+                end: Math.max(cur.right, pr.right) + 10,
+              });
+            }
+          }
+        }
+        if (!matchedHeightPeer && Math.abs(cur.height - pr.height) <= DIM_TOL) {
+          matchedHeightPeer = pr;
+        }
+      }
+      if (matchedHeightPeer) {
+        const hLabel = `= ${Math.round(cur.height)}px`;
+        guides.push({
+          kind: 'ruler',
+          orientation: 'h',
+          left: cur.right + 8,
+          top: cur.top,
+          length: cur.height,
+          label: hLabel,
+        });
+        guides.push({
+          kind: 'ruler',
+          orientation: 'h',
+          left: matchedHeightPeer.right + 8,
+          top: matchedHeightPeer.top,
+          length: matchedHeightPeer.height,
+          label: hLabel,
+        });
+      }
+    } else {
+      const movingX = session.edge === 'e' ? cur.right : cur.left;
+      let matchedWidthPeer: DOMRect | null = null;
+      for (const pr of session.peerRects) {
+        const peerCenter = pr.left + pr.width / 2;
+        for (const peerX of [pr.right, pr.left, peerCenter]) {
+          if (Math.abs(movingX - peerX) <= EDGE_TOL) {
+            const key = `v:${Math.round(peerX)}`;
+            if (!seenLineKeys.has(key)) {
+              seenLineKeys.add(key);
+              guides.push({
+                kind: 'line',
+                orientation: 'v',
+                pos: peerX,
+                start: Math.min(cur.top, pr.top) - 10,
+                end: Math.max(cur.bottom, pr.bottom) + 10,
+              });
+            }
+          }
+        }
+        if (!matchedWidthPeer && Math.abs(cur.width - pr.width) <= DIM_TOL) {
+          matchedWidthPeer = pr;
+        }
+      }
+      if (matchedWidthPeer) {
+        const wLabel = `= ${Math.round(cur.width)}px`;
+        guides.push({
+          kind: 'ruler',
+          orientation: 'w',
+          left: cur.left,
+          top: cur.bottom + 8,
+          length: cur.width,
+          label: wLabel,
+        });
+        guides.push({
+          kind: 'ruler',
+          orientation: 'w',
+          left: matchedWidthPeer.left,
+          top: matchedWidthPeer.bottom + 8,
+          length: matchedWidthPeer.width,
+          label: wLabel,
+        });
+      }
+    }
+
+    return guides.slice(0, 8);
+  }
+
   private handleResizeMove = (event: MouseEvent): void => {
     const session = this.activeResize;
     if (!session) return;
     event.preventDefault();
 
+    const SNAP_TOL = 5;
+    let snappedPeerHint: string | null = null;
+
     if (session.edge === 's') {
-      const nextH = Math.max(20, Math.round(session.startHeight + (event.clientY - session.startY)));
+      let nextH = Math.max(20, Math.round(session.startHeight + (event.clientY - session.startY)));
+      if (!event.altKey) {
+        const projectedBottom = session.startTop + nextH;
+        for (const pr of session.peerRects) {
+          if (Math.abs(projectedBottom - pr.bottom) <= SNAP_TOL) {
+            nextH = Math.max(20, Math.round(pr.bottom - session.startTop));
+            snappedPeerHint = 'Aligned';
+            break;
+          }
+          if (Math.abs(nextH - pr.height) <= 4) {
+            nextH = Math.max(20, Math.round(pr.height));
+            snappedPeerHint = `= ${nextH}px`;
+            break;
+          }
+        }
+      }
       const val = `${nextH}px`;
       session.targetEl.style.setProperty('height', val, 'important');
       session.lastValue = val;
       session.lastTokenName = undefined;
-      this.overlay.showResizeBadge(`H ${nextH}px`, event.clientX, event.clientY);
+      this.overlay.showResizeBadge(
+        snappedPeerHint ? `H ${nextH}px · ${snappedPeerHint}` : `H ${nextH}px`,
+        event.clientX,
+        event.clientY,
+      );
     } else {
       const dx = session.edge === 'e' ? event.clientX - session.startX : session.startX - event.clientX;
-      const rawW = Math.max(64, Math.round(session.startWidth + dx));
-      if (session.property === 'maxWidth' && !event.altKey) {
+      let rawW = Math.max(64, Math.round(session.startWidth + dx));
+
+      if (!event.altKey) {
+        for (const pr of session.peerRects) {
+          const projectedEdge =
+            session.edge === 'e' ? session.startLeft + rawW : session.startRight - rawW;
+          if (Math.abs(projectedEdge - pr.right) <= SNAP_TOL && session.edge === 'e') {
+            rawW = Math.max(64, Math.round(pr.right - session.startLeft));
+            snappedPeerHint = 'Aligned';
+            break;
+          }
+          if (Math.abs(projectedEdge - pr.left) <= SNAP_TOL && session.edge === 'w') {
+            rawW = Math.max(64, Math.round(session.startRight - pr.left));
+            snappedPeerHint = 'Aligned';
+            break;
+          }
+          if (Math.abs(rawW - pr.width) <= 4) {
+            rawW = Math.max(64, Math.round(pr.width));
+            snappedPeerHint = `= ${rawW}px`;
+            break;
+          }
+        }
+      }
+
+      if (session.property === 'maxWidth' && !event.altKey && !snappedPeerHint) {
         const snapped = snapPxToTailwindMaxWidth(rawW);
         const val = `${snapped.px}px`;
         session.targetEl.style.setProperty('max-width', val, 'important');
@@ -348,10 +535,16 @@ export class ElementPickerController {
         session.targetEl.style.setProperty(session.kebabProp, val, 'important');
         session.lastValue = val;
         session.lastTokenName = undefined;
-        this.overlay.showResizeBadge(`W ${rawW}px`, event.clientX, event.clientY);
+        this.overlay.showResizeBadge(
+          snappedPeerHint ? `W ${rawW}px · ${snappedPeerHint}` : `W ${rawW}px`,
+          event.clientX,
+          event.clientY,
+        );
       }
     }
 
+    const curRect = session.targetEl.getBoundingClientRect();
+    this.overlay.showAlignmentGuides(this.computeResizeGuides(session, curRect));
     this.overlay.updateSelectedPositions(this.selectedEls, this.activeIndex);
   };
 
@@ -363,6 +556,7 @@ export class ElementPickerController {
     window.removeEventListener('mousemove', this.handleResizeMove, true);
     window.removeEventListener('mouseup', this.handleResizeUp, true);
     this.overlay.hideResizeBadge();
+    this.overlay.hideAlignmentGuides();
 
     // Restore pre-drag inline style so DomPreviewEngine captures the true before-state cleanly
     if (session.prevInlineVal) {
