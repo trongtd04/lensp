@@ -413,46 +413,79 @@ export function SetupGuideOverlay() {
         ))}
       </ol>
 
-      {/* Actions */}
+      {/* Actions — single clear Primary CTA hierarchy */}
       <div className="mt-2.5 flex flex-col gap-1.5">
-        {hasTargetBox && !isPromptHost && (
-          <button
-            type="button"
-            onClick={handleAutoFill}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] px-3 py-2 text-[11.5px] font-semibold text-white transition hover:bg-[#0071e3]"
-          >
-            {autoFilled ? <Check className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
-            <span>{autoFilled ? t('copilotAutoFilled') : t('copilotAutoFill')}</span>
-          </button>
+        {hasTargetBox && !isPromptHost ? (
+          <>
+            <button
+              type="button"
+              onClick={handleAutoFill}
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] px-3 py-2 text-[11.5px] font-semibold text-white shadow-sm transition hover:bg-[#0071e3]"
+            >
+              {autoFilled ? <Check className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
+              <span>{autoFilled ? t('copilotAutoFilled') : t('copilotAutoFill')}</span>
+            </button>
+            <div className="flex items-center justify-between px-1 pt-0.5 text-[10.5px]">
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="inline-flex items-center gap-1 text-[#a1a1aa] transition hover:text-white"
+              >
+                {copied ? <Check className="h-3 w-3 text-[#4ade80]" /> : <Copy className="h-3 w-3" />}
+                <span>{copied ? t('liveCloudCopiedBtn') : t('copilotCopyCode')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDismiss}
+                className="text-[#a1a1aa] transition hover:text-white"
+              >
+                {t('copilotDone')}
+              </button>
+            </div>
+          </>
+        ) : platformId === 'cloudflare' ? (
+          <div className="flex items-center justify-between px-0.5 pt-0.5 text-[10.5px]">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex items-center gap-1 text-[#a1a1aa] transition hover:text-white"
+            >
+              {copied ? <Check className="h-3 w-3 text-[#4ade80]" /> : <Copy className="h-3 w-3" />}
+              <span>{copied ? t('liveCloudCopiedBtn') : t('copilotCopyCode')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleDismiss}
+              className="rounded-lg bg-white/10 px-2.5 py-1 font-medium text-white transition hover:bg-white/15"
+            >
+              {t('copilotDone')}
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] px-3 py-2 text-[11.5px] font-semibold text-white shadow-sm transition hover:bg-[#0071e3]"
+            >
+              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              <span>
+                {copied
+                  ? t('liveCloudCopiedBtn')
+                  : isPromptHost
+                    ? t('copilotCopyPrompt')
+                    : t('copilotCopyCode')}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={handleDismiss}
+              className="shrink-0 rounded-xl px-2.5 py-2 text-[11px] font-medium text-[#a1a1aa] transition hover:bg-white/[0.08] hover:text-white"
+            >
+              {t('copilotDone')}
+            </button>
+          </div>
         )}
-
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-[11px] font-semibold text-[#09090b] transition hover:bg-[#e4e4e7]"
-          >
-            {copied ? (
-              <Check className="h-3.5 w-3.5 text-[#16a34a]" />
-            ) : (
-              <Copy className="h-3.5 w-3.5" />
-            )}
-            <span>
-              {copied
-                ? t('liveCloudCopiedBtn')
-                : isPromptHost
-                  ? t('copilotCopyPrompt')
-                  : t('copilotCopyCode')}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={handleDismiss}
-            className="shrink-0 rounded-xl border border-white/12 bg-white/[0.05] px-3 py-1.5 text-[11px] font-medium text-[#d4d4d8] transition hover:bg-white/[0.1] hover:text-white"
-          >
-            {t('copilotDone')}
-          </button>
-        </div>
 
         <p className="pt-0.5 text-center text-[10px] text-[#71717a]">
           {t('copilotReturnHint', { site: guide.siteKey })}

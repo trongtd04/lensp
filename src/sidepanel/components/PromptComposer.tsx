@@ -605,6 +605,8 @@ export function PromptComposer({
     setLiveShowConnectedCode(false);
     setShowRawCode(false);
     setShowMoreHosts(false);
+    setLiveHtmlDownloaded(false);
+    setLiveScriptCopied(false);
     setLiveWizardStep(1);
 
     if (preferEditTab === 'github') {
@@ -644,6 +646,8 @@ export function PromptComposer({
   const selectHostPlatform = (id: HostPlatformId) => {
     setGhError(null);
     setShowRawCode(false);
+    setLiveHtmlDownloaded(false);
+    setLiveScriptCopied(false);
     setSelectedHost(id);
     setLiveWizardStep(1);
     if (id === 'github' || id === 'vercel') {
@@ -710,7 +714,6 @@ export function PromptComposer({
       a.click();
       URL.revokeObjectURL(url);
       setLiveHtmlDownloaded(true);
-      window.setTimeout(() => setLiveHtmlDownloaded(false), 3000);
     } catch {
       void navigator.clipboard.writeText(rawLiveCloudBinding.scriptTag);
       setLiveScriptCopied(true);
@@ -2514,30 +2517,38 @@ export function PromptComposer({
                             if (isStaticHtmlHost) {
                               return (
                                 <div className="flex flex-col gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => void handleDownloadPatchedHtml()}
-                                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-[11.5px] font-semibold text-[#09090b] transition hover:bg-[#e4e4e7]"
-                                  >
-                                    {liveHtmlDownloaded ? (
-                                      <Check className="h-3.5 w-3.5 text-[#16a34a]" />
-                                    ) : (
-                                      <Download className="h-3.5 w-3.5" />
-                                    )}
-                                    <span>
-                                      {liveHtmlDownloaded
-                                        ? t('hostDownloadedHtmlBtn')
-                                        : t('hostDownloadHtmlBtn')}
-                                    </span>
-                                  </button>
+                                  {liveHtmlDownloaded && (
+                                    <div className="flex items-center justify-between rounded-xl border border-[#22c55e]/25 bg-[#22c55e]/10 px-2.5 py-1.5 text-[10.5px]">
+                                      <span className="inline-flex items-center gap-1.5 font-medium text-[#86efac]">
+                                        <Check className="h-3.5 w-3.5 shrink-0 text-[#4ade80]" />
+                                        <span>{t('hostDownloadedHtmlBtn')}</span>
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => void handleDownloadPatchedHtml()}
+                                        className="shrink-0 font-medium text-[#a1a1aa] transition hover:text-white"
+                                      >
+                                        {t('hostRedownloadBtn')}
+                                      </button>
+                                    </div>
+                                  )}
 
-                                  {dashboardUrl ? (
+                                  {!liveHtmlDownloaded ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => void handleDownloadPatchedHtml()}
+                                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0a84ff] px-3 py-2.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#0071e3]"
+                                    >
+                                      <Download className="h-3.5 w-3.5" />
+                                      <span>{t('hostDownloadHtmlBtn')}</span>
+                                    </button>
+                                  ) : dashboardUrl ? (
                                     <button
                                       type="button"
                                       onClick={() =>
                                         launchHostDashboardWithCopilot(selectedHost, dashboardUrl)
                                       }
-                                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] px-3 py-2 text-[11.5px] font-semibold text-white transition hover:bg-[#0071e3]"
+                                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] px-3 py-2.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#0071e3]"
                                     >
                                       <ExternalLink className="h-3.5 w-3.5" />
                                       <span>{t('hostOpenCloudflareBtn')}</span>
@@ -2549,7 +2560,7 @@ export function PromptComposer({
                                         setGhError(null);
                                         setLiveWizardStep(2);
                                       }}
-                                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] py-2 text-xs font-semibold text-white transition hover:bg-[#0071e3]"
+                                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] py-2.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#0071e3]"
                                     >
                                       <span>{t('liveWizardContinue')}</span>
                                       <ArrowRight className="h-3.5 w-3.5" />
@@ -2559,120 +2570,127 @@ export function PromptComposer({
                               );
                             }
 
-                            return dashboardUrl ? (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  launchHostDashboardWithCopilot(selectedHost, dashboardUrl)
-                                }
-                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-[11.5px] font-semibold text-[#09090b] transition hover:bg-[#e4e4e7]"
-                              >
-                                {liveScriptCopied ? (
-                                  <Check className="h-3.5 w-3.5 text-[#16a34a]" />
-                                ) : (
-                                  <ExternalLink className="h-3.5 w-3.5" />
-                                )}
-                                <span>
-                                  {liveScriptCopied
-                                    ? t('hostCopiedAndOpenedBtn', { platform: activeHostLabel })
-                                    : isLovable
-                                      ? t('hostCopyPromptAndOpenBtn', {
-                                          platform: activeHostLabel,
-                                        })
-                                      : t('hostCopyAndOpenBtn', { platform: activeHostLabel })}
-                                </span>
-                              </button>
-                            ) : (
-                              <div className="flex flex-col gap-2">
+                            if (dashboardUrl) {
+                              return (
                                 <button
                                   type="button"
-                                  onClick={() => {
-                                    void navigator.clipboard.writeText(
-                                      rawLiveCloudBinding.scriptTag,
-                                    );
-                                    setLiveScriptCopied(true);
-                                    window.setTimeout(() => setLiveScriptCopied(false), 2400);
-                                  }}
-                                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-[11.5px] font-semibold text-[#09090b] transition hover:bg-[#e4e4e7]"
+                                  onClick={() =>
+                                    launchHostDashboardWithCopilot(selectedHost, dashboardUrl)
+                                  }
+                                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0a84ff] px-3 py-2.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#0071e3]"
                                 >
                                   {liveScriptCopied ? (
-                                    <Check className="h-3.5 w-3.5 text-[#16a34a]" />
+                                    <Check className="h-3.5 w-3.5" />
                                   ) : (
-                                    <Copy className="h-3.5 w-3.5" />
+                                    <ExternalLink className="h-3.5 w-3.5" />
                                   )}
                                   <span>
                                     {liveScriptCopied
-                                      ? t('liveCloudCopiedBtn')
-                                      : t('hostCopyCodeOnlyBtn')}
+                                      ? t('hostCopiedAndOpenedBtn', { platform: activeHostLabel })
+                                      : isLovable
+                                        ? t('hostCopyPromptAndOpenBtn', {
+                                            platform: activeHostLabel,
+                                          })
+                                        : t('hostCopyAndOpenBtn', { platform: activeHostLabel })}
                                   </span>
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setGhError(null);
-                                    setLiveWizardStep(2);
-                                  }}
-                                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] py-2 text-xs font-semibold text-white transition hover:bg-[#0071e3]"
-                                >
-                                  <span>{t('liveWizardContinue')}</span>
-                                  <ArrowRight className="h-3.5 w-3.5" />
-                                </button>
-                              </div>
+                              );
+                            }
+
+                            return !liveScriptCopied ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  void navigator.clipboard.writeText(
+                                    rawLiveCloudBinding.scriptTag,
+                                  );
+                                  setLiveScriptCopied(true);
+                                }}
+                                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] px-3 py-2.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#0071e3]"
+                              >
+                                <Copy className="h-3.5 w-3.5" />
+                                <span>{t('hostCopyCodeOnlyBtn')}</span>
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setGhError(null);
+                                  setLiveWizardStep(2);
+                                }}
+                                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a84ff] py-2.5 text-[12px] font-semibold text-white shadow-sm transition hover:bg-[#0071e3]"
+                              >
+                                <span>{t('liveWizardContinue')}</span>
+                                <ArrowRight className="h-3.5 w-3.5" />
+                              </button>
                             );
                           })()}
 
-                          {/* Quick Alternatives for Cloudflare / Custom HTML (Copy AI prompt OR GitHub OAuth) */}
-                          {(selectedHost === 'cloudflare' || selectedHost === 'custom') && (
-                            <div className="grid grid-cols-2 gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const prompt = t('liveAiPromptTemplate', {
-                                    tag: rawLiveCloudBinding.scriptTag,
-                                  });
-                                  void navigator.clipboard.writeText(prompt);
-                                  setLivePromptCopied(true);
-                                  window.setTimeout(() => setLivePromptCopied(false), 2400);
-                                }}
-                                className="flex items-center justify-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-[10px] font-medium text-[#d4d4d8] transition hover:bg-white/[0.09] hover:text-white"
-                              >
-                                {livePromptCopied ? (
-                                  <Check className="h-3 w-3 text-[#4ade80]" />
-                                ) : (
-                                  <Copy className="h-3 w-3" />
-                                )}
-                                <span className="truncate">
-                                  {livePromptCopied ? t('hostAltCopiedAi') : t('hostAltCopyAi')}
-                                </span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => selectHostPlatform('github')}
-                                className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-[10px] font-medium text-[#d4d4d8] transition hover:bg-white/[0.09] hover:text-white"
-                              >
-                                <HostBrandIcon platform="github" size={12} tone="light" />
-                                <span className="truncate">{t('hostAltUseGithub')}</span>
-                              </button>
-                            </div>
-                          )}
-
-                          {/* Hidden raw <script> by default so non-coders never see scary HTML tags */}
+                          {/* Secondary options tucked cleanly behind a single quiet toggle so Primary CTA owns focus */}
                           {showRawCode && (
-                            <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#0c0c0e] px-2.5 py-2">
-                              <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[10px] text-[#93c5fd]">
-                                {rawLiveCloudBinding.scriptTag}
-                              </code>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  void navigator.clipboard.writeText(rawLiveCloudBinding.scriptTag);
-                                  setLiveScriptCopied(true);
-                                  window.setTimeout(() => setLiveScriptCopied(false), 1800);
-                                }}
-                                className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white hover:bg-white/20"
-                              >
-                                {liveScriptCopied ? t('liveCloudCopiedBtn') : t('liveCloudCopyBtn')}
-                              </button>
+                            <div className="flex flex-col gap-2 rounded-xl border border-white/[0.08] bg-[#141417] p-2.5">
+                              {(selectedHost === 'cloudflare' || selectedHost === 'custom') && (
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  {selectedHost === 'cloudflare' && !liveHtmlDownloaded && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const cfUrl = getHostDashboardUrl('cloudflare', siteKey);
+                                        if (cfUrl) launchHostDashboardWithCopilot('cloudflare', cfUrl);
+                                      }}
+                                      className="inline-flex items-center gap-1 rounded-lg bg-white/[0.06] px-2 py-1 text-[10.5px] font-medium text-[#d4d4d8] transition hover:bg-white/[0.12] hover:text-white"
+                                    >
+                                      <ExternalLink className="h-3 w-3" />
+                                      <span>{t('hostOpenCloudflareBtn')}</span>
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const prompt = t('liveAiPromptTemplate', {
+                                        tag: rawLiveCloudBinding.scriptTag,
+                                      });
+                                      void navigator.clipboard.writeText(prompt);
+                                      setLivePromptCopied(true);
+                                      window.setTimeout(() => setLivePromptCopied(false), 2400);
+                                    }}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-white/[0.06] px-2 py-1 text-[10.5px] font-medium text-[#d4d4d8] transition hover:bg-white/[0.12] hover:text-white"
+                                  >
+                                    {livePromptCopied ? (
+                                      <Check className="h-3 w-3 text-[#4ade80]" />
+                                    ) : (
+                                      <Copy className="h-3 w-3" />
+                                    )}
+                                    <span>
+                                      {livePromptCopied ? t('hostAltCopiedAi') : t('hostAltCopyAi')}
+                                    </span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => selectHostPlatform('github')}
+                                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.06] px-2 py-1 text-[10.5px] font-medium text-[#d4d4d8] transition hover:bg-white/[0.12] hover:text-white"
+                                  >
+                                    <HostBrandIcon platform="github" size={12} tone="light" />
+                                    <span>{t('hostAltUseGithub')}</span>
+                                  </button>
+                                </div>
+                              )}
+                              <div className="flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-[#0c0c0e] px-2 py-1.5">
+                                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[10px] text-[#93c5fd]">
+                                  {rawLiveCloudBinding.scriptTag}
+                                </code>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    void navigator.clipboard.writeText(rawLiveCloudBinding.scriptTag);
+                                    setLiveScriptCopied(true);
+                                    window.setTimeout(() => setLiveScriptCopied(false), 1800);
+                                  }}
+                                  className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white hover:bg-white/20"
+                                >
+                                  {liveScriptCopied ? t('liveCloudCopiedBtn') : t('liveCloudCopyBtn')}
+                                </button>
+                              </div>
                             </div>
                           )}
 
@@ -2680,9 +2698,11 @@ export function PromptComposer({
                             <button
                               type="button"
                               onClick={() => setShowRawCode((prev) => !prev)}
-                              className="text-[#a1a1aa] hover:text-white"
+                              className="text-[#71717a] transition hover:text-[#d4d4d8]"
                             >
-                              {showRawCode ? t('hostHideCodeToggle') : t('hostViewCodeToggle')}
+                              {showRawCode
+                                ? t('hostShowLess')
+                                : `${t('hostMoreOptionsToggle')} ▾`}
                             </button>
                             <button
                               type="button"
@@ -2690,7 +2710,7 @@ export function PromptComposer({
                                 setGhError(null);
                                 setLiveWizardStep(2);
                               }}
-                              className="font-medium text-[#60a5fa] hover:underline"
+                              className="text-[#a1a1aa] transition hover:text-white"
                             >
                               {t('hostVerifyNowBtn')} ›
                             </button>

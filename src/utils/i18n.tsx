@@ -395,6 +395,8 @@ export interface TranslationDict {
   // Floating Cross-Tab Setup Co-Pilot & Patched HTML Download
   hostDownloadHtmlBtn: string;
   hostDownloadedHtmlBtn: string;
+  hostRedownloadBtn: string;
+  hostMoreOptionsToggle: string;
   hostOpenCloudflareBtn: string;
   copilotTitle: string; // "Connecting {site}"
   copilotCopyCode: string;
@@ -809,6 +811,8 @@ const VI: TranslationDict = {
 
   hostDownloadHtmlBtn: 'Tải tệp index.html đã gắn sẵn mã',
   hostDownloadedHtmlBtn: 'Đã lưu index.html vào Downloads',
+  hostRedownloadBtn: 'Tải lại',
+  hostMoreOptionsToggle: 'Cách khác',
   hostOpenCloudflareBtn: 'Mở Cloudflare Pages để tải lên',
   copilotTitle: 'Đang kết nối {site}',
   copilotCopyCode: 'Sao chép mã',
@@ -1223,6 +1227,8 @@ const EN: TranslationDict = {
 
   hostDownloadHtmlBtn: 'Download ready index.html',
   hostDownloadedHtmlBtn: 'Saved index.html to Downloads',
+  hostRedownloadBtn: 'Download again',
+  hostMoreOptionsToggle: 'Other options',
   hostOpenCloudflareBtn: 'Open Cloudflare Pages to upload',
   copilotTitle: 'Connecting {site}',
   copilotCopyCode: 'Copy code',
@@ -1637,6 +1643,8 @@ const JA: TranslationDict = {
 
   hostDownloadHtmlBtn: 'コード追加済み index.html を保存',
   hostDownloadedHtmlBtn: 'Downloads に index.html を保存しました',
+  hostRedownloadBtn: '再保存',
+  hostMoreOptionsToggle: 'その他の方法',
   hostOpenCloudflareBtn: 'Cloudflare Pages を開く',
   copilotTitle: '{site} を接続中',
   copilotCopyCode: 'コードをコピー',
@@ -2051,6 +2059,8 @@ const KO: TranslationDict = {
 
   hostDownloadHtmlBtn: '코드 포함된 index.html 다운로드',
   hostDownloadedHtmlBtn: 'Downloads에 index.html 저장됨',
+  hostRedownloadBtn: '다시 다운로드',
+  hostMoreOptionsToggle: '다른 방법',
   hostOpenCloudflareBtn: 'Cloudflare Pages 열기',
   copilotTitle: '{site} 연결 중',
   copilotCopyCode: '코드 복사',
@@ -2465,6 +2475,8 @@ const ZH: TranslationDict = {
 
   hostDownloadHtmlBtn: '下载已嵌入代码的 index.html',
   hostDownloadedHtmlBtn: '已保存 index.html 到 Downloads',
+  hostRedownloadBtn: '重新下载',
+  hostMoreOptionsToggle: '其他方式',
   hostOpenCloudflareBtn: '打开 Cloudflare Pages 上传',
   copilotTitle: '正在连接 {site}',
   copilotCopyCode: '复制代码',
@@ -2879,6 +2891,8 @@ const ES: TranslationDict = {
 
   hostDownloadHtmlBtn: 'Descargar index.html listo',
   hostDownloadedHtmlBtn: 'index.html guardado en Descargas',
+  hostRedownloadBtn: 'Descargar de nuevo',
+  hostMoreOptionsToggle: 'Otras opciones',
   hostOpenCloudflareBtn: 'Abrir Cloudflare Pages',
   copilotTitle: 'Conectando {site}',
   copilotCopyCode: 'Copiar código',
