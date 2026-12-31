@@ -351,6 +351,47 @@ export interface TranslationDict {
   liveCloudToastVerified: string;
   liveCloudToastDisconnected: string;
 
+  // Host-first Auto-Detect & Direct Deep-Link Flow
+  hostStepPickTitle: string;
+  hostStepPickBody: string;
+  hostDetectedBadge: string; // "Detected {platform}"
+  hostChangeBtn: string;
+  hostShowMore: string;
+  hostShowLess: string;
+  hostViewCodeToggle: string;
+  hostHideCodeToggle: string;
+  hostStep1GrantTitle: string; // "Connect {platform}"
+  hostCopyAndOpenBtn: string; // "Copy code and open {platform}"
+  hostCopiedAndOpenedBtn: string; // "Copied. Paste in {platform} and save."
+  hostCopyPromptAndOpenBtn: string; // "Copy prompt and open {platform}"
+  hostCopyCodeOnlyBtn: string;
+  hostAutoVerifyHint: string;
+  hostVerifyNowBtn: string;
+  hostAltUseGithub: string;
+  hostAltUseCode: string;
+  hostAltCopyAi: string;
+  hostAltCopiedAi: string;
+  hostErrNotFound: string; // "Not detected on {site} yet. Make sure you saved and published on {platform}, then try again."
+  hostSubGithub: string;
+  hostSubCloudflare: string;
+  hostSubVercel: string;
+  hostSubWordpress: string;
+  hostSubShopify: string;
+  hostSubFramer: string;
+  hostSubWebflow: string;
+  hostSubWix: string;
+  hostSubLovable: string;
+  hostSubCustom: string;
+  hostGuideWordpress: string;
+  hostGuideShopify: string;
+  hostGuideFramer: string;
+  hostGuideWebflow: string;
+  hostGuideWix: string;
+  hostGuideCloudflare: string;
+  hostGuideVercel: string;
+  hostGuideLovable: string;
+  hostGuideCustom: string;
+
   ghNoticeTitle: string;
   ghNoticeBody: string;
   ghContinueBtn: string;
@@ -702,6 +743,46 @@ const VI: TranslationDict = {
   liveCloudErrNotFound: 'Chưa thấy mã trên {site}. Hãy chắc chắn ứng dụng tạo web ở Bước 2 đã cập nhật xong (không dán vào ô chat của LensP), rồi kiểm tra lại.',
   liveCloudToastVerified: 'Đã kết nối {site}. Bạn đã sẵn sàng xuất bản trong một giây.',
   liveCloudToastDisconnected: 'Đã ngắt kết nối {site}.',
+
+  hostStepPickTitle: 'Trang web đang lưu trữ ở đâu?',
+  hostStepPickBody: 'Chọn nền tảng đang chạy trang web này để cấp quyền lưu vĩnh viễn.',
+  hostDetectedBadge: 'Đã nhận diện {platform}',
+  hostChangeBtn: 'Đổi',
+  hostShowMore: 'Xem thêm nền tảng',
+  hostShowLess: 'Thu gọn',
+  hostViewCodeToggle: 'Xem mã',
+  hostHideCodeToggle: 'Ẩn mã',
+  hostStep1GrantTitle: 'Cấp quyền trên {platform}',
+  hostCopyAndOpenBtn: 'Sao chép mã và mở {platform}',
+  hostCopiedAndOpenedBtn: 'Đã chép. Dán vào {platform} rồi lưu lại.',
+  hostCopyPromptAndOpenBtn: 'Sao chép yêu cầu và mở {platform}',
+  hostCopyCodeOnlyBtn: 'Sao chép mã kết nối',
+  hostAutoVerifyHint: 'Sau khi lưu và xuất bản, quay lại tab này để LensP tự động xác nhận.',
+  hostVerifyNowBtn: 'Kiểm tra ngay',
+  hostAltUseGithub: 'Nối qua GitHub',
+  hostAltUseCode: 'Không dùng GitHub? Kết nối bằng mã',
+  hostAltCopyAi: 'Nhờ AI gắn hộ',
+  hostAltCopiedAi: 'Đã chép yêu cầu gửi AI',
+  hostErrNotFound: 'Chưa thấy kết nối trên {site}. Hãy chắc chắn bạn đã lưu và xuất bản trên {platform}, rồi thử lại.',
+  hostSubGithub: 'Lưu mã nguồn · 1 chạm',
+  hostSubCloudflare: 'Pages & Workers',
+  hostSubVercel: 'Vercel & Netlify',
+  hostSubWordpress: 'Blog & doanh nghiệp',
+  hostSubShopify: 'Cửa hàng trực tuyến',
+  hostSubFramer: 'Trình tạo web',
+  hostSubWebflow: 'Trình tạo web',
+  hostSubWix: 'Trình tạo web',
+  hostSubLovable: 'Lưu trữ trên Lovable',
+  hostSubCustom: 'cPanel, FTP, tệp HTML',
+  hostGuideWordpress: 'Nhấn nút bên dưới để mở WPCode trong quản trị WordPress, dán vào mục Header rồi nhấn Lưu.',
+  hostGuideShopify: 'Nhấn nút bên dưới để mở Giao diện Shopify → Sửa mã → theme.liquid, dán ngay trên </head> rồi nhấn Lưu.',
+  hostGuideFramer: 'Nhấn nút bên dưới để mở Framer → Site Settings → Custom Code (Head), dán vào rồi nhấn Publish.',
+  hostGuideWebflow: 'Nhấn nút bên dưới để mở Webflow → Site Settings → Custom Code → Head Code, dán vào rồi nhấn Publish.',
+  hostGuideWix: 'Nhấn nút bên dưới để mở Wix → Settings → Custom Code → Head, dán vào rồi nhấn Apply.',
+  hostGuideCloudflare: 'Dán mã vào tệp index.html ngay trước </head>, rồi tải bản mới lên Cloudflare Pages.',
+  hostGuideVercel: 'Đăng nhập GitHub để lưu trực tiếp vào mã nguồn, hoặc kết nối bằng mã kết nối.',
+  hostGuideLovable: 'Nhấn nút bên dưới để sao chép yêu cầu và mở Lovable, dán vào dự án rồi chờ xuất bản xong.',
+  hostGuideCustom: 'Mở tệp index.html của trang web, dán mã ngay trước </head> rồi tải lên máy chủ.',
 
   ghNoticeTitle: 'Kết nối kho GitHub cho {site}',
   ghNoticeBody: 'Chỉ thực hiện một lần. Đăng nhập và chọn đúng kho mã nguồn của trang web này.',
@@ -1055,6 +1136,46 @@ const EN: TranslationDict = {
   liveCloudToastVerified: 'Connected to {site}. Live publishing is ready.',
   liveCloudToastDisconnected: 'Disconnected from {site}.',
 
+  hostStepPickTitle: 'Where is this website hosted?',
+  hostStepPickBody: 'Choose the platform hosting your site to enable permanent publishing.',
+  hostDetectedBadge: 'Detected {platform}',
+  hostChangeBtn: 'Change',
+  hostShowMore: 'More platforms',
+  hostShowLess: 'Show fewer',
+  hostViewCodeToggle: 'View code',
+  hostHideCodeToggle: 'Hide code',
+  hostStep1GrantTitle: 'Connect {platform}',
+  hostCopyAndOpenBtn: 'Copy code and open {platform}',
+  hostCopiedAndOpenedBtn: 'Copied. Paste in {platform} and save.',
+  hostCopyPromptAndOpenBtn: 'Copy prompt and open {platform}',
+  hostCopyCodeOnlyBtn: 'Copy connection code',
+  hostAutoVerifyHint: 'After saving, return to this tab. LensP verifies automatically.',
+  hostVerifyNowBtn: 'Verify now',
+  hostAltUseGithub: 'Use GitHub',
+  hostAltUseCode: 'No GitHub? Connect with a code',
+  hostAltCopyAi: 'Copy prompt for AI',
+  hostAltCopiedAi: 'Copied prompt for AI',
+  hostErrNotFound: 'Not detected on {site} yet. Make sure you saved and published on {platform}, then try again.',
+  hostSubGithub: 'Source code · 1 click',
+  hostSubCloudflare: 'Pages & Workers',
+  hostSubVercel: 'Vercel & Netlify',
+  hostSubWordpress: 'Blog & business',
+  hostSubShopify: 'Online store',
+  hostSubFramer: 'Site builder',
+  hostSubWebflow: 'Site builder',
+  hostSubWix: 'Site builder',
+  hostSubLovable: 'Hosted on Lovable',
+  hostSubCustom: 'cPanel, FTP, HTML',
+  hostGuideWordpress: 'Click below to open WPCode in WordPress admin, paste into Header, and save.',
+  hostGuideShopify: 'Click below to open Shopify Themes → Edit code → theme.liquid, paste above </head>, and save.',
+  hostGuideFramer: 'Click below to open Framer → Site Settings → Custom Code (Head), paste, and click Publish.',
+  hostGuideWebflow: 'Click below to open Webflow → Site Settings → Custom Code → Head Code, paste, and click Publish.',
+  hostGuideWix: 'Click below to open Wix → Settings → Custom Code → Head, paste, and click Apply.',
+  hostGuideCloudflare: 'Paste the code into index.html right above </head>, then upload to Cloudflare Pages.',
+  hostGuideVercel: 'Sign in with GitHub to save directly to source code, or connect with a code.',
+  hostGuideLovable: 'Click below to copy the prompt and open Lovable, paste it into your project, and wait for publish.',
+  hostGuideCustom: 'Open your site index.html file, paste right above </head>, and upload to your host.',
+
   ghNoticeTitle: 'Connect GitHub for {site}',
   ghNoticeBody: 'Asked once. Sign in and choose the repository that builds this website.',
   ghContinueBtn: 'Continue with GitHub',
@@ -1406,6 +1527,46 @@ const JA: TranslationDict = {
   liveCloudErrNotFound: '{site} でコードがまだ見つかりません。ステップ2のサイト作成ツールで再公開が完了したことを確認し、もう一度お試しください。',
   liveCloudToastVerified: '{site} に接続しました。1秒公開が利用できます。',
   liveCloudToastDisconnected: '{site} の接続を解除しました。',
+
+  hostStepPickTitle: 'このサイトのホスティング先は？',
+  hostStepPickBody: 'サイトを運用しているプラットフォームを選んで公開権限を設定します。',
+  hostDetectedBadge: '{platform} を検出',
+  hostChangeBtn: '変更',
+  hostShowMore: '他のプラットフォーム',
+  hostShowLess: '閉じる',
+  hostViewCodeToggle: 'コードを見る',
+  hostHideCodeToggle: 'コードを隠す',
+  hostStep1GrantTitle: '{platform} に接続',
+  hostCopyAndOpenBtn: 'コピーして {platform} を開く',
+  hostCopiedAndOpenedBtn: 'コピー済み。{platform} に貼り付けて保存してください。',
+  hostCopyPromptAndOpenBtn: '指示をコピーして {platform} を開く',
+  hostCopyCodeOnlyBtn: '接続コードをコピー',
+  hostAutoVerifyHint: '保存後にこのタブへ戻ると、LensPが自動で接続を確認します。',
+  hostVerifyNowBtn: '今すぐ確認',
+  hostAltUseGithub: 'GitHubで接続',
+  hostAltUseCode: 'GitHubを使わずコードで接続',
+  hostAltCopyAi: 'AI用の指示をコピー',
+  hostAltCopiedAi: 'AI用の指示をコピー済み',
+  hostErrNotFound: '{site} でまだ検出されません。{platform} で保存・公開が完了したことを確認し、もう一度お試しください。',
+  hostSubGithub: 'ソースへ直接保存',
+  hostSubCloudflare: 'Pages・Workers',
+  hostSubVercel: 'Vercel・Netlify',
+  hostSubWordpress: 'ブログ・企業サイト',
+  hostSubShopify: 'オンラインストア',
+  hostSubFramer: 'サイトビルダー',
+  hostSubWebflow: 'サイトビルダー',
+  hostSubWix: 'サイトビルダー',
+  hostSubLovable: 'Lovableホスティング',
+  hostSubCustom: 'cPanel・FTP・HTML',
+  hostGuideWordpress: '下のボタンからWordPressのWPCodeを開き、Headerに貼り付けて保存します。',
+  hostGuideShopify: '下のボタンからShopifyのテーマ → コード編集 → theme.liquidを開き、</head>の直前に貼って保存します。',
+  hostGuideFramer: '下のボタンからFramerを開き、Site Settings → Custom Code (Head) に貼ってPublishします。',
+  hostGuideWebflow: '下のボタンからWebflowを開き、Site Settings → Custom Code → Head Codeに貼ってPublishします。',
+  hostGuideWix: '下のボタンからWixを開き、Settings → Custom Code → Headに貼ってApplyを押します。',
+  hostGuideCloudflare: 'index.htmlの</head>直前にコードを貼り、Cloudflare Pagesへアップロードします。',
+  hostGuideVercel: 'GitHubでサインインして直接保存するか、接続コードで連携します。',
+  hostGuideLovable: '下のボタンで指示をコピーしてLovableを開き、プロジェクトへ貼って再公開を待ちます。',
+  hostGuideCustom: 'index.htmlを開いて</head>直前に貼り付け、サーバーへアップロードします。',
 
   ghNoticeTitle: '{site} のGitHub接続',
   ghNoticeBody: '初回のみ確認します。サインインしてこのサイトのリポジトリを選択してください。',
@@ -1759,6 +1920,46 @@ const KO: TranslationDict = {
   liveCloudToastVerified: '{site}에 연결되었습니다. 1초 배포를 사용할 수 있습니다.',
   liveCloudToastDisconnected: '{site} 연결을 해제했습니다.',
 
+  hostStepPickTitle: '이 웹사이트는 어디에 호스팅되어 있나요?',
+  hostStepPickBody: '사이트를 운영하는 플랫폼을 선택해 영구 저장 권한을 연결합니다.',
+  hostDetectedBadge: '{platform} 감지됨',
+  hostChangeBtn: '변경',
+  hostShowMore: '다른 플랫폼 보기',
+  hostShowLess: '접기',
+  hostViewCodeToggle: '코드 보기',
+  hostHideCodeToggle: '코드 숨기기',
+  hostStep1GrantTitle: '{platform} 연결',
+  hostCopyAndOpenBtn: '복사하고 {platform} 열기',
+  hostCopiedAndOpenedBtn: '복사됨. {platform}에 붙여넣고 저장하세요.',
+  hostCopyPromptAndOpenBtn: '명령 복사하고 {platform} 열기',
+  hostCopyCodeOnlyBtn: '연결 코드 복사',
+  hostAutoVerifyHint: '저장 후 이 탭으로 돌아오면 LensP가 자동으로 연결을 확인합니다.',
+  hostVerifyNowBtn: '지금 확인',
+  hostAltUseGithub: 'GitHub로 연결',
+  hostAltUseCode: 'GitHub 없이 코드로 연결',
+  hostAltCopyAi: 'AI에게 보낼 명령 복사',
+  hostAltCopiedAi: 'AI 명령 복사됨',
+  hostErrNotFound: '{site}에서 아직 연결이 확인되지 않았습니다. {platform}에서 저장 및 배포를 완료한 뒤 다시 시도해 주세요.',
+  hostSubGithub: '소스 코드 직접 저장',
+  hostSubCloudflare: 'Pages 및 Workers',
+  hostSubVercel: 'Vercel 및 Netlify',
+  hostSubWordpress: '블로그 및 기업 사이트',
+  hostSubShopify: '온라인 스토어',
+  hostSubFramer: '웹 빌더',
+  hostSubWebflow: '웹 빌더',
+  hostSubWix: '웹 빌더',
+  hostSubLovable: 'Lovable 호스팅',
+  hostSubCustom: 'cPanel, FTP, HTML',
+  hostGuideWordpress: '아래 버튼으로 WordPress의 WPCode를 열고 Header에 붙여넣은 뒤 저장하세요.',
+  hostGuideShopify: '아래 버튼으로 Shopify 테마 → 코드 편집 → theme.liquid를 열고 </head> 바로 위에 붙여넣어 저장하세요.',
+  hostGuideFramer: '아래 버튼으로 Framer를 열고 Site Settings → Custom Code (Head)에 붙여넣은 뒤 Publish를 누르세요.',
+  hostGuideWebflow: '아래 버튼으로 Webflow를 열고 Site Settings → Custom Code → Head Code에 붙여넣은 뒤 Publish를 누르세요.',
+  hostGuideWix: '아래 버튼으로 Wix를 열고 Settings → Custom Code → Head에 붙여넣은 뒤 Apply를 누르세요.',
+  hostGuideCloudflare: 'index.html의 </head> 바로 위에 코드를 붙여넣고 Cloudflare Pages에 업로드하세요.',
+  hostGuideVercel: 'GitHub로 로그인해 소스에 바로 저장하거나 연결 코드로 연동하세요.',
+  hostGuideLovable: '아래 버튼으로 명령어를 복사하고 Lovable을 열어 프로젝트에 붙여넣은 뒤 배포 완료를 기다리세요.',
+  hostGuideCustom: 'index.html 파일을 열어 </head> 바로 위에 붙여넣고 서버에 업로드하세요.',
+
   ghNoticeTitle: '{site} GitHub 연결',
   ghNoticeBody: '한 번만 확인합니다. 로그인 후 이 웹사이트의 저장소를 선택하세요.',
   ghContinueBtn: 'GitHub로 계속',
@@ -2111,6 +2312,46 @@ const ZH: TranslationDict = {
   liveCloudToastVerified: '已连接 {site}，可以 1 秒发布上线了。',
   liveCloudToastDisconnected: '已断开 {site}。',
 
+  hostStepPickTitle: '这个网站托管在哪里？',
+  hostStepPickBody: '选择运行此网站的平台以开启永久发布权限。',
+  hostDetectedBadge: '已识别 {platform}',
+  hostChangeBtn: '更换',
+  hostShowMore: '更多平台',
+  hostShowLess: '收起',
+  hostViewCodeToggle: '查看代码',
+  hostHideCodeToggle: '隐藏代码',
+  hostStep1GrantTitle: '连接 {platform}',
+  hostCopyAndOpenBtn: '复制代码并打开 {platform}',
+  hostCopiedAndOpenedBtn: '已复制。粘贴到 {platform} 并保存。',
+  hostCopyPromptAndOpenBtn: '复制指令并打开 {platform}',
+  hostCopyCodeOnlyBtn: '复制连接代码',
+  hostAutoVerifyHint: '保存后切回此标签页，LensP 将自动完成验证。',
+  hostVerifyNowBtn: '立即检查',
+  hostAltUseGithub: '使用 GitHub',
+  hostAltUseCode: '不用 GitHub？使用连接代码',
+  hostAltCopyAi: '复制指令给 AI',
+  hostAltCopiedAi: '已复制 AI 指令',
+  hostErrNotFound: '尚未在 {site} 检测到连接。请确认已在 {platform} 保存并重新发布，然后再试。',
+  hostSubGithub: '直写源码 · 一键登录',
+  hostSubCloudflare: 'Pages 与 Workers',
+  hostSubVercel: 'Vercel 与 Netlify',
+  hostSubWordpress: '博客与官网',
+  hostSubShopify: '在线商店',
+  hostSubFramer: '可视化建站',
+  hostSubWebflow: '可视化建站',
+  hostSubWix: '可视化建站',
+  hostSubLovable: 'Lovable 托管',
+  hostSubCustom: 'cPanel、FTP、HTML',
+  hostGuideWordpress: '点击下方打开 WordPress 后台的 WPCode，粘贴到 Header 后保存。',
+  hostGuideShopify: '点击下方打开 Shopify 模板 → 编辑代码 → theme.liquid，粘贴在 </head> 上方并保存。',
+  hostGuideFramer: '点击下方打开 Framer → Site Settings → Custom Code (Head)，粘贴后点击 Publish。',
+  hostGuideWebflow: '点击下方打开 Webflow → Site Settings → Custom Code → Head Code，粘贴后点击 Publish。',
+  hostGuideWix: '点击下方打开 Wix → Settings → Custom Code → Head，粘贴后点击 Apply。',
+  hostGuideCloudflare: '将代码粘贴到 index.html 的 </head> 上方，然后上传到 Cloudflare Pages。',
+  hostGuideVercel: '登录 GitHub 直接写入源码，或改用连接代码。',
+  hostGuideLovable: '点击下方复制指令并打开 Lovable，粘贴到项目中等待发布完成。',
+  hostGuideCustom: '打开网站的 index.html，粘贴在 </head> 上方后重新上传到服务器。',
+
   ghNoticeTitle: '为 {site} 连接 GitHub',
   ghNoticeBody: '仅确认一次。登录并选择构建此网站的仓库。',
   ghContinueBtn: '使用 GitHub 继续',
@@ -2462,6 +2703,46 @@ const ES: TranslationDict = {
   liveCloudErrNotFound: 'Aún no se detecta el código en {site}. Asegúrate de haber publicado el sitio actualizado en el Paso 2 (en tu creador web, no en el chat de LensP) e inténtalo de nuevo.',
   liveCloudToastVerified: 'Conectado a {site}. Ya puedes publicar en vivo.',
   liveCloudToastDisconnected: 'Desconectado de {site}.',
+
+  hostStepPickTitle: '¿Dónde está alojado este sitio?',
+  hostStepPickBody: 'Elige la plataforma que aloja tu sitio para activar el guardado permanente.',
+  hostDetectedBadge: 'Detectado: {platform}',
+  hostChangeBtn: 'Cambiar',
+  hostShowMore: 'Más plataformas',
+  hostShowLess: 'Ver menos',
+  hostViewCodeToggle: 'Ver código',
+  hostHideCodeToggle: 'Ocultar código',
+  hostStep1GrantTitle: 'Conectar {platform}',
+  hostCopyAndOpenBtn: 'Copiar código y abrir {platform}',
+  hostCopiedAndOpenedBtn: 'Copiado. Pégalo en {platform} y guarda.',
+  hostCopyPromptAndOpenBtn: 'Copiar instrucción y abrir {platform}',
+  hostCopyCodeOnlyBtn: 'Copiar código de conexión',
+  hostAutoVerifyHint: 'Al guardar, vuelve a esta pestaña. LensP verifica automáticamente.',
+  hostVerifyNowBtn: 'Verificar ahora',
+  hostAltUseGithub: 'Usar GitHub',
+  hostAltUseCode: '¿Sin GitHub? Conectar con código',
+  hostAltCopyAi: 'Copiar instrucción para IA',
+  hostAltCopiedAi: 'Instrucción copiada',
+  hostErrNotFound: 'Aún no se detecta en {site}. Asegúrate de haber guardado y publicado en {platform}, y vuelve a intentarlo.',
+  hostSubGithub: 'Código fuente · 1 clic',
+  hostSubCloudflare: 'Pages y Workers',
+  hostSubVercel: 'Vercel y Netlify',
+  hostSubWordpress: 'Blog y empresa',
+  hostSubShopify: 'Tienda en línea',
+  hostSubFramer: 'Creador visual',
+  hostSubWebflow: 'Creador visual',
+  hostSubWix: 'Creador visual',
+  hostSubLovable: 'Alojado en Lovable',
+  hostSubCustom: 'cPanel, FTP, HTML',
+  hostGuideWordpress: 'Pulsa abajo para abrir WPCode en WordPress, pégalo en Header y guarda.',
+  hostGuideShopify: 'Pulsa abajo para abrir Shopify Temas → Editar código → theme.liquid, pégalo encima de </head> y guarda.',
+  hostGuideFramer: 'Pulsa abajo para abrir Framer → Site Settings → Custom Code (Head), pega y pulsa Publish.',
+  hostGuideWebflow: 'Pulsa abajo para abrir Webflow → Site Settings → Custom Code → Head Code, pega y pulsa Publish.',
+  hostGuideWix: 'Pulsa abajo para abrir Wix → Settings → Custom Code → Head, pega y pulsa Apply.',
+  hostGuideCloudflare: 'Pega el código en index.html justo encima de </head> y súbelo a Cloudflare Pages.',
+  hostGuideVercel: 'Inicia sesión con GitHub para guardar en el código fuente, o usa el código de conexión.',
+  hostGuideLovable: 'Pulsa abajo para copiar la instrucción y abrir Lovable, pégala en tu proyecto y espera la publicación.',
+  hostGuideCustom: 'Abre el archivo index.html de tu sitio, pega justo encima de </head> y súbelo a tu servidor.',
 
   ghNoticeTitle: 'Conectar GitHub para {site}',
   ghNoticeBody: 'Solo se pide una vez. Inicia sesión y elige el repositorio de este sitio.',
