@@ -996,6 +996,28 @@ function base64ToUtf8(b64: string): string {
 }
 
 async function handleGitHubRequest(req: GitHubRequest): Promise<GitHubResponse> {
+  if (req.type === 'TRIGGER_DEPLOY_HOOK') {
+    const rawUrl = req.hookUrl.trim();
+    let parsed: URL;
+    try {
+      parsed = new URL(rawUrl);
+    } catch {
+      return { ok: false, error: 'Invalid Deploy Hook URL' };
+    }
+    if (parsed.protocol !== 'https:') {
+      return { ok: false, error: 'Deploy Hook URL must use https://' };
+    }
+    try {
+      const hookRes = await fetch(parsed.toString(), { method: 'POST' });
+      if (!hookRes.ok) {
+        return { ok: false, error: `Deploy Hook failed (HTTP ${hookRes.status})` };
+      }
+      return { ok: true, deployActive: true };
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : 'Deploy Hook network error' };
+    }
+  }
+
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     Authorization: `Bearer ${req.token.trim()}`,
@@ -1017,6 +1039,7 @@ async function handleGitHubRequest(req: GitHubRequest): Promise<GitHubResponse> 
         owner: { login: string };
         default_branch: string;
         private: boolean;
+        permissions?: { push?: boolean; admin?: boolean };
       }[];
       return {
         ok: true,
@@ -1026,6 +1049,7 @@ async function handleGitHubRequest(req: GitHubRequest): Promise<GitHubResponse> 
           repo: r.name,
           defaultBranch: r.default_branch || 'main',
           private: Boolean(r.private),
+          canPush: r.permissions ? Boolean(r.permissions.push || r.permissions.admin) : true,
         })),
       };
     }
@@ -1244,6 +1268,51 @@ async function handleGitHubRequest(req: GitHubRequest): Promise<GitHubResponse> 
       return { ok: true, prUrl: prData.html_url, prNumber: prData.number };
     }
 
+    if (req.type === 'GITHUB_CHECK_DEPLOY') {
+      const bust = Date.now();
+      const refRes = await fetch(
+        `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}/git/refs/heads/${encodeURIComponent(req.branch)}?_t=${bust}`,
+        { headers, cache: 'no-store' },
+      );
+      if (!refRes.ok) return { ok: true, deployActive: false };
+      const commitSha = ((await refRes.json()) as { object?: { sha?: string } }).object?.sha;
+      if (!commitSha) return { ok: true, deployActive: false };
+
+      const [depRes, checkRes] = await Promise.all([
+        fetch(
+          `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}/deployments?sha=${encodeURIComponent(commitSha)}&per_page=3&_t=${bust}`,
+          { headers, cache: 'no-store' },
+        ),
+        fetch(
+          `https://api.github.com/repos/${encodeURIComponent(req.owner)}/${encodeURIComponent(req.repo)}/commits/${encodeURIComponent(commitSha)}/check-runs?per_page=5&_t=${bust}`,
+          { headers, cache: 'no-store' },
+        ),
+      ]);
+
+      if (depRes.ok) {
+        const deps = (await depRes.json()) as { environment?: string; creator?: { login?: string } }[];
+        if (Array.isArray(deps) && deps.length > 0) {
+          return {
+            ok: true,
+            deployActive: true,
+            deployProvider: deps[0].creator?.login || deps[0].environment || 'Auto-Deploy',
+          };
+        }
+      }
+      if (checkRes.ok) {
+        const checks = (await checkRes.json()) as { check_runs?: { name?: string; app?: { name?: string } }[] };
+        const runs = checks.check_runs ?? [];
+        if (runs.length > 0) {
+          return {
+            ok: true,
+            deployActive: true,
+            deployProvider: runs[0].app?.name || runs[0].name || 'CI/CD',
+          };
+        }
+      }
+      return { ok: true, deployActive: false };
+    }
+
     return { ok: false, error: 'Unsupported GitHub request' };
   } catch (err) {
     return {
@@ -1290,7 +1359,7 @@ chrome.runtime.onMessage.addListener(
       void handleBridgeRequest(message as LocalBridgeRequest).then(sendResponse);
       return true;
     }
-    if (message?.type?.startsWith('GITHUB_')) {
+    if (message?.type?.startsWith('GITHUB_') || message?.type === 'TRIGGER_DEPLOY_HOOK') {
       void handleGitHubRequest(message as GitHubRequest).then(sendResponse);
       return true;
     }

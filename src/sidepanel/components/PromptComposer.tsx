@@ -335,6 +335,9 @@ export function PromptComposer({
   const [ghPublishMode, setGhPublishMode] = useState<'direct' | 'pr'>(
     () => githubConfig.siteRepos[siteKey]?.publishMode ?? 'direct',
   );
+  const [ghDeployHookInput, setGhDeployHookInput] = useState(
+    () => githubConfig.siteRepos[siteKey]?.deployHookUrl || '',
+  );
   const [ghRepos, setGhRepos] = useState<GitHubRepoSummary[]>([]);
   const [ghLoadingRepos, setGhLoadingRepos] = useState(false);
   const [ghError, setGhError] = useState<string | null>(null);
@@ -364,6 +367,7 @@ export function PromptComposer({
       setGhRepoInput(`${b.owner}/${b.repo}`);
       setGhBranchInput(b.branch || 'main');
       setGhPublishMode(b.publishMode ?? 'direct');
+      setGhDeployHookInput(b.deployHookUrl || '');
     }
   }, [githubConfig, siteKey]);
 
@@ -413,6 +417,18 @@ export function PromptComposer({
   const handleQuickSelectRepo = async (repoItem: GitHubRepoSummary) => {
     const tok = ghTokenDraft.trim();
     if (!tok) return;
+    if (repoItem.canPush === false) {
+      setGhError(
+        `No write permission on ${repoItem.fullName}. Only the site owner can enable Publish Live.`,
+      );
+      return;
+    }
+    const hook = ghDeployHookInput.trim();
+    if (hook && !hook.startsWith('https://')) {
+      setGhError('Deploy Hook URL must start with https://');
+      return;
+    }
+    setGhError(null);
     await onSaveGitHubConfig(
       {
         ...githubConfig,
@@ -424,10 +440,12 @@ export function PromptComposer({
             repo: repoItem.repo,
             branch: repoItem.defaultBranch || 'main',
             publishMode: ghPublishMode,
+            deployHookUrl: hook || undefined,
+            authorizedAt: new Date().toISOString(),
           },
         },
       },
-      `Connected ${siteKey} → ${repoItem.fullName}`,
+      `Authorized Publish Live for ${siteKey} → ${repoItem.fullName}`,
     );
     onEnvModeChange('github');
     setPopoverMode('closed');
@@ -445,6 +463,12 @@ export function PromptComposer({
       setGhError('Pick a repo above or enter owner/repo.');
       return;
     }
+    const hook = ghDeployHookInput.trim();
+    if (hook && !hook.startsWith('https://')) {
+      setGhError('Deploy Hook URL must start with https://');
+      return;
+    }
+    setGhError(null);
     const [owner, repo] = parts;
     const branch = ghBranchInput.trim() || 'main';
     await onSaveGitHubConfig(
@@ -453,10 +477,17 @@ export function PromptComposer({
         token: tok,
         siteRepos: {
           ...githubConfig.siteRepos,
-          [siteKey]: { owner, repo, branch, publishMode: ghPublishMode },
+          [siteKey]: {
+            owner,
+            repo,
+            branch,
+            publishMode: ghPublishMode,
+            deployHookUrl: hook || undefined,
+            authorizedAt: new Date().toISOString(),
+          },
         },
       },
-      `Connected ${siteKey} → ${owner}/${repo}`,
+      `Authorized Publish Live for ${siteKey} → ${owner}/${repo}`,
     );
     onEnvModeChange('github');
     setPopoverMode('closed');
@@ -1850,6 +1881,16 @@ export function PromptComposer({
           </div>
 
           <div className="flex flex-col gap-2.5 text-[11px]">
+            {/* 1-Time Site Ownership & Deploy Permission Notice (iOS-style clarity) */}
+            <div className="rounded-lg border border-[#7c3aed]/30 bg-[#7c3aed]/10 px-2.5 py-2 text-[10px] leading-relaxed text-[#ddd6fe]">
+              <div className="font-semibold text-white">
+                Allow Publish Live on {siteKey}?
+              </div>
+              <div className="mt-0.5 text-[#c4b5fd]">
+                Asked once on this device. Verifies your GitHub write access so only the site owner can save live edits.
+              </div>
+            </div>
+
             {/* Step 1: 1-Click Continue with GitHub (zero tokens needed!) */}
             {!ghTokenDraft ? (
               <div className="flex flex-col gap-2">
@@ -1926,19 +1967,27 @@ export function PromptComposer({
               <div>
                 <div className="mb-1 text-[10px] text-[#a1a1aa]">Pick your website repo</div>
                 <div className="max-h-36 overflow-y-auto rounded-lg border border-white/10 bg-[#0c0c0e] p-1">
-                  {ghRepos.map((r) => (
-                    <button
-                      key={r.fullName}
-                      type="button"
-                      onClick={() => void handleQuickSelectRepo(r)}
-                      className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[11px] text-[#e4e4e7] transition hover:bg-[#7c3aed]/25 hover:text-white"
-                    >
-                      <span className="truncate font-medium">{r.fullName}</span>
-                      <span className="ml-2 shrink-0 text-[9px] text-[#71717a]">
-                        {r.defaultBranch}
-                      </span>
-                    </button>
-                  ))}
+                  {ghRepos.map((r) => {
+                    const readOnly = r.canPush === false;
+                    return (
+                      <button
+                        key={r.fullName}
+                        type="button"
+                        disabled={readOnly}
+                        onClick={() => void handleQuickSelectRepo(r)}
+                        className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[11px] transition ${
+                          readOnly
+                            ? 'cursor-not-allowed text-[#52525b]'
+                            : 'text-[#e4e4e7] hover:bg-[#7c3aed]/25 hover:text-white'
+                        }`}
+                      >
+                        <span className="truncate font-medium">{r.fullName}</span>
+                        <span className="ml-2 shrink-0 text-[9px] text-[#71717a]">
+                          {readOnly ? 'Read-only' : r.defaultBranch}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -1961,6 +2010,56 @@ export function PromptComposer({
                 </button>
               </div>
             )}
+
+            {/* Optional 1-Time Deploy Hook URL (triggers Cloudflare/Vercel/Netlify build directly on Publish) */}
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-between text-[10px] text-[#a1a1aa]">
+                <span>Deploy Hook URL (optional · Cloudflare / Vercel / Netlify)</span>
+                {activeGitHubBinding?.deployHookUrl && (
+                  <span className="text-[9px] font-medium text-[#4ade80]">✓ Active</span>
+                )}
+              </div>
+              <div className="flex gap-1.5">
+                <input
+                  type="url"
+                  value={ghDeployHookInput}
+                  onChange={(e) => setGhDeployHookInput(e.target.value)}
+                  placeholder="https://api.cloudflare.com/client/v4/pages/webhooks/..."
+                  className="min-w-0 flex-1 rounded-md border border-white/12 bg-[#0c0c0e] px-2.5 py-1.5 font-mono text-[10px] text-white placeholder:text-[#52525b] focus:border-[#7c3aed] focus:outline-none"
+                />
+                {activeGitHubBinding && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const hook = ghDeployHookInput.trim();
+                      if (hook && !hook.startsWith('https://')) {
+                        setGhError('Deploy Hook URL must start with https://');
+                        return;
+                      }
+                      setGhError(null);
+                      void onSaveGitHubConfig(
+                        {
+                          ...githubConfig,
+                          siteRepos: {
+                            ...githubConfig.siteRepos,
+                            [siteKey]: {
+                              ...activeGitHubBinding,
+                              publishMode: ghPublishMode,
+                              deployHookUrl: hook || undefined,
+                            },
+                          },
+                        },
+                        hook ? 'Saved Deploy Hook URL' : 'Removed Deploy Hook URL',
+                      );
+                      setPopoverMode('closed');
+                    }}
+                    className="shrink-0 rounded-md bg-[#222226] px-2.5 py-1.5 text-[10px] font-medium text-[#e4e4e7] transition hover:bg-[#7c3aed] hover:text-white"
+                  >
+                    Save
+                  </button>
+                )}
+              </div>
+            </div>
 
             <label className="flex cursor-pointer items-center justify-between text-[10px] text-[#a1a1aa]">
               <span className="flex items-center gap-1.5">

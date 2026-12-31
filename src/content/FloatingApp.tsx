@@ -1437,13 +1437,54 @@ export function FloatingApp({
           label: 'GitHub Live Publish',
         });
 
+        // Trigger Deploy Hook immediately if user granted one, else verify GitHub Auto-Deploy after 5s
+        let hookTriggered = false;
+        if (activeGitHubBinding.deployHookUrl) {
+          setSyncStageText('Triggering live deploy...');
+          const hookRes = await chrome.runtime.sendMessage<GitHubRequest, GitHubResponse>({
+            type: 'TRIGGER_DEPLOY_HOOK',
+            hookUrl: activeGitHubBinding.deployHookUrl,
+          });
+          hookTriggered = Boolean(hookRes?.ok);
+        }
+
         // Keep live visual preview intact while Cloudflare/Vercel builds & deploys!
         activeAiPreviewsRef.current = [];
         persistQueue(() => []);
         picker.refreshSelectedOverlay();
         showToast(
-          `Committed ${totalApplied} edits to ${owner}/${repo} (${branch}). Saved across F5; visitors see live in ~30–60s with Auto-Deploy. (Ctrl+Z to revert)`,
+          hookTriggered
+            ? `Committed & triggered live deploy for ${siteKey}! Visitors see updates in ~30s. (Ctrl+Z to revert)`
+            : `Committed ${totalApplied} edits to ${owner}/${repo} (${branch}). Checking live auto-deploy...`,
         );
+
+        if (!hookTriggered) {
+          const checkToken = githubConfig.token;
+          window.setTimeout(() => {
+            void chrome.runtime
+              .sendMessage<GitHubRequest, GitHubResponse>({
+                type: 'GITHUB_CHECK_DEPLOY',
+                token: checkToken,
+                owner,
+                repo,
+                branch: targetBranch,
+              })
+              .then((dep) => {
+                if (dep?.deployActive) {
+                  showToast(
+                    `✓ Live deploy started (${dep.deployProvider || 'Auto-Deploy'})! Ready for all visitors in ~30s.`,
+                  );
+                } else {
+                  showToast(
+                    `Saved to GitHub, but no Auto-Deploy ran on ${siteKey}. Add a Deploy Hook URL in Publish Live settings to deploy automatically.`,
+                  );
+                }
+              })
+              .catch(() => {
+                // Ignore background check error
+              });
+          }, 5000);
+        }
       } finally {
         setSyncingCode(false);
         setSyncStageText('');

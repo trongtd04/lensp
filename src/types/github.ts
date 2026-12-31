@@ -5,6 +5,8 @@ export interface GitHubRepoBinding {
   repo: string;
   branch: string;
   publishMode?: GitHubPublishMode;
+  deployHookUrl?: string;
+  authorizedAt?: string;
 }
 
 export interface GitHubConfig {
@@ -27,6 +29,7 @@ export interface GitHubRepoSummary {
   repo: string;
   defaultBranch: string;
   private: boolean;
+  canPush?: boolean;
 }
 
 export type GitHubRequest =
@@ -77,6 +80,17 @@ export type GitHubRequest =
       baseBranch: string;
       title: string;
       body: string;
+    }
+  | {
+      type: 'TRIGGER_DEPLOY_HOOK';
+      hookUrl: string;
+    }
+  | {
+      type: 'GITHUB_CHECK_DEPLOY';
+      token: string;
+      owner: string;
+      repo: string;
+      branch: string;
     };
 
 export interface GitHubResponse {
@@ -90,4 +104,6 @@ export interface GitHubResponse {
   branchName?: string;
   prUrl?: string;
   prNumber?: number;
+  deployActive?: boolean;
+  deployProvider?: string;
 }
