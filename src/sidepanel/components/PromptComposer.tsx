@@ -346,6 +346,11 @@ export function PromptComposer({
   const activeGitHubBinding = githubConfig.siteRepos[siteKey] ?? null;
   const isLocalhostSite = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(siteKey);
   const isDemoPlayground = siteKey === 'lensp-playground.trantrong.workers.dev';
+  const isPreviewOnlySite =
+    isDemoPlayground ||
+    /(?:^|\.)(youtube\.com|google\.com|facebook\.com|x\.com|twitter\.com|instagram\.com|tiktok\.com|reddit\.com|github\.com|linkedin\.com|netflix\.com|amazon\.com|wikipedia\.org|figma\.com|notion\.so|chatgpt\.com|claude\.ai)$/i.test(
+      siteKey,
+    );
   const oauthBaseUrl =
     (githubConfig.oauthWorkerUrl || 'https://lensp-github-oauth.trantrong.workers.dev').replace(
       /\/+$/,
@@ -1758,6 +1763,12 @@ export function PromptComposer({
                   </span>
                 )}
               </button>
+            ) : isPreviewOnlySite ? (
+              <div className="mt-0.5 rounded-lg border border-white/[0.06] bg-white/[0.02] px-2.5 py-2 text-[10px] leading-relaxed text-[#71717a]">
+                {isDemoPlayground
+                  ? 'Demo Playground runs in Preview mode. Open your own website to Publish Live.'
+                  : 'Preview-only site. Open your own website or localhost to save code.'}
+              </div>
             ) : (
               <button
                 type="button"
