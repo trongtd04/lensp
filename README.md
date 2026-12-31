@@ -3,8 +3,10 @@
 > **Canva-simple Visual UI & Design System Editor directly on live websites & `localhost`, built for humans and Computer-Use AI Agents.**
 > Pick any element on a real webpage, visually style, edit text inline, animate, or re-theme the whole site with **0 AI tokens**. Publish live worldwide on **ANY website** via a 1-line `<script>` tag (WordPress, Shopify, Webflow, Wix, Cloudflare, static HTML, React), sync straight to `localhost` code, or **Publish Live via 1-Click GitHub (Direct Commit or Safe PR)** with a confirmation modal and **2-level `Ctrl+Z` / `Ctrl+Y`**.
 
-> **Live Interactive Playground (No login required):** https://lensp-playground.trantrong.workers.dev  
-> **Launch Demo Video:** [lensp-launch-demo.mp4](./lensp-launch-demo.mp4) (`852 KB`)
+> **Live Interactive Playground:** https://lensp-playground.trantrong.workers.dev  
+> **Launch Demo Video:** [lensp-launch-demo.mp4](./lensp-launch-demo.mp4) (`2.4 MB`)
+
+![LensP Launch Demo](./lensp-launch-demo.gif)
 
 ---
 
@@ -26,13 +28,13 @@ When building web apps with AI (Antigravity, Claude Code, Cursor, Lovable…), w
   - Connect GitHub in 1 click (`Continue with GitHub`) via the included hardened Cloudflare OAuth Worker (`oauth-worker/`), pick your website repo, and edit your deployed Cloudflare Pages / Vercel / Netlify site directly.
   - Supports **React/Tailwind (`.tsx`/`.jsx`)**, **static HTML (`index.html`)**, and **external CSS (`.css`)** at **0 AI tokens**, plus **AI Smart Patch Fallback** for complex dynamic components, **Safe PR mode** (opens a Pull Request for preview deploys), **Save Confirmation Modal**, and **`Ctrl+Z` commit rollback**.
 - **Multi-file Local `Sync Code` + 2-level `Ctrl+Z` / `Ctrl+Y`:** Writes visual & Brand Kit edits directly across your local project files via Local Bridge. Press `Ctrl+Z` to roll back synced code first, then step backward through each UI edit, or `Ctrl+Shift+Z` / `Ctrl+Y` to Redo.
-- **6 Built-in Languages + Multi-language Voice Mic:** Switch seamlessly between **English (default), Tiếng Việt, 日本語, 한국어, 简体中文, and Español** from the top Globe menu — automatically syncing the **Voice Mic** speech-recognition language (`en-US`, `vi-VN`, `ja-JP`, `ko-KR`, `zh-CN`, `es-ES`).
+- **6 Built-in Languages + Multi-language Voice Mic:** Switch seamlessly between **English (default), Tiếng Việt, 日本語, 한국어, 简体中文, and Español** from the top Globe menu, automatically syncing the **Voice Mic** speech-recognition language (`en-US`, `vi-VN`, `ja-JP`, `ko-KR`, `zh-CN`, `es-ES`).
 - **Model-Agnostic AI Chat:** Switch between **Gemini, ChatGPT, Claude, DeepSeek, Grok, Qwen, and OpenRouter** (via Web AI sessions or API keys) and drag components/tokens straight into the prompt bar.
 - **Computer-Use Agent Ready:** Every control exposes unique semantic `role`, `aria-label`, and `data-lensp-action` hooks so autonomous AI agents can operate LensP cleanly via the Accessibility Tree.
 
 ---
 
-## Quick Install (15 seconds — No coding required)
+## Quick Install (No coding required)
 
 1. Download **`lensp-v0.1.1.zip`** from the [Releases](../../releases) page and unzip it.
 2. Open Chrome and navigate to `chrome://extensions`.
@@ -95,7 +97,7 @@ To self-host your own 1-click GitHub OAuth Worker, see [`oauth-worker/README.md`
 
 ## Feedback & Bug Reports
 
-LensP is currently in **V0.1.1 Beta**. Found a bug or have a feature idea? Open a [GitHub Issue](../../issues) — every piece of feedback helps shape V0.2!
+LensP is currently in **V0.1.1 Beta**. Found a bug or have a feature idea? Open a [GitHub Issue](../../issues); every piece of feedback helps shape V0.2!
 
 ## License
 
