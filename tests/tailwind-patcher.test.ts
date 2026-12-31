@@ -137,4 +137,18 @@ describe('patchTailwindClassesInSource', () => {
     expect(resSpa.appliedCount).toBe(1);
     expect(resSpa.updated).toContain('Based in Can Tho, open to remote & relocation.');
   });
+
+  it('auto-embeds standalone @keyframes into <style id="lensp-overrides"> when saving LensP Motion presets', () => {
+    const spaHtml = `<!doctype html><html><head><title>Site</title></head><body><div id="root"></div></body></html>`;
+    const res = patchSourceAuto('index.html', spaHtml, {
+      selector: 'span.pt-notion-logo',
+      tagName: 'span',
+      textSnippet: '',
+      existingClasses: ['pt-notion-logo'],
+      changes: [{ property: 'animation', cssAfter: 'lensp-float 3.2s ease-in-out infinite' }],
+    });
+    expect(res.appliedCount).toBe(1);
+    expect(res.updated).toContain('span.pt-notion-logo { animation: lensp-float 3.2s ease-in-out infinite !important; }');
+    expect(res.updated).toContain('@keyframes lensp-float');
+  });
 });

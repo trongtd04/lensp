@@ -1308,7 +1308,8 @@ export function FloatingApp({
             title: `style(lensp): ${totalApplied} UI updates on ${siteKey}`,
             body: `Published via **LensP**.\n\nModified files:\n${modifiedFiles.map((f) => `- \`${f}\``).join('\n')}`,
           });
-          // Keep live visual preview intact on remote sites while Cloudflare/Vercel deploys!
+        // Keep live visual preview intact on remote sites while Cloudflare/Vercel deploys!
+          activeAiPreviewsRef.current = [];
           persistQueue(() => []);
           picker.refreshSelectedOverlay();
           if (prRes?.ok && prRes.prUrl) {
@@ -1332,10 +1333,11 @@ export function FloatingApp({
         });
 
         // Keep live visual preview intact while Cloudflare/Vercel builds & deploys!
+        activeAiPreviewsRef.current = [];
         persistQueue(() => []);
         picker.refreshSelectedOverlay();
         showToast(
-          `Published ${totalApplied} edits to ${owner}/${repo} (${branch}) — deploying live! (Ctrl+Z to revert)`,
+          `Committed ${totalApplied} edits to ${owner}/${repo} (${branch}). Auto-deploy sites update in ~30–60s. (Ctrl+Z to revert)`,
         );
       } finally {
         setSyncingCode(false);

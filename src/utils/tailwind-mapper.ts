@@ -402,6 +402,32 @@ export function patchTailwindClassesInSource(
   return { updated, appliedCount: classOps.length };
 }
 
+const LENSP_STANDALONE_KEYFRAMES: Record<string, string> = {
+  'lensp-fade-up':
+    '@keyframes lensp-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }',
+  'lensp-blur-in':
+    '@keyframes lensp-blur-in { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: blur(0); } }',
+  'lensp-zoom-in':
+    '@keyframes lensp-zoom-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }',
+  'lensp-float':
+    '@keyframes lensp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }',
+  'lensp-pulse-glow':
+    '@keyframes lensp-pulse-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.45); } 50% { box-shadow: 0 0 22px 4px rgba(59,130,246,0.35); } }',
+};
+
+function collectNeededKeyframes(styleOps: { kebab: string; value: string }[]): string[] {
+  const needed: string[] = [];
+  for (const op of styleOps) {
+    if (op.kebab !== 'animation') continue;
+    for (const [kfName, kfCss] of Object.entries(LENSP_STANDALONE_KEYFRAMES)) {
+      if (op.value.includes(kfName) && !needed.includes(kfCss)) {
+        needed.push(kfCss);
+      }
+    }
+  }
+  return needed;
+}
+
 const CSS_PROP_KEBAB: Partial<Record<SupportedCssProperty, string>> = {
   color: 'color',
   backgroundColor: 'background-color',
@@ -494,12 +520,13 @@ export function patchHtmlInlineStylesInSource(
     }
     const decls = styleOps.map((op) => `${op.kebab}: ${op.value} !important;`).join(' ');
     const ruleLine = `  ${safeSelector} { ${decls} }`;
+    const neededKeyframes = collectNeededKeyframes(styleOps);
     const styleBlockRe = /(<style\b[^>]*\bid=["']lensp-overrides["'][^>]*>)([\s\S]*?)(<\/style>)/i;
     const blockMatch = source.match(styleBlockRe);
 
     if (blockMatch) {
       const escapedSel = safeSelector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const existingRuleRe = new RegExp(`^\\s*${escapedSel}\\s*\\{([^}]*)\\}`, 'm');
+      const existingRuleRe = new RegExp(`^[ \\t]*${escapedSel}\\s*\\{([^}]*)\\}`, 'm');
       let body = blockMatch[2];
       const existingRule = body.match(existingRuleRe);
       if (existingRule) {
@@ -520,11 +547,20 @@ export function patchHtmlInlineStylesInSource(
       } else {
         body = `${body.trimEnd()}\n${ruleLine}\n`;
       }
+      for (const kfCss of neededKeyframes) {
+        const kfName = kfCss.match(/@keyframes\s+([a-z0-9-]+)/i)?.[1];
+        if (kfName && !body.includes(`@keyframes ${kfName}`)) {
+          body = `${body.trimEnd()}\n  ${kfCss}\n`;
+        }
+      }
+      if (!body.startsWith('\n')) body = `\n${body}`;
+      if (!body.endsWith('\n')) body = `${body}\n`;
       const updated = source.replace(styleBlockRe, `$1${body}$3`);
       return { updated, appliedCount: styleOps.length };
     }
 
-    const newBlock = `<style id="lensp-overrides">\n${ruleLine}\n</style>`;
+    const kfBlock = neededKeyframes.map((kf) => `  ${kf}`).join('\n');
+    const newBlock = `<style id="lensp-overrides">\n${ruleLine}${kfBlock ? `\n${kfBlock}` : ''}\n</style>`;
     if (/<\/head>/i.test(source)) {
       return {
         updated: source.replace(/<\/head>/i, `${newBlock}\n</head>`),
