@@ -2,9 +2,31 @@ import { DEFAULT_AI_VAULT, type AiConnectionConfig, type AiVaultState } from '..
 import type { BrandKit } from '../types/brand-kit';
 import type { ChangeQueueState, UIChangeSpec } from '../types/change-spec';
 import { EMPTY_GITHUB_CONFIG, type GitHubConfig } from '../types/github';
+import type { SupportedCssProperty } from '../types/messages';
 import { EMPTY_PROJECT_REGISTRY, type ProjectRegistry } from '../types/project';
 
+export interface PersistedStyleOverride {
+  selector: string;
+  property: SupportedCssProperty;
+  value: string;
+}
+
+export interface PersistedAiOverride {
+  id: string;
+  cssText: string;
+  htmlSnippet: string;
+  targetSelector: string;
+}
+
+export interface SitePublishedOverrides {
+  siteKey: string;
+  styles: PersistedStyleOverride[];
+  aiPreviews: PersistedAiOverride[];
+  updatedAt: string;
+}
+
 const STORAGE_PREFIX = 'lensp_queue:';
+const PUBLISHED_OVERRIDES_PREFIX = 'lensp_published_overrides:';
 const REGISTRY_KEY = 'lensp_project_registry';
 const AI_VAULT_KEY = 'lensp_ai_vault';
 const LEGACY_AI_CONFIG_KEY = 'lensp_ai_config';
@@ -267,6 +289,46 @@ export async function saveBrandKit(siteKey: string, kit: BrandKit): Promise<void
       return;
     }
     localStorage.setItem(key, JSON.stringify(kit));
+  } catch {
+    // Ignore storage errors gracefully.
+  }
+}
+
+export async function loadPublishedOverrides(
+  siteKey: string,
+): Promise<SitePublishedOverrides | null> {
+  const key = `${PUBLISHED_OVERRIDES_PREFIX}${siteKey}`;
+  try {
+    if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+      const result = await chrome.storage.local.get(key);
+      return (result[key] as SitePublishedOverrides | undefined) ?? null;
+    }
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as SitePublishedOverrides) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function savePublishedOverrides(
+  siteKey: string,
+  data: SitePublishedOverrides | null,
+): Promise<void> {
+  const key = `${PUBLISHED_OVERRIDES_PREFIX}${siteKey}`;
+  try {
+    if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+      if (!data || (data.styles.length === 0 && data.aiPreviews.length === 0)) {
+        await chrome.storage.local.remove(key);
+      } else {
+        await chrome.storage.local.set({ [key]: data });
+      }
+      return;
+    }
+    if (!data || (data.styles.length === 0 && data.aiPreviews.length === 0)) {
+      localStorage.removeItem(key);
+    } else {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
   } catch {
     // Ignore storage errors gracefully.
   }

@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
+  Code2,
   CopyPlus,
   CornerDownRight,
   EyeOff,
   Globe,
   GripVertical,
   Layers,
+  Loader2,
   Palette,
   Pointer,
   X,
@@ -94,11 +96,14 @@ import {
   loadChangeQueue,
   loadGitHubConfig,
   loadProjectRegistry,
+  loadPublishedOverrides,
   saveAiVault,
   saveBrandKit,
   saveChangeQueue,
   saveGitHubConfig,
   saveProjectRegistry,
+  savePublishedOverrides,
+  type SitePublishedOverrides,
 } from '../utils/storage';
 import {
   injectRawCssIntoHtmlOverrides,
@@ -174,6 +179,7 @@ type HistoryAction =
       repo: string;
       branch: string;
       files: { filePath: string; prevContent: string }[];
+      prevPublishedOverrides?: SitePublishedOverrides | null;
       label: string;
     }
   | {
@@ -279,6 +285,8 @@ export function FloatingApp({
   const [showChatDrawer, setShowChatDrawer] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
   const [syncingCode, setSyncingCode] = useState(false);
+  const [syncElapsedSec, setSyncElapsedSec] = useState(0);
+  const [syncStageText, setSyncStageText] = useState('');
   const [pendingConfirm, setPendingConfirm] = useState<
     { kind: 'queue' } | { kind: 'brand_kit'; kit: BrandKit } | null
   >(null);
@@ -290,6 +298,7 @@ export function FloatingApp({
   const undoStackRef = useRef<HistoryAction[]>([]);
   const redoStackRef = useRef<RedoAction[]>([]);
   const activeAiPreviewsRef = useRef<AiLivePreviewHandle[]>([]);
+  const publishedOverridesRef = useRef<SitePublishedOverrides | null>(null);
   const lastBrandUndoPushRef = useRef<number>(0);
   const toastTimerRef = useRef<number | null>(null);
   const promptBoxRef = useRef<HTMLDivElement | null>(null);
@@ -1087,6 +1096,60 @@ export function FloatingApp({
     });
   }, [siteKey]);
 
+  // Tick elapsed seconds while Sync Code / Publish Live is running (AI-thinking style feedback)
+  useEffect(() => {
+    if (!syncingCode) {
+      setSyncElapsedSec(0);
+      return;
+    }
+    const startMs = Date.now();
+    const timer = window.setInterval(() => {
+      setSyncElapsedSec(Math.floor((Date.now() - startMs) / 1000));
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [syncingCode]);
+
+  // Auto-reapply Persisted Live Overrides on page load so F5 never loses published edits
+  useEffect(() => {
+    const isLocalhost = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(siteKey);
+    if (isLocalhost) return;
+    let cancelled = false;
+    const timers: number[] = [];
+
+    void loadPublishedOverrides(siteKey).then((saved) => {
+      if (cancelled || !saved) return;
+      publishedOverridesRef.current = saved;
+
+      const applySavedPass = () => {
+        if (cancelled) return;
+        for (const st of saved.styles) {
+          previewEngine.apply(st.selector, st.property, st.value, document);
+        }
+        for (const ai of saved.aiPreviews) {
+          if (!document.querySelector(`style[data-lensp-ai-preview="${ai.id}"]`)) {
+            applyAiLivePreview({
+              id: ai.id,
+              cssBlocks: ai.cssText ? [ai.cssText] : [],
+              htmlBlocks: ai.htmlSnippet ? [ai.htmlSnippet] : [],
+              targetSelector: ai.targetSelector,
+              doc: document,
+            });
+          }
+        }
+      };
+
+      // Immediate + settle passes for async-hydrated React/Vite SPAs
+      applySavedPass();
+      timers.push(window.setTimeout(applySavedPass, 450));
+      timers.push(window.setTimeout(applySavedPass, 1300));
+    });
+
+    return () => {
+      cancelled = true;
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, [previewEngine, siteKey]);
+
   const handleSaveGitHubConfig = useCallback(async (next: GitHubConfig, toast?: string) => {
     setGithubConfig(next);
     await saveGitHubConfig(next);
@@ -1099,6 +1162,7 @@ export function FloatingApp({
     // Mode A: GitHub Live Publish (Direct to branch OR Safe PR + AI Smart Patch Fallback!)
     if (envMode === 'github' && activeGitHubBinding && githubConfig.token) {
       setSyncingCode(true);
+      setSyncStageText(`Connecting to ${activeGitHubBinding.owner}/${activeGitHubBinding.repo}...`);
       try {
         const { owner, repo, branch, publishMode } = activeGitHubBinding;
         const listRes = await chrome.runtime.sendMessage<GitHubRequest, GitHubResponse>({
@@ -1160,6 +1224,7 @@ export function FloatingApp({
 
         // Layer 1: Deterministic 0-token patcher (.tsx/.jsx/.html/.css)
         for (const filePath of candidateFiles) {
+          setSyncStageText(`Reading ${filePath}...`);
           const readRes = await chrome.runtime.sendMessage<GitHubRequest, GitHubResponse>({
             type: 'GITHUB_READ_FILE',
             token: githubConfig.token,
@@ -1223,6 +1288,7 @@ export function FloatingApp({
           if (fileApplied > 0 && workingSource !== readRes.content) {
             const br = await ensureTargetBranch();
             if (!br) return;
+            setSyncStageText(`Committing ${filePath} to GitHub...`);
             const writeRes = await chrome.runtime.sendMessage<GitHubRequest, GitHubResponse>({
               type: 'GITHUB_WRITE_FILE',
               token: githubConfig.token,
@@ -1321,6 +1387,44 @@ export function FloatingApp({
           return;
         }
 
+        const prevPublishedSnapshot = publishedOverridesRef.current
+          ? structuredClone(publishedOverridesRef.current)
+          : null;
+
+        // Merge newly published edits into Persisted Live Overrides so F5 keeps them immediately
+        const mergedStyles = [...(prevPublishedSnapshot?.styles ?? [])];
+        for (const spec of queue) {
+          for (const chg of spec.changes) {
+            if (chg.property === 'aiPreview') continue;
+            const prop = chg.property as SupportedCssProperty;
+            const idx = mergedStyles.findIndex(
+              (s) => s.selector === spec.element.selector && s.property === prop,
+            );
+            const record = { selector: spec.element.selector, property: prop, value: chg.cssAfter };
+            if (idx >= 0) mergedStyles[idx] = record;
+            else mergedStyles.push(record);
+          }
+        }
+        const mergedAi = [...(prevPublishedSnapshot?.aiPreviews ?? [])];
+        for (const ai of activeAiPreviewsRef.current) {
+          if (!mergedAi.some((x) => x.id === ai.id)) {
+            mergedAi.push({
+              id: ai.id,
+              cssText: ai.cssText,
+              htmlSnippet: ai.htmlSnippet,
+              targetSelector: ai.targetSelector,
+            });
+          }
+        }
+        const nextPublished: SitePublishedOverrides = {
+          siteKey,
+          styles: mergedStyles,
+          aiPreviews: mergedAi,
+          updatedAt: new Date().toISOString(),
+        };
+        publishedOverridesRef.current = nextPublished;
+        await savePublishedOverrides(siteKey, nextPublished);
+
         pushHistory({
           kind: 'github_sync',
           prevQueue: queue,
@@ -1329,6 +1433,7 @@ export function FloatingApp({
           repo,
           branch: targetBranch,
           files: revertedFiles,
+          prevPublishedOverrides: prevPublishedSnapshot,
           label: 'GitHub Live Publish',
         });
 
@@ -1337,10 +1442,11 @@ export function FloatingApp({
         persistQueue(() => []);
         picker.refreshSelectedOverlay();
         showToast(
-          `Committed ${totalApplied} edits to ${owner}/${repo} (${branch}). Auto-deploy sites update in ~30–60s. (Ctrl+Z to revert)`,
+          `Committed ${totalApplied} edits to ${owner}/${repo} (${branch}). Saved across F5; visitors see live in ~30–60s with Auto-Deploy. (Ctrl+Z to revert)`,
         );
       } finally {
         setSyncingCode(false);
+        setSyncStageText('');
       }
       return;
     }
@@ -1471,6 +1577,10 @@ export function FloatingApp({
     if (entry.kind === 'github_sync') {
       undoInFlightRef.current = true;
       try {
+        if (entry.prevPublishedOverrides !== undefined) {
+          publishedOverridesRef.current = entry.prevPublishedOverrides;
+          await savePublishedOverrides(siteKey, entry.prevPublishedOverrides);
+        }
         persistQueue(() => entry.prevQueue);
         setAttachedChips(entry.prevChips);
         let reverted = 0;
@@ -3246,6 +3356,60 @@ export function FloatingApp({
             </section>
           )}
         </div>
+
+        {/* Sticky Always-Visible Sync / Publish Action Footer (zero scroll needed!) */}
+        {((queue.length > 0 && activeSyncMode !== 'none') || syncingCode) && (
+          <div className="shrink-0 border-t border-white/[0.08] bg-[#121215]/95 px-3 py-2.5 backdrop-blur-md">
+            {syncingCode ? (
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-[#8b5cf6]/30 bg-[#8b5cf6]/10 px-3 py-2 text-[11px] text-[#e9d5ff]">
+                <div className="flex min-w-0 items-center gap-2">
+                  <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#a78bfa]" />
+                  <span className="truncate font-medium">
+                    {syncStageText || t('saving')}
+                  </span>
+                </div>
+                <span className="shrink-0 font-mono text-[10px] tabular-nums text-[#c4b5fd]">
+                  {Math.floor(syncElapsedSec / 60)}:{String(syncElapsedSec % 60).padStart(2, '0')}
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-1.5 text-[11px] text-[#a1a1aa]">
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{
+                      backgroundColor: activeSyncMode === 'github' ? '#a855f7' : '#3b82f6',
+                    }}
+                  />
+                  <span className="truncate font-medium text-[#e4e4e7]">
+                    {t('queuePending', {
+                      n: queue.reduce((acc, item) => acc + item.changes.length, 0),
+                    })}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  data-lensp-action="sticky-sync-code"
+                  onClick={() => setPendingConfirm({ kind: 'queue' })}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm transition ${
+                    activeSyncMode === 'github'
+                      ? 'bg-[#7c3aed] hover:bg-[#6d28d9]'
+                      : 'bg-[#2563eb] hover:bg-[#1d4ed8]'
+                  }`}
+                >
+                  <Code2 className="h-3.5 w-3.5" />
+                  <span>
+                    {activeSyncMode === 'github'
+                      ? `Publish Live (${queue.reduce((acc, item) => acc + item.changes.length, 0)})`
+                      : t('saveCode', {
+                          n: queue.reduce((acc, item) => acc + item.changes.length, 0),
+                        })}
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </aside>
 
       {/* 0. Collapsible Left AI Chat Drawer (collapses into compact top-left toggle pill) */}
