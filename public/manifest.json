@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "LensP",
   "version": "0.1.1",
-  "description": "LensP — Floating Liquid Glass Visual UI & Design Token Spec for AI Coding (V0.1 MVP).",
+  "description": "Edit any live website or localhost visually with 0 AI tokens — resize, style, animate, scan Brand Kit, and sync straight to code.",
   "permissions": ["activeTab", "scripting", "storage"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "icons": {
@@ -12,7 +12,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "Bật / Ẩn LensP trên trang này",
+    "default_title": "Open / Hide LensP (Alt+L)",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",
