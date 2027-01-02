@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "LensP",
   "version": "0.1.1",
-  "description": "Edit any live website or localhost visually with 0 AI tokens — resize, style, animate, scan Brand Kit, and sync straight to code.",
+  "description": "Edit any live website visually with 0 AI tokens. Resize, edit text, animate, scan Brand Kit, and publish live from Chrome.",
   "permissions": ["activeTab", "scripting", "storage"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "icons": {
